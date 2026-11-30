@@ -1,0 +1,27 @@
+# Fan native index route: A/B probe windows
+# Source: temporary ProbeTemp counters (removed after measurement).
+# Format: frames=<present frame> draws= vertex= mesh= compute_route= fan= other=
+#         geom= compute_enc= render_enc= copies= uploads= feedback= ms=<wall ms/frame>
+# Environment: AZAHAR_PROBE_NO_VSYNC=1 AZAHAR_LOAD_STATE_SLOT=1, 60-frame windows.
+# Baseline: expansion route (no AZAHAR_FAN_INDEX_ROUTE).
+# Native:   renderer-generated fan index list on the native vertex route.
+
+## Baseline (expansion), heavy window
+PROBE frames=1260 draws=12906 vertex=4011 mesh=0 compute_route=8895 fan=8805 other=90 geom=17790 compute_enc=8856 render_enc=9007 copies=0 uploads=0 feedback=0 ms=20.09
+PROBE frames=1320 draws=14361 vertex=4011 mesh=0 compute_route=10350 fan=10260 other=90 geom=20700 compute_enc=10406 render_enc=10556 copies=0 uploads=0 feedback=0 ms=22.27
+PROBE frames=1380 draws=16920 vertex=6582 mesh=0 compute_route=10338 fan=10248 other=90 geom=20676 compute_enc=10416 render_enc=10566 copies=2 uploads=2 feedback=0 ms=22.71
+PROBE frames=1440 draws=22887 vertex=12084 mesh=0 compute_route=10803 fan=10713 other=90 geom=21606 compute_enc=10832 render_enc=10982 copies=0 uploads=0 feedback=0 ms=25.10
+PROBE frames=1500 draws=18726 vertex=6702 mesh=0 compute_route=12024 fan=11934 other=90 geom=24048 compute_enc=12084 render_enc=12232 copies=0 uploads=0 feedback=0 ms=25.50
+
+## Baseline control, repeat run of the same build (frame 120 capture diff)
+# frame-120: 304757 differing pixels of 385842, max channel delta 36
+# frame-240: 296225 differing pixels, max channel delta 124
+
+## Native fan index route, same scene
+PROBE frames=1440 draws=23331 vertex=23241 mesh=0 compute_route=90 fan=0 other=90 geom=180 compute_enc=150 render_enc=300 copies=0 uploads=0 feedback=0 ms=16.71
+PROBE frames=1500 draws=19158 vertex=19068 mesh=0 compute_route=90 fan=0 other=90 geom=180 compute_enc=150 render_enc=300 copies=0 uploads=0 feedback=0 ms=16.70
+
+## Frame 120 capture comparison (baseline vs native)
+# 254089 differing pixels of 385842, max channel delta 27
+# structurally identical to the eye; the difference is within the run-to-run
+# nondeterminism measured by the baseline control above.

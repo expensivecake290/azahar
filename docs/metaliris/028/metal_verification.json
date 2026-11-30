@@ -29,12 +29,12 @@
       },
       "contract": "Pass continuation must preserve previous writes and never swallow a new clear.",
       "native_mapping": "Continuation predicate and checked render-area arithmetic.",
-      "expected_result": "CPU tests a continued load, repeated clear split, attachment-less variety and invalid ranges.",
+      "expected_result": "CPU tests a continued load, an area-only continuation, a repeated clear split, attachment-less variety and invalid ranges.",
       "dependency_owner": "028",
       "command": "zsh docs/metaliris/028/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "028/header.log",
       "status": "PASS",
-      "actual_result": "Native draw consumer, exact rectangle arithmetic and merge/split policy passed."
+      "actual_result": "Native draw consumer, exact rectangle arithmetic and merge/split policy passed; an area-only change now continues in the same encoder and a clear still splits (028/reopen-encoder-area.log)."
     },
     {
       "id": "MTL-028-03",
@@ -105,5 +105,5 @@
       "actual_result": "Native same-sample copy and readback compiled as MSL4, linked and passed PICA regression. GPU samples remain unverified."
     }
   ],
-  "owner_sha256_after": "65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0"
+  "owner_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee"
 }

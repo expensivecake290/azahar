@@ -2411,9 +2411,9 @@
         "066",
         "068"
       ],
-      "source_sha256_after": "65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0",
+      "source_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee",
       "owned_implementation_complete": true,
-      "interface_version": 3,
+      "interface_version": 4,
       "pending_tests": [
         {
           "id": "029-live-render-pass",
@@ -2487,6 +2487,21 @@
             "029/reopen-033-build.log"
           ],
           "source_sha256_after": "65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0"
+        },
+        {
+          "trigger_owner": "028",
+          "reason": "Dream Team's boss reveal reported 151 render encoders and 10.45 ms of render encoding CPU per frame. Consecutive draws to one framebuffer split whenever their rectangles differed, although native scissor and viewport are draw state.",
+          "source_sha256_before": "65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0",
+          "status": "PASS",
+          "invalidated_evidence": [
+            "Render-area equality requirement for render pass continuation"
+          ],
+          "targeted_retests": [
+            "028/reopen-encoder-area.log",
+            "028/header.log",
+            "029/runtime.log"
+          ],
+          "source_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee"
         }
       ]
     },

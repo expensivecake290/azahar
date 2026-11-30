@@ -213,9 +213,7 @@ std::string_view ValidateKey(const GraphicsPipelineKey& key, id<MTLDevice> devic
         return "Unsupported graphics topology or render sample count";
     }
     using enum Pica::PipelineRegs::TriangleTopology;
-    if (key.route == PipelineRoute::Vertex && key.raster.guest_topology == Fan) {
-        return "PICA triangle fans require native mesh or compute expansion";
-    }
+    // A fan on the vertex route is drawn from the renderer-generated triangle-list index buffer.
     if (key.raster.primitive == MTLPrimitiveTypeTriangleStrip &&
         (key.raster.index_type != PipelineIndexType::None || key.route != PipelineRoute::Vertex)) {
         return "Indexed guest triangle strips require explicit restart-free expansion";

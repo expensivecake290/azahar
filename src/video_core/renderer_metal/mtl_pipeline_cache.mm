@@ -672,7 +672,8 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     const auto geometry =
         SelectPipelineGeometry(key.raster, profile, request.vertex_count, use_geometry, lighting,
                                fragment.requirements.feedback == M::FragmentFeedback::TextureCopy,
-                               request.order_independent, request.force_vertex_expansion);
+                               request.order_independent, request.force_vertex_expansion,
+                               request.native_fan_indices);
 
     using enum M::GeometryPath;
     if (!request.vertex_setup) {

@@ -1,0 +1,90 @@
+2026-11-30 · Apple M1 (MacBookPro17,1), macOS 27.2 build 26B5086k, Metal 4.
+Owner 028 · src/video_core/renderer_metal/mtl_render_manager.h
+Metal API Validation enabled for every fixture and application run below.
+
+## Bottleneck
+
+The Dream Team boss-reveal HUD sample recorded on this machine (acceptance/current/
+dream-team-packed-color-retest.log) reported 3 command buffers, 151 render encoders
+(10.45 ms CPU) and 146 compute encoders (3.64 ms CPU) in one 20 FPS frame. A render pass
+was split whenever the next draw's rectangle differed, even when both draws targeted the
+same subresources with compatible load and store actions, because RenderPass::
+CanContinueWith compared the draw area. The area is not a native pass property: every
+recorded draw sets its own viewport and scissor, and the area only selects the initial
+scissor and the partial-clear rectangle.
+
+## Change
+
+CanContinueWith no longer requires equal draw areas. Attachment subresources, resolve
+targets, store action, a new load clear, sample count, shadow storage and tile feedback
+still split. Partial and full clears keep their own rectangle and still begin a new pass
+because their load action is Clear. Header SHA-256:
+65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0 ->
+188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee
+
+## Before and after on the M1
+
+Command (native build tree /tmp/metaliris-r12.lKARZLkI/qt):
+  METALIRIS_BENCH_AREAS=1 zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>
+
+The benchmark records 512 draws whose 2x2 rectangles move across one 8x8 RGBA8 target.
+Every pass after the first uses MTLLoadActionLoad. Compile and link steps omitted.
+
+Before, HEAD predicate, exit 134:
++docs/metaliris/029/verify.sh:56> env 'MTL_DEBUG_LAYER=1' /tmp/metaliris-029-before-evidence/metal-render-tests /tmp/metaliris-029-before-evidence/render.metallib
+2026-11-30 12:13:15.287 metal-render-tests[72526:39379758] Metal API Validation Enabled
+Assertion failed: (area_encoder && area_encoder == encoder), function operator(), file verify.mm, line 154.
+AREA-BENCH draws=512 ms=170.769
+
+After, exit 0:
++docs/metaliris/029/verify.sh:56> env 'MTL_DEBUG_LAYER=1' /tmp/metaliris-029-after-evidence/metal-render-tests /tmp/metaliris-029-after-evidence/render.metallib
+2026-11-30 12:13:19.068 metal-render-tests[72554:39379970] Metal API Validation Enabled
+AREA-BENCH draws=512 ms=55.496
+PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve
+
+The after run also asserts, inside the encoder callback, that a pass with a different
+rectangle reuses the existing encoder, that both scissor rectangles land exactly (blue over
+columns and rows 0-3 and 4-7, red elsewhere), that a scissored clear still splits the pass and
+changes only its own 2x2 rectangle, and that the existing feedback, MSAA resolve,
+memoryless and depth/stencil cases still pass.
+
+## Renderer contract (028)
+
+Command:
+  zsh docs/metaliris/028/verify.sh <native-build-dir> <scratch-dir>
+The CPU contract now asserts that a rectangle change alone continues and that the same
+change with a clear splits. This host has no ripgrep, so the script's dependency scan ran
+through a /tmp shim that maps rg -i to grep -iE; it reported no Vulkan, MoltenVK, shaderc
+or SPIR-V reference.
++docs/metaliris/028/verify.sh:14> xcrun --sdk macosx clang++ -arch arm64 -isysroot /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk '-mmacosx-version-min=26.0' '-std=c++20' -fobjc-arc -DENABLE_SOFTWARE_RENDERER -I /Users/anthonygarcia/azahar/src -I /tmp/metaliris-r12.lKARZLkI/qt/src -Wall -Wextra -Werror /Users/anthonygarcia/azahar/docs/metaliris/028/verify.mm -o /tmp/metaliris-028-area/render-contract
++docs/metaliris/028/verify.sh:15> /tmp/metaliris-028-area/render-contract
+PASS native render consumer, merge/split policy, per-draw areas and checked render areas
++docs/metaliris/028/verify.sh:16> rg -i 'renderer_vulkan|moltenvk|vulkan\.h|shaderc|spirv' /tmp/metaliris-028-area/consumer.d
+
+## PICA200 regression
+
+  /tmp/metaliris-r12.lKARZLkI/qt/bin/Release/tests "[video_core]"   exit 0
+All tests passed (809 assertions in 50 test cases)
+
+## Dream Team smoke (physical M1, Metal 4)
+
+Command:
+  MTL_DEBUG_LAYER=1 AZAHAR_LOAD_STATE_SLOT=1 \
+  AZAHAR_ETC1_CAPTURE_DIR=/tmp/etc1verify/area-merge \
+  AZAHAR_ETC1_CAPTURE_START=60 AZAHAR_ETC1_CAPTURE_EVERY=60 AZAHAR_ETC1_CAPTURE_COUNT=2 \
+  azahar "<Dream Team USA Rev 1>.cci"
+
+The app booted the local title, loaded savestate slot 1, presented the validated Metal 4
+swapchain and wrote two composed 601x642 BGRA frames. The log contains no Metal API
+Validation error, no assertion and no renderer failure; the run was stopped after capture.
+The captured frames are mid-scene and were used only to confirm presentation, not as a
+color reference. Frame-120 SHA-256: 
+a5c70b97a5d502eabf56f904165a10a4c2c6483132b3839856cb522135a08ab7
+
+## Limits
+
+The area-merge gain is measured with the native fixture (512 area-varying passes:
+170.769 ms before, 55.496 ms after on this M1). The in-game encoder count and frame time
+were not re-measured after the change; a matched Dream Team boss-reveal run with the same
+save and input sequence is required to quantify the gameplay effect. No GPU trace was
+inspected, so tile store reductions are inferred from the encoder count, not measured.

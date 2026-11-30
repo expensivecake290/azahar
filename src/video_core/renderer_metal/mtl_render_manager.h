@@ -97,9 +97,12 @@ struct RenderPass {
     /// The pipeline uses native framebuffer feedback with render-order groups.
     bool tile_feedback{};
 
+    /// Two passes can share one native encoder when they render to the same subresources with
+    /// compatible actions. The draw area is not part of the pass: every recorded draw sets its
+    /// own viewport and scissor, so a changed rectangle alone must not break the encoder.
     [[nodiscard]] bool CanContinueWith(const RenderPass& next) const noexcept {
-        return area == next.area && width == next.width && height == next.height &&
-               samples == next.samples && shadow_storage == next.shadow_storage &&
+        return width == next.width && height == next.height && samples == next.samples &&
+               shadow_storage == next.shadow_storage &&
                tile_feedback == next.tile_feedback && color.CanContinueWith(next.color) &&
                depth.CanContinueWith(next.depth) && stencil.CanContinueWith(next.stencil);
     }

@@ -26,9 +26,15 @@ fragment SampleValues distinct_samples(uint sample [[sample_id]]) {
     return {0.25f + float(sample) / 32.0f, 0x55u + sample};
 }
 
+fragment float4 solid_color() {
+    return float4(0.0f, 0.0f, 1.0f, 1.0f);
+}
+
 fragment float4 distinct_color(uint sample [[sample_id]]) {
     return float4(float(sample + 1u) / 255.0f, 0.0f, 0.0f, 1.0f);
 }
+
+kernel void noop_kernel() {}
 
 kernel void read_samples(texture2d_ms<float, access::read> texture [[texture(0)]],
                          device uint* values [[buffer(0)]], uint sample [[thread_position_in_grid]]) {

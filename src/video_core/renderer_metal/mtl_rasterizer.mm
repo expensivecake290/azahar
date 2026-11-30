@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
@@ -556,7 +557,22 @@ struct RasterizerMetal::State {
                 }
             }
             geometry.vertices = std::move(buffer);
-            if (indexed) {
+            if (key.raster.guest_topology == Pica::PipelineRegs::TriangleTopology::Fan) {
+                // Metal has no fan topology; the fan becomes an index buffer for the native route.
+                std::vector<u32> fan_indices;
+                fan_indices.reserve(std::size_t{count} * 3);
+                const auto source = [&](u32 index) -> u32 {
+                    return indexed ? guest->indices[index] - guest->first : index;
+                };
+                for (u32 i = 0; i + 2 < count; ++i) {
+                    fan_indices.push_back(source(0));
+                    fan_indices.push_back(source(i + 1));
+                    fan_indices.push_back(source(i + 2));
+                }
+                geometry.indices = Upload(std::span<const u32>{fan_indices});
+                geometry.index_count = static_cast<u32>(fan_indices.size());
+                geometry.count = geometry.index_count;
+            } else if (indexed) {
                 auto indices = guest->indices;
                 for (auto& index : indices) {
                     index -= guest->first;
@@ -797,13 +813,40 @@ struct RasterizerMetal::State {
                               .fixed_state = std::move(key),
                               .guest_color = target.Format(VideoCore::SurfaceType::Color),
                               .vertex_setup = guest ? &owner.pica.vs_setup : nullptr,
-                              .vertex_count = count});
-        if (!selection) {
+                              .vertex_count = count,
+                              .native_fan_indices = guest != nullptr});        if (!selection) {
             LOG_ERROR(Render, "Unable to select Metal PICA pipeline: {}", selection.diagnostic);
             if (guest && selection.status == PipelineSelectionStatus::InvalidVertexProgram) {
                 return false;
             }
             throw std::runtime_error(selection.diagnostic);
+        }
+        if (selection.key.route != PipelineRoute::Vertex) {
+            static FILE* probe = [] {
+                FILE* file = std::fopen("/tmp/azahar-other-probe.log", "a");
+                if (file) {
+                    std::setvbuf(file, nullptr, _IOLBF, 0);
+                }
+                return file;
+            }();
+            static u64 probe_draw = 0;
+            if (probe) {
+                const auto& fb = regs.framebuffer.framebuffer;
+                std::fprintf(
+                    probe,
+                    "COMPUTE n=%llu route=%u topo=%u idx=%u prim=%u count=%u guest=%d indexed=%d "
+                    "feedback=%u vs=%08x fs=%08x gs=%08x color=%08x depth=%08x rect=%d,%d %dx%d "
+                    "scissor=%d,%d %dx%d\n",
+                    static_cast<unsigned long long>(probe_draw++),
+                    static_cast<unsigned>(selection.key.route),
+                    static_cast<unsigned>(selection.key.raster.guest_topology),
+                    static_cast<unsigned>(selection.key.raster.index_type),
+                    static_cast<unsigned>(selection.key.raster.primitive), count, guest ? 1 : 0,
+                    indexed ? 1 : 0, static_cast<unsigned>(selection.fragment.feedback),
+                    regs.vs.main_offset, regs.fs.main_offset, regs.gs.main_offset,
+                    fb.GetColorBufferPhysicalAddress(), fb.GetDepthBufferPhysicalAddress(),
+                    area->x, area->y, area->width, area->height, sx1, sy1, sx2 - sx1, sy2 - sy1);
+            }
         }
         std::shared_ptr<PipelineBuild> pipeline;
         if (selection.build_cache) {

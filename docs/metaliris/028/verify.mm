@@ -59,8 +59,12 @@ int main() {
   next = original;
   next.stencil.store_action = MTLStoreActionDontCare;
   assert(!original.CanContinueWith(next));
+  // A rectangle change is draw state: the recorded draw sets its own viewport and scissor,
+  // so compatible attachments with a load continue in the existing native encoder.
   next = original;
   ++next.area.x;
+  assert(original.CanContinueWith(next));
+  next.color.load_action = MTLLoadActionClear;
   assert(!original.CanContinueWith(next));
   next = original;
   next.tile_feedback = true;
@@ -68,7 +72,7 @@ int main() {
   next = original;
   next.samples = 4;
   assert(!original.CanContinueWith(next));
-  std::puts("PASS native render consumer, merge/split policy and checked "
-            "render areas");
+  std::puts("PASS native render consumer, merge/split policy, per-draw areas "
+            "and checked render areas");
 }
 #endif

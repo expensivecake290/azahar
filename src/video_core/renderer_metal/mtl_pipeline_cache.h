@@ -76,12 +76,14 @@ struct PipelineShaderRequest {
     bool order_independent{};
     /// Packed PICA input cannot always be bound as native stage-in at its original alignment.
     bool force_vertex_expansion{};
+    /// The caller supplies a triangle-list index buffer for a guest triangle fan.
+    bool native_fan_indices{};
 };
 
 [[nodiscard]] constexpr Pica::Shader::Generator::MSL::GeometryPath SelectPipelineGeometry(
     const PipelineRasterState& raster, const PipelineDeviceProfile& device, u32 vertex_count,
     bool programmable_geometry, bool lighting, bool serial_fragment_feedback,
-    bool order_independent, bool force_vertex_expansion) noexcept {
+    bool order_independent, bool force_vertex_expansion, bool native_fan_indices) noexcept {
     using namespace Pica::Shader::Generator::MSL;
     if (force_vertex_expansion ||
         (raster.guest_topology == Pica::PipelineRegs::TriangleTopology::Strip &&
@@ -91,10 +93,17 @@ struct PipelineShaderRequest {
     }
     const bool mesh_order_equivalent =
         order_independent || PrimitiveCount(raster.guest_topology, vertex_count) <= 1;
-    return SelectGeometryPath(
+    const auto path = SelectGeometryPath(
         raster.guest_topology,
         {device.mesh_shaders, mesh_order_equivalent, device.fragment_barycentrics},
         programmable_geometry, lighting, serial_fragment_feedback);
+    if (native_fan_indices && raster.guest_topology == Pica::PipelineRegs::TriangleTopology::Fan &&
+        !programmable_geometry && !serial_fragment_feedback) {
+        // A fan is an indexed triangle list on the native vertex route. Ordered and
+        // programmable geometry keeps the compute expansion above.
+        return GeometryPath::Vertex;
+    }
+    return path;
 }
 
 enum class PipelineSelectionStatus : u8 {

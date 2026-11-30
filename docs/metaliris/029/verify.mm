@@ -2,6 +2,7 @@
 #include <cassert>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <stdexcept>
 #include "video_core/renderer_metal/mtl_instance.h"
@@ -130,6 +131,62 @@ void CheckColor(Instance& instance, id<MTLLibrary> library, MemoryBudget budget)
             assert(Pixel(copied, column, row) == red);
         }
     }
+
+    // A pass whose draw area differs must still continue in the existing native encoder. The
+    // scissor and viewport belong to the draw, so both rectangles must survive the merge.
+    auto area_target = Texture(device, MTLPixelFormatRGBA8Unorm, MTLStorageModeShared);
+    auto area_pipeline = BuildPipeline(device, library, @"solid_color", area_target.pixelFormat, 1);
+    RenderPass area_pass{
+        .color = {.target = {area_target}, .load_action = MTLLoadActionClear},
+        .area = {0, 0, TestSize, TestSize},
+        .width = TestSize,
+        .height = TestSize,
+        .clear_color = MTLClearColorMake(1, 0, 0, 1),
+    };
+    id<MTL4RenderCommandEncoder> area_encoder = nil;
+    const auto draw_area = [&](RenderArea area, bool same_encoder) {
+        area_pass.color.load_action = MTLLoadActionLoad;
+        area_pass.area = area;
+        manager.BeginRendering(area_pass);
+        manager.RecordDraw([area, area_pipeline, &area_encoder, same_encoder](
+                               EncodingContext& ctx, id<MTL4RenderCommandEncoder> encoder) {
+            if (same_encoder) {
+                assert(area_encoder && area_encoder == encoder);
+            } else {
+                area_encoder = encoder;
+            }
+            [encoder setRenderPipelineState:area_pipeline];
+            [encoder setViewport:MTLViewport{0, 0, TestSize, TestSize, 0, 1}];
+            [encoder setScissorRect:MTLScissorRect{area.x, area.y, area.width, area.height}];
+            ctx.Retain(area_pipeline);
+            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+        });
+    };
+    manager.BeginRendering(area_pass);
+    draw_area({0, 0, 4, 4}, false);
+    draw_area({4, 4, 4, 4}, true);
+    assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+    const std::array<u8, 4> blue = {0, 0, 255, 255};
+    assert(Pixel(area_target, 0, 0) == blue);
+    assert(Pixel(area_target, 3, 3) == blue);
+    assert(Pixel(area_target, 4, 4) == blue);
+    assert(Pixel(area_target, 7, 7) == blue);
+    assert(Pixel(area_target, 4, 3) == red);
+    assert(Pixel(area_target, 3, 4) == red);
+    // A clear still splits the pass and covers exactly its own rectangle.
+    auto area_clear = area_pass;
+    area_clear.area = {0, 0, 2, 2};
+    area_clear.color.load_action = MTLLoadActionClear;
+    area_clear.clear_color = MTLClearColorMake(0, 1, 0, 1);
+    manager.BeginRendering(area_clear);
+    manager.RecordDraw([&area_encoder](EncodingContext&, id<MTL4RenderCommandEncoder> encoder) {
+        assert(area_encoder && area_encoder != encoder);
+        area_encoder = encoder;
+    });
+    assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+    assert(Pixel(area_target, 0, 0) == green);
+    assert(Pixel(area_target, 1, 1) == green);
+    assert(Pixel(area_target, 2, 2) == blue);
 
     if (instance.GetCapabilities().raster_order_groups) {
         auto pipeline = BuildPipeline(device, library, @"ordered_increment", target.pixelFormat, 1);
@@ -353,6 +410,129 @@ void CheckDepthStencil(Instance& instance, id<MTLLibrary> library, u32 samples) 
     }
 }
 
+void BenchmarkAreaContinuation(Instance& instance, id<MTLLibrary> library) {
+    if (!std::getenv("METALIRIS_BENCH_AREAS")) {
+        return;
+    }
+    auto device = instance.GetDevice();
+    Scheduler scheduler(instance.GetContext());
+    MemoryAllocator allocator(device, MemoryBudget(32 * 1024 * 1024));
+    RenderManager manager(instance, scheduler, allocator);
+    auto target = Texture(device, MTLPixelFormatRGBA8Unorm, MTLStorageModeShared);
+    auto pipeline = BuildPipeline(device, library, @"solid_color", target.pixelFormat, 1);
+    constexpr u32 Draws = 512;
+    const auto start = std::chrono::steady_clock::now();
+    for (u32 i = 0; i < Draws; ++i) {
+        const RenderArea area{static_cast<u32>(i % 4) * 2, static_cast<u32>((i / 4) % 4) * 2, 2, 2};
+        RenderPass pass{
+            .color = {.target = {target},
+                      .load_action = i ? MTLLoadActionLoad : MTLLoadActionClear},
+            .area = area,
+            .width = TestSize,
+            .height = TestSize,
+            .clear_color = MTLClearColorMake(1, 0, 0, 1),
+        };
+        manager.BeginRendering(pass);
+        manager.RecordDraw([area, pipeline](EncodingContext& ctx,
+                                            id<MTL4RenderCommandEncoder> encoder) {
+            [encoder setRenderPipelineState:pipeline];
+            [encoder setViewport:MTLViewport{0, 0, TestSize, TestSize, 0, 1}];
+            [encoder setScissorRect:MTLScissorRect{area.x, area.y, area.width, area.height}];
+            ctx.Retain(pipeline);
+            [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+        });
+    }
+    manager.EndRendering();
+    assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+    const auto elapsed = std::chrono::duration<double, std::milli>(
+                             std::chrono::steady_clock::now() - start)
+                             .count();
+    std::printf("AREA-BENCH draws=%u ms=%.3f\n", Draws, elapsed);
+    assert(scheduler.Shutdown(Deadline()));
+}
+
+id<MTLComputePipelineState> BuildKernel(Instance& instance, id<MTLLibrary> library) {
+    auto device = instance.GetDevice();
+    NSError* error = nil;
+    auto compiler = [device newCompilerWithDescriptor:[MTL4CompilerDescriptor new] error:&error];
+    compiler = CheckResource(compiler, "Create geometry bench compiler", error);
+    auto function = [MTL4LibraryFunctionDescriptor new];
+    function.library = library;
+    function.name = @"noop_kernel";
+    auto descriptor = [MTL4ComputePipelineDescriptor new];
+    descriptor.computeFunctionDescriptor = function;
+    auto pipeline = [compiler newComputePipelineStateWithDescriptor:descriptor
+                                               compilerTaskOptions:nil
+                                                             error:&error];
+    return CheckResource(pipeline, "Compile geometry bench kernel", error);
+}
+
+/// Mirror the mesh/object route: one short compute dispatch, then one render pass, per draw.
+void BenchmarkDrawAlternation(Instance& instance, id<MTLLibrary> library) {
+    if (!std::getenv("METALIRIS_BENCH_ALTERNATION")) {
+        return;
+    }
+    auto device = instance.GetDevice();
+    auto kernel = BuildKernel(instance, library);
+    auto target = Texture(device, MTLPixelFormatRGBA8Unorm, MTLStorageModeShared);
+    auto pipeline = BuildPipeline(device, library, @"solid_color", target.pixelFormat, 1);
+    constexpr u32 Draws = 512;
+    const auto record = [&](Scheduler& scheduler, RenderManager& manager, bool transform) {
+        const auto start = std::chrono::steady_clock::now();
+        for (u32 i = 0; i < Draws; ++i) {
+            const RenderArea area{static_cast<u32>(i % 4) * 2,
+                                  static_cast<u32>((i / 4) % 4) * 2, 2, 2};
+            if (transform) {
+                manager.EndRendering();
+                scheduler.Record([kernel](EncodingContext& ctx) mutable {
+                    auto encoder = ctx.RequireComputeEncoder();
+                    [encoder setComputePipelineState:kernel];
+                    [encoder dispatchThreads:MTLSizeMake(1, 1, 1)
+                        threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
+                    ctx.Retain(kernel);
+                });
+            }
+            RenderPass pass{
+                .color = {.target = {target},
+                          .load_action = i ? MTLLoadActionLoad : MTLLoadActionClear},
+                .area = area,
+                .width = TestSize,
+                .height = TestSize,
+                .clear_color = MTLClearColorMake(1, 0, 0, 1),
+            };
+            manager.BeginRendering(pass);
+            manager.RecordDraw([area, pipeline](EncodingContext& ctx,
+                                                id<MTL4RenderCommandEncoder> encoder) {
+                [encoder setRenderPipelineState:pipeline];
+                [encoder setViewport:MTLViewport{0, 0, TestSize, TestSize, 0, 1}];
+                [encoder setScissorRect:MTLScissorRect{area.x, area.y, area.width, area.height}];
+                ctx.Retain(pipeline);
+                [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+            });
+        }
+        manager.EndRendering();
+        assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+        return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+            .count();
+    };
+    {
+        Scheduler scheduler(instance.GetContext());
+        MemoryAllocator allocator(device, MemoryBudget(32 * 1024 * 1024));
+        RenderManager manager(instance, scheduler, allocator);
+        const auto alternating = record(scheduler, manager, true);
+        assert(scheduler.Shutdown(Deadline()));
+        std::printf("ALTERNATION-BENCH draws=%u with_dispatch_ms=%.3f\n", Draws, alternating);
+    }
+    {
+        Scheduler scheduler(instance.GetContext());
+        MemoryAllocator allocator(device, MemoryBudget(32 * 1024 * 1024));
+        RenderManager manager(instance, scheduler, allocator);
+        const auto draws_only = record(scheduler, manager, false);
+        assert(scheduler.Shutdown(Deadline()));
+        std::printf("ALTERNATION-BENCH draws=%u draws_only_ms=%.3f\n", Draws, draws_only);
+    }
+}
+
 } // Anonymous namespace
 
 int main(int argc, char** argv) {
@@ -370,6 +550,8 @@ int main(int argc, char** argv) {
                                                          error:&error];
         library = CheckResource(library, "Load native render verification library", error);
         MemoryBudget color_budget(8 * 1024 * 1024);
+        BenchmarkAreaContinuation(instance, library);
+        BenchmarkDrawAlternation(instance, library);
         CheckColor(instance, library, color_budget);
         assert(color_budget.GetUsage().physical_used == 0);
         const u32 samples = instance.SupportsSampleCount(4) ? 4 : 2;

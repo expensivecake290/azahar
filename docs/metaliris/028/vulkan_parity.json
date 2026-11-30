@@ -45,13 +45,13 @@
         "symbol": "struct RenderPass {"
       },
       "contract": "Pass fields select exact framebuffer, render area, optional clear values and render compatibility.",
-      "native_mapping": "Native attachment identities and load/store, explicit native clear values, bounded render area.",
-      "expected_result": "Color/depth/stencil view changes or render-area shifts split passes.",
+      "native_mapping": "Native attachment identities and load/store, explicit native clear values, bounded render area and per-draw scissor.",
+      "expected_result": "Color/depth/stencil view, resolve, load/store, sample or clear changes split passes; a render-area change alone continues in the same encoder.",
       "dependency_owner": "029",
       "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
-      "evidence_path": "029/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "evidence_path": "028/reopen-encoder-area.log",
+      "status": "PASS",
+      "actual_result": "M1 fixture: area-varying repeated draws retained one native encoder, while metadata, resolve and clear changes still split."
     },
     {
       "id": "VK-028-04",
@@ -61,14 +61,14 @@
         "line": 30,
         "symbol": "bool operator==(const RenderPass& other) const noexcept {"
       },
-      "contract": "Repeated equivalent passes can reuse tile data; clear and render area differences affect compatibility.",
+      "contract": "Repeated equivalent passes can reuse tile data; clear, sample and attachment differences affect compatibility but a draw-rectangle change does not.",
       "native_mapping": "Compare exact target/resolve/store/shape and require no new clear before reusing encoder.",
-      "expected_result": "CPU checks same geometry, changed area, sample count, clear and forced feedback flags.",
+      "expected_result": "CPU checks same geometry, area-only continuation, sample count, clear and forced feedback flags.",
       "dependency_owner": "028",
       "command": "zsh docs/metaliris/028/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "028/header.log",
       "status": "PASS",
-      "actual_result": "Native draw consumer, exact rectangle arithmetic and merge/split policy passed."
+      "actual_result": "Native contract passes with per-draw area continuation and a clear split; the M1 fixture confirms encoder reuse."
     },
     {
       "id": "VK-028-05",
@@ -241,5 +241,5 @@
       "actual_result": "Native same-sample copy and readback compiled as MSL4, linked and passed PICA regression. GPU samples remain unverified."
     }
   ],
-  "owner_sha256_after": "65aec73c39852eab9c17c4a8585113132eb99b6e7f77ace854788068c7c1beb0"
+  "owner_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee"
 }
