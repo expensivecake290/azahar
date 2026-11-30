@@ -222,7 +222,34 @@
       "evidence_path": "058/reopen-062.log",
       "status": "PASS",
       "actual_result": "Join actual worker requests and check that a controlled in-flight SDK operation blocks the idle barrier until completion. Captured in 058/reopen-062.log."
+    },
+    {
+      "id": "REOPEN-058-ASYNC-ARCHIVE-CAPTURE",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_graphics_pipeline.mm",
+        "sha256": "810d01efb7e3b2ff630c5881fb3054f6b346ee5eb7e1cf8c5f609e04e235c018",
+        "line": 340,
+        "symbol": "CompileNative"
+      },
+      "contract": "A required draw resolves complete pipelines through the configured worker or independent synchronous path, with native archive capture and no compiler crash.",
+      "native_mapping": "Retain bounded asynchronous worker submission. Use native synchronous Metal 4 pipeline creation on that worker when its compiler captures a dataset. Keep native asynchronous shader library work and native asynchronous pipeline operations for compilers without a serializer.",
+      "expected_result": "Cold and warm Dream Team complete launch, render and shutdown with cache and async enabled. Capturing jobs use the worker and retain native artifacts. Cache-free jobs continue through Metal asynchronous pipeline callbacks. Verify both shader modes, queue and archive lifecycle.",
+      "dependency_owner": "010/056/058/060/062/068/091",
+      "command": "Run 058, 062 and 068 native desktop fixtures, then boot Dream Team cold and warm in the workspace Cocoa app with disk cache and asynchronous shader compilation on.",
+      "status": "PASS",
+      "actual_result": "Cold and warm Dream Team title sessions rendered and shut down on Apple M1 with the 2× Spatial/split/anaglyph profile, async and disk caching enabled. A native pipeline archive was persisted and the warm session exported an 800×960 PNG. Native fixtures verified archive rehydration, asynchronous noncapturing compilation and deterministic GPU readback.",
+      "actual_evidence": [
+        "acceptance/current/058-async-capture-before.log",
+        "acceptance/current/056-async-capture-after.log",
+        "acceptance/current/058-async-capture-after.log",
+        "acceptance/current/060-async-capture-after.log",
+        "acceptance/current/062-async-capture-after.log",
+        "acceptance/current/068-async-capture-after.log",
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/dream-team-async-capture-retest.log"
+      ],
+      "evidence_path": "acceptance/current/058-async-capture-after.log"
     }
   ],
-  "owner_sha256_after": "666d3ddba321c4012480661ba3d1077ed2687f00fe766dd222cd51b678ab345d"
+  "owner_sha256_after": "79b75e84bbb381dd661dde57f9fc5aa37adf9a78dde34658eb36a84b4bfba247"
 }

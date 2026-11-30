@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 017
+2026-11-27 20:30:59.568 metal-memory-tests[76987:38346022] Metal API Validation Enabled
+Assertion failed: (budget.GetUsage().physical_used == 0), function CheckDevice, file verify.mm, line 122.
+PASS unified budget concurrency, overflow, rollback and owned VM range validation
+
+Exit status: 6

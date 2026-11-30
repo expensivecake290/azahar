@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 051
+2026-11-27 20:31:03.455 native-shader-test[77074:38346742] Metal API Validation Enabled
+PASS: independent three-screen RGBA selection, bounds and odd-pixel oracle
+PASS: exact native RGB/alpha for all three screen views and invalid selectors
+
+Exit status: 0

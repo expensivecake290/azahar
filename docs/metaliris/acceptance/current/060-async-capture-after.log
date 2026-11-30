@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 060
+2026-11-28 02:18:14.883 metal-disk-cache-tests[43388:38806773] Metal API Validation Enabled
+PASS exact native key round trips, version/scope mismatch, recovery, checksum, truncated writes, disabled/unwritable paths and exact completion count
+PASS eight independent writer handles with simultaneous duplicate and unique commits
+PASS actual Metal 4 cold/warm pipeline bytes, native archive rejection and rebuild
+
+Exit status: 0

@@ -34,6 +34,7 @@
 @interface CacheFixtureDevice : PipelineFixtureDevice
 @property(nonatomic) std::size_t captureCompilers;
 @property(nonatomic) std::size_t liveOnlyCompilers;
+@property(nonatomic) PipelineFixtureCompiler* lastLiveCompiler;
 @end
 
 @implementation CacheFixtureDevice
@@ -52,10 +53,13 @@
                                         error:(NSError**)error {
     if (descriptor.pipelineDataSetSerializer) {
         self.captureCompilers += 1;
-    } else {
-        self.liveOnlyCompilers += 1;
+        return [super newCompilerWithDescriptor:descriptor error:error];
     }
-    return [super newCompilerWithDescriptor:descriptor error:error];
+    self.liveOnlyCompilers += 1;
+    auto compiler = [PipelineFixtureCompiler new];
+    compiler.device = (id<MTLDevice>)self;
+    self.lastLiveCompiler = compiler;
+    return (id<MTL4Compiler>)compiler;
 }
 
 - (id<MTL4Archive>)newArchiveWithURL:(NSURL*)url error:(NSError**)error {
@@ -94,7 +98,7 @@ public:
 
 void SetBlock(PipelineFixtureCompiler* native) {
     std::lock_guard lock(native->mutex);
-    native->blockRender = true;
+    native->blockNextSyncRender = true;
 }
 
 void VerifyLifecycle(const FS::path& output) {
@@ -122,12 +126,12 @@ void VerifyLifecycle(const FS::path& output) {
 
     SetBlock(native);
     auto original = std::async(std::launch::async, [&] { return cache.Require(key, true); });
-    [native waitForAsyncRender];
+    [native waitForRender];
     auto duplicate = std::async(std::launch::async, [&] { return cache.Require(key, true); });
     auto alternative = key;
     alternative.blend.write_mask = 1;
     const auto fallback = cache.Require(alternative, true);
-    assert(fallback.GetStates(context) && native->renderSync == 1 && native->renderAsync == 1);
+    assert(fallback.GetStates(context) && native->renderSync == 2 && native->renderAsync == 0);
     assert(duplicate.wait_for(10ms) == std::future_status::timeout);
     [native unblockRender];
     const auto complete = original.get();
@@ -135,12 +139,13 @@ void VerifyLifecycle(const FS::path& output) {
     assert(complete.GetStates(context)->render == same.GetStates(context)->render);
     assert(cache.Require(key, true).GetStates(context)->render ==
            complete.GetStates(context)->render);
-    assert(native->renderAsync == 1);
+    assert(native->renderSync == 2 && native->renderAsync == 0 && native->sourceAsync == 1);
 
     auto transient = key;
     transient.blend.write_mask = 7;
     auto ephemeral = cache.Require(transient, false);
     assert(ephemeral.GetStates(context) && holder.liveOnlyCompilers == 1);
+    assert(holder.lastLiveCompiler->renderAsync == 1 && holder.lastLiveCompiler->renderSync == 0);
     auto broken = key;
     broken.shaders.fragment->entry = "bad_native_entry";
     assert(cache.Require(broken, true).GetStatus(context) == PipelineBuildStatus::ShaderFailed);
@@ -158,7 +163,7 @@ void VerifyLifecycle(const FS::path& output) {
     waiting.blend.write_mask = 10;
     SetBlock(native);
     auto old = std::async(std::launch::async, [&] { return cache.Require(waiting, true); });
-    [native waitForAsyncRender];
+    [native waitForRender];
     auto changing = std::async(std::launch::async, [&] { return cache.SwitchTitle(applet, stop); });
     assert(old.wait_for(10s) == std::future_status::ready);
     assert(old.get().GetStatus(context) == PipelineBuildStatus::Canceled);
@@ -212,12 +217,11 @@ void VerifyLifecycle(const FS::path& output) {
     cache.Close();
 
     PipelineCache sync(context, {}, {{}, false, false, 1, 1, 1});
-    const auto sync_before = native->renderSync.load();
     assert(sync.Require(key, false).GetStates(context));
-    assert(native->renderSync == sync_before + 1);
+    assert(holder.lastLiveCompiler->renderSync == 1 && holder.lastLiveCompiler->renderAsync == 0);
     assert(sync.Save() == WStatus::Disabled);
     std::puts(
-        "PASS SDK callback fixture for duplicate required draws, queue-full independent sync, "
+        "PASS SDK worker and callback fixture for duplicate required draws, queue-full sync, "
         "title retirement, stale/device generations, noncacheable shader isolation, warm "
         "counts, retryable cancellation and interrupted warmup cold recovery");
 }
@@ -232,7 +236,10 @@ void Emit(const FS::path& output, const GraphicsPipelineKey& key, std::string_vi
         }
         const auto& function = **functions[i];
         const auto& source = std::get<ShaderSource>(function.artifact).text;
-        assert(source.find(function.entry) != std::string::npos);
+        const auto separator = function.entry.rfind("::");
+        const auto local = function.entry.substr(
+            separator == std::string::npos ? 0 : separator + std::string_view("::").size());
+        assert(!local.empty() && source.find(local) != std::string::npos);
         auto path = output / (std::string(label) + "-" + names[i] + ".metal");
         std::ofstream stream(path);
         stream << source;
@@ -376,12 +383,145 @@ void VerifyNativeCache(const FS::path& output, const char* shader_file) {
         "PASS live native synchronous and asynchronous title pipeline plus cached draw readback");
 }
 
+void VerifyGeneratedEntryPipelines(const FS::path& output) {
+    Instance instance(0, false);
+    auto& context = instance.GetContext();
+    Pica::RegsInternal regs{};
+    regs.lighting.disable.Assign(1);
+    regs.framebuffer.output_merger.alpha_test.enable.Assign(0);
+    regs.framebuffer.output_merger.logic_op.Assign(F::LogicOp::Copy);
+    regs.vs.output_mask.Assign(1);
+    regs.rasterizer.vs_output_total.Assign(1);
+    using Semantic = Pica::RasterizerRegs::VSOutputAttributes::Semantic;
+    auto& position = regs.rasterizer.vs_output_attributes[0];
+    position.map_x.Assign(Semantic::POSITION_X);
+    position.map_y.Assign(Semantic::POSITION_Y);
+    position.map_z.Assign(Semantic::POSITION_Z);
+    position.map_w.Assign(Semantic::POSITION_W);
+    Pica::Shader::UserConfig user{};
+    GraphicsPipelineKey fixed;
+    fixed.attachments.color = MTLPixelFormatRGBA8Unorm;
+    fixed.attachments.depth = MTLPixelFormatDepth32Float_Stencil8;
+    fixed.attachments.stencil = MTLPixelFormatDepth32Float_Stencil8;
+    fixed.vertex_layout.bindings = {{4, 16, 1, MTLVertexStepFunctionPerVertex}};
+    fixed.vertex_layout.attributes = {
+        {0, 4, 0, MTLVertexFormatFloat4, P::VertexAttributeFormat::FLOAT, 4, false}};
+    Pica::ShaderSetup vs;
+    nihstro::Instruction end{};
+    end.opcode.Assign(nihstro::OpCode::Id::END);
+    vs.UpdateProgramCode(0, end.hex);
+    Pica::ShaderSetup gs;
+    gs.UpdateProgramCode(0, end.hex);
+    const auto profile = PipelineDeviceProfile::Detect(context);
+    PipelineCache cache(context, profile, {});
+
+    const auto require = [&](PipelineShaderRequest request, PipelineRoute route) {
+        const auto selection = cache.Select(request);
+        assert(selection);
+        assert(selection.key.route == route);
+        const auto pipeline = cache.Require(selection.key, selection.cacheable);
+        if (!pipeline.GetStates(context)) {
+            std::fprintf(stderr, "Generated entry pipeline for route %u failed: %s\n",
+                         static_cast<unsigned>(route), pipeline.GetDiagnostic().message.c_str());
+        }
+        assert(pipeline.GetStates(context));
+        for (const auto& shader : {selection.key.shaders.vertex, selection.key.shaders.fragment,
+                                   selection.key.shaders.object, selection.key.shaders.mesh,
+                                   selection.key.shaders.transform,
+                                   selection.key.shaders.expand}) {
+            if (!shader) {
+                continue;
+            }
+            assert(shader->entry.find("::") != std::string::npos);
+        }
+        return selection.key;
+    };
+
+    PipelineShaderRequest request{
+        regs, user, fixed, VideoCore::PixelFormat::RGBA8, &vs, nullptr, {}, 3, false, false};
+    const auto vertex = require(request, PipelineRoute::Vertex);
+    auto trivial = request;
+    trivial.vertex_setup = nullptr;
+    trivial.fixed_state.vertex_layout = {};
+    trivial.fixed_state.vertex_layout.bindings = {{6, 8 * 16, 1, MTLVertexStepFunctionPerVertex}};
+    for (u32 index = 0; index < 8; ++index) {
+        trivial.fixed_state.vertex_layout.attributes.push_back(
+            {index, 6, index * 16, MTLVertexFormatFloat4, P::VertexAttributeFormat::FLOAT, 4,
+             false});
+    }
+    require(trivial, PipelineRoute::Vertex);
+    auto mesh = request;
+    mesh.fixed_state.raster.guest_topology = P::TriangleTopology::Fan;
+    require(mesh, PipelineRoute::Mesh);
+    auto expanded = mesh;
+    expanded.vertex_count = 6;
+    const auto expansion = require(expanded, PipelineRoute::ComputeExpansion);
+    auto geometry = expanded;
+    M::ProgrammableGeometryConfig geometry_config{};
+    geometry_config.semantics = Pica::Shader::Generator::PicaFixedGSConfig{regs}.state;
+    geometry_config.mode = P::GSMode::Point;
+    geometry_config.topology = P::TriangleTopology::Shader;
+    geometry_config.output_mask = 1;
+    geometry_config.vertex_output_count = 1;
+    geometry_config.input_attribute_count = 1;
+    geometry_config.input_registers[0] = 0;
+    geometry.geometry_setup = &gs;
+    geometry.geometry_config = geometry_config;
+    const auto programmable = require(geometry, PipelineRoute::ComputeExpansion);
+
+    const FS::path directory = output / "generated-entry-cache";
+    std::error_code error;
+    FS::remove_all(directory, error);
+    const PipelineTitle title{0x00040000000D5A00, ""};
+    const std::atomic_bool stop{};
+    {
+        PipelineCache disk_cache(context, profile, {directory, true, false, 1, 1, 4});
+        const auto warmup = disk_cache.SwitchTitle(title, stop);
+        assert(!warmup.canceled && warmup.failed == 0);
+        assert(disk_cache.Require(vertex, true).GetStates(context));
+        assert(disk_cache.Save() == WStatus::Saved);
+    }
+    {
+        PipelineCache disk_cache(context, profile, {directory, true, false, 1, 1, 4});
+        const auto warmup = disk_cache.SwitchTitle(title, stop);
+        assert(!warmup.canceled && warmup.completed != 0 && warmup.failed == 0);
+        assert(disk_cache.Require(vertex, true).GetStates(context));
+    }
+    std::puts("PASS generated qualified entry points for vertex, trivial vertex, mesh, compute "
+              "expansion and programmable geometry, including qualified shader cache reload");
+
+    const auto async_directory = output / "generated-async-cache";
+    FS::remove_all(async_directory, error);
+    {
+        PipelineCache disk_cache(context, profile, {async_directory, true, true, 2, 2, 8});
+        const auto warmup = disk_cache.SwitchTitle(title, stop);
+        assert(!warmup.canceled && warmup.completed == 0 && warmup.failed == 0);
+        for (const auto* key : {&expansion, &programmable, &vertex}) {
+            assert(disk_cache.Require(*key, true).GetStates(context));
+        }
+        assert(disk_cache.Save() == WStatus::Saved);
+    }
+    {
+        PipelineCache disk_cache(context, profile, {async_directory, true, true, 2, 2, 8});
+        const auto warmup = disk_cache.SwitchTitle(title, stop);
+        assert(!warmup.canceled && warmup.completed == 3 && warmup.failed == 0);
+        for (const auto* key : {&expansion, &programmable, &vertex}) {
+            assert(disk_cache.Require(*key, true).GetStates(context));
+        }
+    }
+    std::puts("PASS cold async generated compute and vertex compilation with native archive, "
+              "followed by warm cache reuse");
+}
+
 } // Anonymous namespace
 
 int main(int argc, const char* argv[]) {
     @autoreleasepool {
+        setvbuf(stdout, nullptr, _IONBF, 0);
         assert(argc == 3);
+        std::puts("phase: lifecycle");
         VerifyLifecycle(argv[1]);
+        std::puts("phase: selection");
         VerifySelection(argv[1]);
         const auto device = MTLCreateSystemDefaultDevice();
         if (!device || ![device supportsFamily:MTLGPUFamilyMetal4]) {
@@ -389,6 +529,9 @@ int main(int argc, const char* argv[]) {
                       "and retained native argument and pipeline lifetimes");
             return 2;
         }
+        std::puts("phase: native cache");
         VerifyNativeCache(argv[1], argv[2]);
+        std::puts("phase: generated entries");
+        VerifyGeneratedEntryPipelines(argv[1]);
     }
 }

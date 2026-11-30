@@ -69,7 +69,34 @@
       "evidence_path": "035/runtime.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "REOPEN-035-PICA-VIEWPORT-Y",
+      "source": {
+        "path": "src/video_core/renderer_metal/shader/msl_shader_gen.mm",
+        "sha256": "3cf8635907317a3fbd824f69f00427662f011d85480c80a354f2a9e460cbe70e",
+        "line": 95,
+        "symbol": "MakeRasterVertex"
+      },
+      "contract": "Guest positions, viewport mirroring and clip-plane semantics reach the same tiled PICA framebuffer rows across native vertex, mesh and compute-expanded geometry routes.",
+      "native_mapping": "Translate final PICA raster position from guest viewport convention to Metal NDC after the guest clipping and FreeCam calculations, preserving the shared framebuffer and viewport mapping.",
+      "expected_result": "An asymmetric guest triangle covers row 1 and leaves row 6 at background with independent PICA positions. Existing vertex, fragment, fixed and ordered geometry tests pass.",
+      "dependency_owner": "034/057/058/062/068/091",
+      "command": "Build Phase 035 and Phase 068 fixtures with the native SDK. Run their binaries on a physical Metal 4 device with API Validation.",
+      "status": "PASS",
+      "actual_result": "Physical M1 verified the asymmetric guest framebuffer pixels and both winding modes with synchronous and asynchronous compilation. Native SDK and dependent geometry, pipeline, archive and rasterizer fixtures passed. The broad red output was absent in the synchronous Dream Team checkpoint retest.",
+      "actual_evidence": [
+        "acceptance/current/035-viewport-before.log",
+        "acceptance/current/035-viewport-after.log",
+        "acceptance/current/058-viewport-after.log",
+        "acceptance/current/062-viewport-after.log",
+        "acceptance/current/068-viewport-after.log",
+        "acceptance/current/native-viewport-retest.log",
+        "acceptance/current/dream-team-viewport-retest.log"
+      ],
+      "evidence_path": "acceptance/current/035-viewport-after.log",
+      "capture_criteria": "Asymmetric pixel readback with clockwise, counterclockwise and disabled culling. Dream Team scene-level retest."
     }
   ],
-  "owner_sha256_after": "57bb415ef88ccf3de0a60ef8229a88dd559294f719aba65e23bb1015ebb946a6"
+  "owner_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7"
 }

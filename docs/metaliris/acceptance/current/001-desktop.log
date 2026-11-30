@@ -1,0 +1,9 @@
+Cocoa desktop phase fixture 001-desktop
+2026-11-27 20:24:57.364 device-smoke[72406:38324100] Metal API Validation Enabled
+MTLCopyAllDevices=1 MTLCreateSystemDefaultDevice=present
+device=Apple M1 unified=1 apple7=1 nativeSpatial=1
+Metal 4 GPU result=0x4d544c34 expected=0x4d544c34
+MetalFX Spatial pixel=255,0,0,255
+Object/mesh pixel=255,0,0,255
+
+Exit status: 0

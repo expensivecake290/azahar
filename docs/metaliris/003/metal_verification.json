@@ -67,11 +67,32 @@
       "dependency_owner": "036",
       "command": "python3 docs/metaliris/003/verify.py <scratch-dir>",
       "evidence_path": "003/build.log",
-      "status": "PENDING",
-      "actual_result": "19 real packed MSL4 assets and full consumer link verified. Physical pipeline creation, shader execution and pixel/oracle fixture remain pending.",
+      "status": "PASS",
+      "actual_result": "All 19 registered production MSL 4 files produced a byte-identical embedded library, passed the native Cocoa desktop phase GPU fixture, and linked into the final app.",
       "actual_evidence": [
-        "091/link-audit.log"
-      ]
+        "091/link-audit.log",
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/hardware/036.log",
+        "acceptance/current/hardware/037.log",
+        "acceptance/current/hardware/038.log",
+        "acceptance/current/hardware/039.log",
+        "acceptance/current/hardware/040.log",
+        "acceptance/current/hardware/041.log",
+        "acceptance/current/pixel-retest/042.log",
+        "acceptance/current/hardware/043.log",
+        "acceptance/current/pixel-retest/044.log",
+        "acceptance/current/hardware/045.log",
+        "acceptance/current/pixel-retest/046.log",
+        "acceptance/current/hardware/047.log",
+        "acceptance/current/hardware/048.log",
+        "acceptance/current/hardware/049.log",
+        "acceptance/current/hardware/050.log",
+        "acceptance/current/hardware/051.log",
+        "acceptance/current/hardware/052.log",
+        "acceptance/current/pixel-retest/053.log",
+        "acceptance/current/hardware/054.log"
+      ],
+      "previous_actual_result": "19 real packed MSL4 assets and full consumer link verified. Physical pipeline creation, shader execution and pixel/oracle fixture remain pending."
     },
     {
       "id": "HOST-003-036",

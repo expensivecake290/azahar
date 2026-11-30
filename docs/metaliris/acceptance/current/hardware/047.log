@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 047
+2026-11-27 20:31:03.047 native-shader-test[77055:38346641] Metal API Validation Enabled
+PASS: independent nearest depth/stencil offsets, clamped endpoints and scissor oracle
+PASS: native exact depth/stencil words and untouched scissor neighbors
+
+Exit status: 0

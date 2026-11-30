@@ -514,6 +514,7 @@ struct RenderManager::State {
         if (pass.shadow_storage) {
             attachments.push_back({pass.shadow_storage, BufferAccess::ReadWrite, MTLStageFragment});
         }
+        context.EndComputePass();
         encoder = CheckResource(
             [context.GetCommandBuffer() renderCommandEncoderWithDescriptor:descriptor],
             "Begin Metal 4 render pass");
@@ -659,8 +660,7 @@ void RenderManager::CopyForFeedback(const RenderTexture& source, const RenderTex
             ResourceUse{source.texture, BufferAccess::Read, MTLStageBlit},
             ResourceUse{destination.texture, BufferAccess::Write, MTLStageBlit},
         };
-        auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                     "Encode Metal render feedback copy");
+        auto encoder = context.RequireComputeEncoder();
         context.Synchronize(encoder, uses);
         [encoder copyFromTexture:source.texture
                      sourceSlice:source.slice
@@ -671,7 +671,6 @@ void RenderManager::CopyForFeedback(const RenderTexture& source, const RenderTex
                 destinationSlice:destination.slice
                 destinationLevel:destination.level
                destinationOrigin:MTLOriginMake(area.x, area.y, destination.depth_plane)];
-        context.EndPass(encoder);
     });
 }
 

@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 010
+2026-11-27 20:30:59.362 metal-context-tests[76980:38345965] Metal API Validation Enabled
+PASS checked ownership, NSError identity, missing device and empty lease
+PASS real-device generation, foreign context, submission guard and close
+
+Exit status: 0

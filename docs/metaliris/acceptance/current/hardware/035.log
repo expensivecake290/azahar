@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 035
+2026-11-27 20:31:01.624 metal-geometry-tests[77017:38346407] Metal API Validation Enabled
+PASS: generated GPU vertex, fixed expansion and ordered geometry oracles
+
+Exit status: 0

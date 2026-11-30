@@ -33,8 +33,12 @@
       "dependency_owner": "012",
       "command": "zsh docs/metaliris/012/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "012/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Available nil-device or capture query coverage passed; live device or later owner needed."
+      "status": "PASS",
+      "actual_result": "Physical M1 enumeration and unified memory, Metal 4, mesh and Spatial capabilities exercised through Phase 012 and the native smoke fixture.",
+      "actual_evidence": [
+        "acceptance/current/hardware/012.log",
+        "acceptance/current/001-desktop.log"
+      ]
     }
   ],
   "owner_sha256_after": "71cbc1f2022b01300db7f96dd9c51915676b08ac0335875777664161eb488c8c"

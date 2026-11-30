@@ -1,0 +1,9 @@
+Cocoa desktop phase fixture 068
+2026-11-28 02:03:10.556 metal-rasterizer-tests[33169:38758707] Metal API Validation Enabled
+PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS physical PICA color and scissor guest readback with synchronous compilation
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS physical PICA color and scissor guest readback with asynchronous compilation
+
+Exit status: 0

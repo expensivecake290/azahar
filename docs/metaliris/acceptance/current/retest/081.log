@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 081
+qt.core.qobject.connect: QObject::connect(GRenderWindow, Unknown): invalid nullptr parameter
+qt.core.qobject.connect: QObject::connect(GRenderWindow, Unknown): invalid nullptr parameter
+2026-11-27 20:36:23.200 qt-surfaces[79162:38359590] Metal API Validation Enabled
+PASS real Cocoa Qt render targets, independent layers, resize, surface recreation and retirement
+
+Exit status: 0

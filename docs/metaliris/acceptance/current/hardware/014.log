@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 014
+2026-11-27 20:30:59.521 metal-instance-tests[76985:38346011] Metal API Validation Enabled
+PASS complete guest/custom/vertex traits and device-selection rejection matrix
+PASS live Metal 4 selection, limits and texture descriptors
+
+Exit status: 0

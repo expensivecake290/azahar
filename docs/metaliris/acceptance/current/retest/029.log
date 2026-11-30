@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 029
+2026-11-27 20:36:21.278 metal-render-tests[79127:38359254] Metal API Validation Enabled
+-[MTL4DebugCommandBuffer computeCommandEncoder]:311: failed assertion `Compute Command Encoder Validation
+Command buffer already has an open command encoder.
+'
+
+Exit status: 6

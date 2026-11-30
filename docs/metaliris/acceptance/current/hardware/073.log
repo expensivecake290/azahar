@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 073
+2026-11-27 20:31:06.531 metal-present-window-tests[77133:38347411] Metal API Validation Enabled
+PASS physical frame pool, resolve, headless, scaled and matched surface with synchronous worker mode
+PASS physical frame pool, resolve, headless, scaled and matched surface with asynchronous worker mode
+
+Exit status: 0

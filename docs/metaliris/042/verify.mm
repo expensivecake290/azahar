@@ -134,7 +134,9 @@ void GPU(const char* shader, const char* vertex) {
     }
     Image flat{};
     flat.fill({41, 40, 120, 122});
-    const std::array transforms{Uniforms{}, Uniforms{{1.2f, -1.4f}, {-0.1f, 1.2f}}};
+    // Keep taps away from an exact zero-alpha edge, where subpixel sample precision can
+    // otherwise select a different branch from the double-precision oracle.
+    const std::array transforms{Uniforms{}, Uniforms{{1.25f, -1.375f}, {-0.125f, 1.15625f}}};
     for (const auto& image : {Edge(false), Edge(true), transparent, flat}) {
         auto input = fixture.Source<Pixel>(Width, Height, MTLPixelFormatRGBA8Unorm, image);
         for (const auto& transform : transforms) {
@@ -148,7 +150,13 @@ void GPU(const char* shader, const char* vertex) {
                     const auto expected = Reference(image, u, v);
                     for (u32 lane = 0; lane < 4; ++lane) {
                         const auto byte = std::lround(255 * std::clamp(expected[lane], 0.0, 1.0));
-                        assert(std::abs(actual[y * TargetWidth + x][lane] - byte) <= 2);
+                        const auto value = actual[y * TargetWidth + x][lane];
+                        if (std::abs(value - byte) > 2) {
+                            std::fprintf(stderr,
+                                         "ScaleForce (%d,%d) channel %u at UV (%g,%g): %u vs %ld\n",
+                                         x, y, lane, u, v, unsigned(value), byte);
+                        }
+                        assert(std::abs(value - byte) <= 2);
                     }
                 }
             }

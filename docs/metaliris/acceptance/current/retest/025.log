@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 025
+2026-11-27 20:36:21.215 metal-stream-tests[79126:38359240] Metal API Validation Enabled
+PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits
+PASS native stream upload, pinned readback, wrap, visibility and budget fallback
+
+Exit status: 0

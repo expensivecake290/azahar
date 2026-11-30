@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 037
+2026-11-27 20:31:01.828 native-shader-test[77022:38346436] Metal API Validation Enabled
+PASS: independent MSAA sample, resolve byte and rectangle oracle
+PASS: exact retained multisample byte identities, resolved values and guard pixels
+
+Exit status: 0

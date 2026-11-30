@@ -1,0 +1,10 @@
+Apple M1 Cocoa, 1× and MetalFX off, same workspace source and game checkpoint. Diagnostic binary forces existing guest framebuffer flush and upload when accelerated scanout would succeed. This test binary retains the native Metal 4 rasterizer and compositor.
+Slot 1 SHA-256 2db8b62144fb90057f6bdbd6d81b9996b41485ae1ee6ce6e2c186a57ff6c38bb.
+[  17.414208] Render <Info> /tmp/metaliris-r12.lKARZLkI/acceptance-current/scanout-diagnostic/renderer_metal.mm:LoadScanout:649: Diagnostic bypasses the accelerated scanout for screen 0
+[  17.414463] Render <Info> /tmp/metaliris-r12.lKARZLkI/acceptance-current/scanout-diagnostic/renderer_metal.mm:LoadScanout:649: Diagnostic bypasses the accelerated scanout for screen 1
+[  17.414755] Render <Info> /tmp/metaliris-r12.lKARZLkI/acceptance-current/scanout-diagnostic/renderer_metal.mm:LoadScanout:649: Diagnostic bypasses the accelerated scanout for screen 2
+[  60.489587] Core <Info> core/core.cpp:RunLoop:203: Load completed
+[  79.429796] Frontend <Info> citra_qt/bootmanager.cpp:operator():856: Screenshot saved to "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/scanout-diagnostic/user/screenshots/Mario & Luigi_28.11.26_01.42.08.421.png"
+Captured PNG SHA-256 95a19e6f1e1bbe87acf6d9fc5c1e644c0909a6b79e29c21759293384ce3d55d0
+Standard native capture: 94,675/96,000 top-LCD pixels exactly red. Guest framebuffer upload diagnostic: 72,013/96,000 exactly red. Capture timing differs.
+The red region persists when bypassing accelerated scanout. The production rasterizer, pre-scanout buffer contents and the common native presentation path remain candidates.

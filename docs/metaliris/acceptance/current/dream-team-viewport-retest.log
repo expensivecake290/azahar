@@ -1,0 +1,10 @@
+Corrected workspace app, Cocoa Apple M1, Dream Team USA Rev 1, 1×, MetalFX off, synchronous compilation, native disk cache enabled, same game slot as the pre-correction run.
+Slot 1 sha256 2db8b62144fb90057f6bdbd6d81b9996b41485ae1ee6ce6e2c186a57ff6c38bb
+[   9.965907] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  29.799335] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  30.258883] Core <Info> core/core.cpp:RunLoop:203: Load completed
+[  43.993811] Frontend <Info> citra_qt/bootmanager.cpp:operator():856: Screenshot saved to "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/viewport-game/user/screenshots/Mario & Luigi_28.11.26_02.01.03.933.png"
+[ 146.698578] Frontend <Info> citra_qt/bootmanager.cpp:operator():856: Screenshot saved to "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/viewport-game/user/screenshots/Mario & Luigi_28.11.26_02.02.46.642.png"
+Mario & Luigi_28.11.26_02.01.03.933.png, SHA-256 8a779fd8a84506267e400b77c1495f7e30616f70d820a98572fc3d2be1666c58, 400x480, 0/96000 pixels exactly RGB (255,0,0) in upper LCD
+Mario & Luigi_28.11.26_02.02.46.642.png, SHA-256 94a369da0f3c7bb69517cf66fa94d658bb591ffac324e41a4bc5f4dc68bec477, 400x480, 0/96000 pixels exactly RGB (255,0,0) in upper LCD
+First sample showed green scenery and a cutscene. Second sample showed the game’s island artwork and file selection. The observed large red rectangle was absent. The pre/post samples cover the same checkpoint and different output frames. Exploration and battle comparisons remain unverified.

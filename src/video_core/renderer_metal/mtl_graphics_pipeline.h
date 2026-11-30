@@ -170,7 +170,9 @@ struct PipelineMeshState {
 };
 
 struct GraphicsPipelineKey {
-    static constexpr u32 Version = 1;
+    // Persistent records include generated shaders. Changes to their rendering semantics
+    // also require a new compatibility version.
+    static constexpr u32 Version = 2;
 
     PipelineRoute route{PipelineRoute::Vertex};
     PipelineShaderStages shaders;
@@ -232,6 +234,13 @@ public:
         return diagnostic;
     }
 
+    /// True when this build compiled native pipeline state through the title's own compiler, so
+    /// its pipeline data serializer holds new binaries. A build resolved from a loaded archive
+    /// captured nothing and must not request an archive flush.
+    [[nodiscard]] bool Captured() const noexcept {
+        return captured;
+    }
+
 private:
     friend class PipelineCompiler;
     PipelineBuildStatus status{PipelineBuildStatus::Canceled};
@@ -241,6 +250,7 @@ private:
     u64 compiler_generation{};
     ShaderLibrary library;
     NativePipelineStates states;
+    bool captured{};
 };
 
 class PipelineCompilation {

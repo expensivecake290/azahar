@@ -16,8 +16,11 @@
       "dependency_owner": "079/082/083/085",
       "command": "python3 docs/metaliris/086/verify.py <native-Qt-build-dir> <native-core-build-dir> <scratch-dir>",
       "evidence_path": "086/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "status": "PASS",
+      "actual_result": "Real Qt offscreen startup and no-device rejection passed. Full native device/diagnostics/cleanup permutations retain their original pending scope.",
+      "actual_evidence": [
+        "acceptance/current/qt-offscreen.log"
+      ]
     },
     {
       "id": "AZ-086-02",
@@ -51,7 +54,10 @@
       "command": "python3 docs/metaliris/086/verify.py <native-Qt-build-dir> <native-core-build-dir> <scratch-dir>",
       "evidence_path": "086/runtime.log",
       "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "actual_result": "Real Qt offscreen startup and no-device rejection passed. Full native device/diagnostics/cleanup permutations retain their original pending scope.",
+      "actual_evidence": [
+        "acceptance/current/qt-offscreen.log"
+      ]
     },
     {
       "id": "AZ-086-04",
@@ -69,7 +75,29 @@
       "evidence_path": "086/runtime.log",
       "status": "PASS",
       "actual_result": "Native and feature-off Qt compilation, full real native Qt link, persisted Metal diagnostic environment and precedence verified through GMainWindow startup. PICA 48/801 and CTest 64 passes."
+    },
+    {
+      "id": "REOPEN-086-SCREENSHOT-PATH",
+      "source": {
+        "path": "src/citra_qt/citra_qt.cpp",
+        "line": 3428,
+        "sha256": "dbdd8eaba96559703e9d33405d26cc08417e10f19255bc226806187e12699a53",
+        "symbol": "GMainWindow::OnCaptureScreenshot"
+      },
+      "contract": "Screenshot export uses a writable configured directory or the portable profile default while preserving the existing shared request coordination.",
+      "native_mapping": "Resolve the empty screenshot setting to the profile default before joining filenames and create the complete directory. Retry invalid custom directories at the default and report unwritable defaults.",
+      "expected_result": "The Qt Metal 4 app exports a readable PNG when the screenshot path is empty and when a nonexistent nested path is specified without a trailing separator.",
+      "dependency_owner": "080/081/086/091/shared-renderer-base",
+      "command": "Start the workspace Qt app in a clean portable profile and invoke its Capture Screenshot action",
+      "status": "PASS",
+      "actual_result": "On physical M1, two fresh native Qt profiles exported readable 400×480 PNGs to the portable default and to a newly created nested custom directory specified without a trailing separator. The native and Software-only Qt builds and existing Phase 086 host fixture passed.",
+      "actual_evidence": [
+        "acceptance/current/086-screenshot-path-before.log",
+        "acceptance/current/086-screenshot-path-after.log",
+        "acceptance/current/086-qt-retest.log"
+      ],
+      "evidence_path": "acceptance/current/086-screenshot-path-after.log"
     }
   ],
-  "owner_sha256_after": "75f297bc618598e8435eacb947d21ac601e6abe04c9324d1114b80c6ca26bffa"
+  "owner_sha256_after": "62b6a38250d8b74ff52117c38f9aba91b5fc9ce0aef28acaf7f78049d4d1a0e4"
 }

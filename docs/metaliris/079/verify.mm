@@ -2,6 +2,7 @@
 #import <QuartzCore/CAMetalLayer.h>
 
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <thread>
 #include "citra_qt/util/metal_util.h"
@@ -20,12 +21,15 @@ void ProbeBridge() {
     assert(!MetalUtil::AttachMetalSurface(adapter, WId{}));
     assert(MetalUtil::AttachMetalSurface(adapter, WindowId(view)));
     const auto surface = adapter.Capture();
-    assert(surface && surface->width == 71 && surface->height == 39);
+    const auto backing = [view convertRectToBacking:view.bounds];
+    assert(surface && surface->width == std::lround(backing.size.width) &&
+           surface->height == std::lround(backing.size.height));
     Metal::Surface native({.surface = *surface, .generation = 1});
-    assert(native.GetLayer() == view.layer && native.GetLayer());
+    assert(view.subviews.count == 1 && native.GetLayer() &&
+           native.GetLayer() == view.subviews.firstObject.layer && native.GetLayer() != view.layer);
     std::thread other([&] { assert(!MetalUtil::AttachMetalSurface(adapter, WindowId(view))); });
     other.join();
-    assert(adapter.Detach());
+    assert(adapter.Detach() && view.subviews.count == 0);
     assert(native.GetLayer());
 
     auto* existing_consumer = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 32, 16)];

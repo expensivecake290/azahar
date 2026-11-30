@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 068
+2026-11-28 01:56:57.790 metal-rasterizer-tests[29467:38737586] Metal API Validation Enabled
+PICA framebuffer Y mismatch: y=1 (guest) red=32, y=6 (guest) red=255
+Assertion failed: (std::memcmp(raw + lower_guest_row, covered.data(), 4) == 0), function VerifyDevice, file verify.mm, line 219.
+PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection
+
+Exit status: 6

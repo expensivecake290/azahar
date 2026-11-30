@@ -6,8 +6,10 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <cstddef>
+#include <cstdlib>
 #include <cstring>
 #include <span>
 #include "common/alignment.h"
@@ -164,6 +166,17 @@ constexpr void EncodePixel(const u8* source, u8* dest) {
 }
 
 namespace TextureCodec {
+
+// AZAHAR_ETC1_CAPTURE_TEMP: temporary verification counters and clamp bypass switch.
+namespace CaptureDebug {
+inline std::atomic<u64> etc1_blocks{};
+inline std::atomic<u64> etc1_differential_blocks{};
+inline std::atomic<u64> etc1_clamped_blocks{};
+inline bool BypassClamp() {
+    static const bool bypass = std::getenv("AZAHAR_ETC1_NO_CLAMP") != nullptr;
+    return bypass;
+}
+} // namespace CaptureDebug
 
 template <PixelFormat format, bool converted>
 constexpr bool IsTrivialCopy() {
@@ -732,17 +745,32 @@ inline void DecodeETC1Block(u64 block, u64 alpha, u8* dst, std::ptrdiff_t pitch)
     const u32 tables[2] = {static_cast<u32>(block >> 37) & 7, static_cast<u32>(block >> 34) & 7};
 
     u32 base[2] = {0, 0};
+    bool clamp_changed = false;
     constexpr u32 shifts[3] = {56, 48, 40};
     for (u32 c = 0; c < 3; c++) {
         const u32 sh = shifts[c];
         const u32 value = static_cast<u32>(block >> (sh + 3)) & 0x1F;
         const s32 delta = SignExtend3(static_cast<u32>(block >> sh) & 7);
         const u32 diff_1 = Convert5To8(static_cast<u8>(value));
-        const u32 diff_2 = Convert5To8(static_cast<u8>(static_cast<s32>(value) + delta));
+        const s32 diff_2_raw = static_cast<s32>(value) + delta;
+        const s32 diff_2_clamped = std::clamp(diff_2_raw, 0, 31);
+        if (differential && diff_2_clamped != diff_2_raw) {
+            clamp_changed = true;
+        }
+        const s32 diff_2_value =
+            differential && CaptureDebug::BypassClamp() ? diff_2_raw : diff_2_clamped;
+        const u32 diff_2 = Convert5To8(static_cast<u8>(diff_2_value));
         const u32 sep_1 = Convert4To8(static_cast<u8>((block >> (sh + 4)) & 0xF));
         const u32 sep_2 = Convert4To8(static_cast<u8>((block >> sh) & 0xF));
         base[0] |= (differential ? diff_1 : sep_1) << (8 * c);
         base[1] |= (differential ? diff_2 : sep_2) << (8 * c);
+    }
+    CaptureDebug::etc1_blocks.fetch_add(1, std::memory_order_relaxed);
+    if (differential) {
+        CaptureDebug::etc1_differential_blocks.fetch_add(1, std::memory_order_relaxed);
+    }
+    if (clamp_changed) {
+        CaptureDebug::etc1_clamped_blocks.fetch_add(1, std::memory_order_relaxed);
     }
 
     alignas(16) u32 palette[8];

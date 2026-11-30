@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 077
+2026-11-27 20:36:22.565 metal-surface-adapter-tests[79158:38359549] Metal API Validation Enabled
+PASS AppKit child layer, host backing layer preservation, detach, off-main rejection, queued destruction and retained surface identity
+PASS real window backing size, display refresh and suspension
+
+Exit status: 0

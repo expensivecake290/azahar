@@ -1,0 +1,37 @@
+Apple M1, macOS 27.2 (26B5086k), same workspace native Cocoa and Dream Team USA Rev 1.
+A cold title run with asynchronous compilation and native archive capture reproduced in both 1× (Spatial off) and 2× (Spatial on, split windows and anaglyph).
+azahar-2026-11-28-013612.ips · Unmodified 1× cold profile, cache on · SIGBUS · com.apple.MTLCompilerConnectionQueue
+  _platform_memmove
+  MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+  MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+azahar-2026-11-28-014844.ips · Native request arguments and task retained through completion · SIGBUS · com.apple.MTLCompilerConnectionQueue
+  _platform_memmove
+  MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+  MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+azahar-2026-11-28-015617.ips · Native shader-library builds synchronous, pipeline submissions callback based · SIGSEGV · com.apple.MTLCompilerConnectionQueue
+  _platform_memmove
+  MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+  MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+azahar-2026-11-28-015736.ips · Native compute pipeline builds synchronous, render submissions callback based · SIGSEGV · com.apple.MTLCompilerConnectionQueue
+  _platform_memmove
+  MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+  MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+azahar-2026-11-28-020612.ips · Cold compiler task options omitted · SIGSEGV · com.apple.MTLCompilerConnectionQueue
+  _platform_memmove
+  MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+  MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+dream-team-cache-replay-qt
+  Loaded 88 records: status 0; 0 rejected
+  Native compiled 11 recorded compute expansion pipelines; save status 0.
+  Exit status: 0
+cache-replay-without-api-validation
+  Loaded 88 records: status 0; 0 rejected
+  Native compiled 11 recorded compute expansion pipelines; save status 0.
+  Exit status: 0
+The isolated native replay accepted all 11 recorded compute-expansion keys, with and without API Validation. The native failure is specific to full application integration in this evidence.
+A scratch binary using synchronous pipeline creation on the existing worker for archive-capturing compilers produced actual frames and a native pipeline archive. Shader-source compilation and the outer worker queue remained asynchronous.

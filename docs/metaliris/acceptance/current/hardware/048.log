@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 048
+2026-11-27 20:31:03.156 native-shader-test[77058:38346660] Metal API Validation Enabled
+PASS: independent cursor invert, overlap and untouched color oracle
+PASS: exact native cursor invert, overlap and exterior pixels
+
+Exit status: 0

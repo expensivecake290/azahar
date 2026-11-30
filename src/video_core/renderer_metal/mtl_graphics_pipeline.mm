@@ -244,7 +244,7 @@ std::string_view ValidateKey(const GraphicsPipelineKey& key, id<MTLDevice> devic
 }
 
 MTL4LibraryFunctionDescriptor* FunctionDescriptor(id<MTLLibrary> library, std::string_view entry) {
-    if (!library || !IsShaderIdentifier(entry)) {
+    if (!library || !IsShaderSymbolName(entry)) {
         return nil;
     }
     auto name = [[NSString alloc] initWithBytes:entry.data()
@@ -326,6 +326,8 @@ template <typename State>
 struct NativeCompilation {
     State pipeline = nil;
     NSError* error = nil;
+    /// Resolved from a loaded archive instead of compiling through this title's compiler.
+    bool archived{};
 };
 
 struct WorkScope {
@@ -352,10 +354,13 @@ auto CompileNative(const DeviceContext& context, const DeviceContext::WorkLease&
             found = [archive newRenderPipelineStateWithDescriptor:descriptor error:nil];
         }
         if (found && found.device == context.GetDevice()) {
-            return Result{found, nil};
+            return Result{found, nil, true};
         }
     }
-    if (!async) {
+    // Callback-based pipeline creation with a dataset serializer can fault during native
+    // request serialization. Capture on the existing compilation worker using the synchronous
+    // Metal 4 API, while noncapturing jobs can use native pipeline callbacks.
+    if (!async || compiler.pipelineDataSetSerializer) {
         NSError* error = nil;
         State pipeline = sync(compiler, descriptor, opts, &error);
         return Result{pipeline, error};
@@ -518,7 +523,8 @@ struct PipelineCompiler::State {
                 out = FunctionDescriptor(library.GetLibrary(context), shader->entry);
                 if (!out) {
                     result.status = PipelineBuildStatus::ShaderFailed;
-                    result.diagnostic = DescribeError(nil, "Missing requested Metal shader entry");
+                    result.diagnostic.message =
+                        fmt::format("Missing Metal shader entry '{}'", shader->entry);
                 }
                 return out != nil;
             };
@@ -644,6 +650,9 @@ struct PipelineCompiler::State {
             result.diagnostic = DescribeError(native.error, {}, true);
         }
         target = native.pipeline;
+        if (!native.archived) {
+            result.captured = true;
+        }
         return true;
     }
 

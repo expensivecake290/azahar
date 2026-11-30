@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 045
+2026-11-27 20:31:02.653 native-shader-test[77049:38346595] Metal API Validation Enabled
+PASS: independent xBRZ diagonal, rounded mask and free-scale alpha oracles
+PASS: native xBRZ directional, rounded, scale and clamped-edge pixels
+
+Exit status: 0

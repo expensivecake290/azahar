@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 038
+2026-11-27 20:31:01.938 native-shader-test[77025:38346454] Metal API Validation Enabled
+PASS: independent full-screen triangle viewport and affine texture oracle
+PASS: native full viewport coverage, restricted scissor and top-left UV
+
+Exit status: 0

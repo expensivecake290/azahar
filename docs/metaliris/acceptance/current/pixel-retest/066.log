@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 066
+2026-11-27 20:39:52.654 metal-texture-runtime-tests[80299:38367636] Metal API Validation Enabled
+PASS physical Metal texture roundtrip with odd pitches for color/depth/stencil formats
+PASS native alias copy, feedback view, all mips, multisample seeding, frame scale, shadow roundtrip and partial clear
+PASS actual custom color and normal allocation, padded native block upload and sample
+
+Exit status: 0

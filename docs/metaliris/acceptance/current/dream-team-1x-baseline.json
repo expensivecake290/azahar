@@ -1,0 +1,21 @@
+{
+  "title": "Mario & Luigi: Dream Team",
+  "title_id": "00040000000D5A00",
+  "cartridge_revision": "USA Rev 1",
+  "gpu": "Apple M1",
+  "internal_resolution_factor": 1,
+  "metalfx_spatial": false,
+  "async_shader_compilation": false,
+  "shader_cache": "fresh portable profile at launch",
+  "window": "single window both screens",
+  "metric": "Azahar CPU-side system-frame processing time in ms, excluding frame limiter wait",
+  "coverage": "One exploratory run from boot through opening render and save, without a repeatable movement segment",
+  "samples": 6074,
+  "mean_ms": 13.11727963137965,
+  "p50_ms": 8.183625,
+  "p95_ms": 35.429835,
+  "p99_ms": 54.735223,
+  "max_ms": 7143.42,
+  "capture": "acceptance/current/dream-team-1x-system-frame-times-ms.csv",
+  "state_sha256": "cb6547108c5bdab2fdd3ea4b9398c8f4331e21113f1fc37c1ba4b7bccf9ceb9c"
+}

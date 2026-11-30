@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 042
+2026-11-27 20:39:51.805 native-shader-test[80283:38367473] Metal API Validation Enabled
+PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles
+PASS: native ScaleForce contrast and skip branches match RGBA output oracles
+
+Exit status: 0

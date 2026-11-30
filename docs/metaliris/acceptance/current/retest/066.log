@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 066
+2026-11-27 20:36:22.293 metal-texture-runtime-tests[79152:38359485] Metal API Validation Enabled
+Guest format 5 (native 70, conversion 3): expected conversion 0
+Assertion failed: (runtime.NeedsConversion(tex) == entry.converts), function RoundTrip, file verify.mm, line 84.
+
+Exit status: 6

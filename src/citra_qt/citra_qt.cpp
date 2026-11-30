@@ -11,6 +11,7 @@
 #include <optional>
 #include <thread>
 #include <unordered_map>
+#include <QDir>
 #include <QFileDialog>
 #include <QFutureWatcher>
 #include <QIcon>
@@ -2894,6 +2895,11 @@ void GMainWindow::OnStopGame() {
 void GMainWindow::OnLoadComplete() {
     loading_screen->OnLoadComplete();
     UpdateSecondaryWindowVisibility();
+    // AZAHAR_ETC1_CAPTURE_TEMP: load a savestate at first frame for deterministic capture.
+    if (const char* slot = std::getenv("AZAHAR_LOAD_STATE_SLOT")) {
+        system.SendSignal(Core::System::Signal::Load, std::strtoul(slot, nullptr, 10));
+        system.frame_limiter.AdvanceFrame();
+    }
 }
 
 void GMainWindow::ToggleFullscreen() {
@@ -3435,17 +3441,26 @@ void GMainWindow::OnCaptureScreenshot() {
         if (was_running) {
             OnPauseGame();
         }
-        std::string path = UISettings::values.screenshot_path.GetValue();
-        if (!FileUtil::IsDirectory(path)) {
-            if (!FileUtil::CreateFullPath(path)) {
+        const auto default_path = QString::fromStdString(
+            FileUtil::GetUserPath(FileUtil::UserPath::UserDir) + "screenshots");
+        auto path = QString::fromStdString(UISettings::values.screenshot_path.GetValue());
+        if (path.isEmpty()) {
+            path = default_path;
+        }
+        if (!QDir().mkpath(path)) {
+            if (path != default_path && QDir().mkpath(default_path)) {
                 QMessageBox::information(
                     this, tr("Invalid Screenshot Directory"),
                     tr("Cannot create specified screenshot directory. Screenshot "
                        "path is set back to its default value."));
-                path = FileUtil::GetUserPath(FileUtil::UserPath::UserDir);
-                path.append("screenshots/");
-                UISettings::values.screenshot_path = path;
-            };
+                path = default_path;
+                UISettings::values.screenshot_path = path.toStdString();
+            } else {
+                QMessageBox::warning(this, tr("Invalid Screenshot Directory"),
+                                     tr("Cannot create the default screenshot directory."));
+                OnResumeGame(false);
+                return;
+            }
         }
 
         static QRegularExpression expr(QStringLiteral("[\\/:?\"<>|]"));
@@ -3453,12 +3468,13 @@ void GMainWindow::OnCaptureScreenshot() {
         const std::string timestamp = QDateTime::currentDateTime()
                                           .toString(QStringLiteral("dd.MM.yy_hh.mm.ss.z"))
                                           .toStdString();
-        path.append(fmt::format("/{}_{}.png", filename, timestamp));
+        const auto screenshot_path =
+            QDir(path).filePath(QString::fromStdString(fmt::format("{}_{}.png", filename, timestamp)));
         auto* const screenshot_window =
             secondary_window->HasFocus() ? secondary_window : render_window;
         screenshot_window->CaptureScreenshot(
             UISettings::values.screenshot_resolution_factor.GetValue(),
-            QString::fromStdString(path));
+            screenshot_path);
         OnResumeGame(false);
     }
 }

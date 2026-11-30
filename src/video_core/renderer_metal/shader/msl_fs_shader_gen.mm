@@ -492,9 +492,9 @@ void FragmentModule::DeclareEntry() {
         result.source += "    float depth [[depth(any)]];\n};\n";
     }
 
-    Emit("fragment {} pica_fragment({} in [[stage_in]],\n"
+    Emit("fragment {} {}({} in [[stage_in]],\n"
          "    constant Uniforms& u [[buffer({})]]",
-         shadow ? "void" : "FragmentOutput",
+         shadow ? "void" : "FragmentOutput", FragmentEntryPoints::Fragment,
          req.fragment_barycentrics ? "BarycentricVaryings" : "Varyings",
          FragmentBindings::Uniforms);
     for (u32 unit = 0; unit < 3; ++unit) {

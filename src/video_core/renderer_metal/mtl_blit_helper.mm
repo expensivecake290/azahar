@@ -354,8 +354,7 @@ struct BlitHelper::State {
         scheduler.Record([source, temporary, area](EncodingContext& context) {
             const std::array uses{ResourceUse{source.texture, BufferAccess::Read, MTLStageBlit},
                                   ResourceUse{temporary, BufferAccess::Write, MTLStageBlit}};
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Encode aliased Metal utility snapshot");
+            auto encoder = context.RequireComputeEncoder();
             context.Synchronize(encoder, uses);
             [encoder copyFromTexture:source.texture
                          sourceSlice:source.slice
@@ -366,7 +365,6 @@ struct BlitHelper::State {
                     destinationSlice:0
                     destinationLevel:0
                    destinationOrigin:MTLOriginMake(0, 0, 0)];
-            context.EndPass(encoder);
         });
         return {temporary};
     }
@@ -449,8 +447,7 @@ struct BlitHelper::State {
         passes.EndRendering();
         scheduler.Record([pipeline, bindings, width, height,
                           accesses = std::move(accesses)](EncodingContext& context) mutable {
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Encode native texture utility compute pass");
+            auto encoder = context.RequireComputeEncoder();
             bindings.BindCompute(context, encoder);
             [encoder setComputePipelineState:pipeline];
             const NSUInteger thread_width = std::max<NSUInteger>(1, pipeline.threadExecutionWidth);
@@ -462,7 +459,6 @@ struct BlitHelper::State {
             for (auto& access : accesses) {
                 context.Retain(std::move(access));
             }
-            context.EndPass(encoder);
         });
     }
 

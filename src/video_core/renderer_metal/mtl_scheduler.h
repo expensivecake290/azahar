@@ -96,6 +96,11 @@ public:
     [[nodiscard]] bool OwnsWork(const DeviceContext::WorkLease& lease) const;
     [[nodiscard]] ResourcePool& GetResourcePool() const noexcept;
 
+    /// Return a shared compute encoder for the current submission. Consecutive transfers and
+    /// geometry dispatches reuse it until a render pass starts or the submission is committed.
+    [[nodiscard]] id<MTL4ComputeCommandEncoder> RequireComputeEncoder();
+    void EndComputePass();
+
     /// Declare resource accesses before issuing the corresponding commands. An encoder stays
     /// current until EndPass. Register all attachment load/store accesses at pass start.
     void Synchronize(id<MTL4CommandEncoder> encoder, std::span<const ResourceUse> uses);

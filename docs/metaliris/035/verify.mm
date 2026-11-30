@@ -336,7 +336,10 @@ void CheckGeometryModes(DeviceFixture& fixture, const std::filesystem::path& dir
         std::memset(continuation.contents, 0, sizeof(GeometryContinuation));
         auto& params = *static_cast<ProgrammableGeometryParams*>(parameters.contents);
         params.output_vertex_capacity = 3;
-        fixture.Dispatch(program, VertexEntryPoints::Expand, 1, args);
+        fixture.Dispatch(program,
+                         ProgrammableGeometryEntryPoints::Export(
+                             ProgrammableGeometryEntryPoints::Expand),
+                         1, args);
         const auto& status = *static_cast<const GeometryResult*>(result.contents);
         const auto& state = *static_cast<const GeometryContinuation*>(continuation.contents);
         assert(status.status == GeometryStatus::OutputOverflow && status.vertex_count == 0);
@@ -346,7 +349,10 @@ void CheckGeometryModes(DeviceFixture& fixture, const std::filesystem::path& dir
             assert(state_bytes[i] == 0);
         }
         params.output_vertex_capacity = 6;
-        fixture.Dispatch(program, VertexEntryPoints::Expand, 1, args);
+        fixture.Dispatch(program,
+                         ProgrammableGeometryEntryPoints::Export(
+                             ProgrammableGeometryEntryPoints::Expand),
+                         1, args);
         assert(status.status == GeometryStatus::Complete && status.vertex_count == 6);
         assert(status.instance_count == 1 && state.uniforms.b == 0x8000u);
         const auto* actual = static_cast<const ExpandedVertex*>(output.contents);
@@ -445,7 +451,9 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
     auto uniforms = fixture.Shared(VSPicaUniformData{});
     auto parameters = fixture.Shared(VertexTransformParams{3});
     auto vertex_program = fixture.Library(directory / "programmed_vertex.metallib");
-    fixture.Dispatch(vertex_program, VertexEntryPoints::TransformVertices, input.size(),
+    fixture.Dispatch(vertex_program,
+                     VertexEntryPoints::Export(VertexEntryPoints::TransformVertices),
+                     input.size(),
                      {{VertexBindings::PicaUniforms, uniforms, BufferAccess::Read},
                       {VertexBindings::InputVertices, input_buffer, BufferAccess::Read},
                       {VertexBindings::OutputVertices, output, BufferAccess::Write},
@@ -462,7 +470,8 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
     auto expanded = fixture.Shared(std::array<ExpandedVertex, 3>{});
     auto result = fixture.Shared(GeometryResult{});
     auto fixed_parameters = fixture.Shared(FixedGeometryParams{3, 0, 1, 3});
-    fixture.Dispatch(compute, VertexEntryPoints::Expand, 1,
+    fixture.Dispatch(compute,
+                     FixedGeometryEntryPoints::Export(FixedGeometryEntryPoints::Expand), 1,
                      {{VertexBindings::InputVertices, output, BufferAccess::Read},
                       {VertexBindings::OutputVertices, expanded, BufferAccess::Write},
                       {VertexBindings::Parameters, fixed_parameters, BufferAccess::Read},
@@ -477,8 +486,8 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
 
     auto vertex = fixture.Library(directory / "expanded_vertex.metallib");
     auto conventional = [MTL4RenderPipelineDescriptor new];
-    conventional.vertexFunctionDescriptor =
-        DeviceFixture::Function(vertex, VertexEntryPoints::ExpandedVertex);
+    conventional.vertexFunctionDescriptor = DeviceFixture::Function(
+        vertex, VertexEntryPoints::Export(VertexEntryPoints::ExpandedVertex));
     conventional.fragmentFunctionDescriptor = DeviceFixture::Function(vertex, "fixture_fragment");
     conventional.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
     NSError* error = nil;
@@ -511,8 +520,8 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
         layout.attributes[i].bufferIndex = VertexBindings::InputVertices;
     }
     layout.layouts[VertexBindings::InputVertices].stride = sizeof(TypedVertex);
-    conventional.vertexFunctionDescriptor =
-        DeviceFixture::Function(vertex_program, VertexEntryPoints::Vertex);
+    conventional.vertexFunctionDescriptor = DeviceFixture::Function(
+        vertex_program, VertexEntryPoints::Export(VertexEntryPoints::Vertex));
     conventional.fragmentFunctionDescriptor =
         DeviceFixture::Function(vertex_program, "fixture_fragment");
     conventional.vertexDescriptor = layout;
@@ -529,8 +538,12 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
     }
     auto mesh = fixture.Library(directory / "mesh_0.metallib");
     auto native = [MTL4MeshRenderPipelineDescriptor new];
-    native.objectFunctionDescriptor = DeviceFixture::Function(mesh, VertexEntryPoints::Object);
-    native.meshFunctionDescriptor = DeviceFixture::Function(mesh, VertexEntryPoints::Mesh);
+    native.objectFunctionDescriptor =
+        DeviceFixture::Function(mesh, FixedGeometryEntryPoints::Export(
+                                          FixedGeometryEntryPoints::Object));
+    native.meshFunctionDescriptor =
+        DeviceFixture::Function(mesh, FixedGeometryEntryPoints::Export(
+                                          FixedGeometryEntryPoints::Mesh));
     native.fragmentFunctionDescriptor = DeviceFixture::Function(mesh, "fixture_fragment");
     native.maxTotalThreadsPerObjectThreadgroup = 1;
     native.maxTotalThreadsPerMeshThreadgroup = 1;

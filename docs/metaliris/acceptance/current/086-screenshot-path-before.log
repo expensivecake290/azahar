@@ -1,0 +1,7 @@
+The version-matched Metal and Software desktop profiles had the default empty screenshot path and neither created its expected screenshots directory after invoking Tools > Capture Screenshot.
+CreateFullPath("") returns true without creating a directory. The Qt action then appends a slash and filename, targeting the filesystem root.
+CreateFullPath() also creates only components followed by separators, leaving a custom directory leaf missing when the configured path has no trailing separator.
+metal-scene: Paths\screenshotPath=
+metal-scene: screenshots directory exists = False
+software-scene: Paths\screenshotPath=
+software-scene: screenshots directory exists = False

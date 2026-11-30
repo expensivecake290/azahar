@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <condition_variable>
+#include <cstdlib>
 #include <deque>
 #include <mutex>
 #include <stdexcept>
@@ -415,12 +416,10 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
                         ResourceUse{source, BufferAccess::Read, MTLStageBlit},
                         ResourceUse{target, BufferAccess::Write, MTLStageBlit},
                     };
-                    auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                                 "Encode drawable copy in Metal 4");
+                    auto encoder = context.RequireComputeEncoder();
                     context.Synchronize(encoder, uses);
                     [encoder copyFromTexture:source toTexture:target];
                     context.Retain(frame);
-                    context.EndPass(encoder);
                 });
         }
 
@@ -435,6 +434,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
             pass.colorAttachments[0].texture = target;
             pass.colorAttachments[0].loadAction = MTLLoadActionDontCare;
             pass.colorAttachments[0].storeAction = MTLStoreActionStore;
+            context.EndComputePass();
             auto encoder =
                 CheckResource([context.GetCommandBuffer() renderCommandEncoderWithDescriptor:pass],
                               "Encode drawable scaling in Metal 4");

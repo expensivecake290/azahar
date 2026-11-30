@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 046
+2026-11-27 20:31:02.924 native-shader-test[77052:38346622] Metal API Validation Enabled
+PASS: independent vertical gradient norm, negative range and full X/Y oracle
+PASS: exact native X-to-Y intermediate and signed R16Float output checks
+
+Exit status: 0

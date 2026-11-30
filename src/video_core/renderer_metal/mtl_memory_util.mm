@@ -7,6 +7,7 @@
 #include <limits>
 #include <mutex>
 #include <new>
+#include <optional>
 #include <vector>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
@@ -120,6 +121,32 @@ bool IsImportableHostRange(std::span<const std::byte> bytes) {
     return bytes.size() <= region_size - (address - region_begin);
 }
 
+struct MemoryAllocator::BufferPool {
+    struct Entry {
+        MemoryBudget::Reservation reservation;
+        id<MTLBuffer> buffer;
+        std::size_t size{};
+        std::size_t physical_size{};
+        MTLStorageMode storage{};
+    };
+
+    static constexpr std::size_t Limit = 256 * 1024 * 1024;
+
+    std::mutex mutex;
+    std::vector<Entry> entries;
+    std::size_t bytes{};
+
+    bool Trim() {
+        std::vector<Entry> retired;
+        {
+            std::scoped_lock lock(mutex);
+            retired.swap(entries);
+            bytes = 0;
+        }
+        return !retired.empty();
+    }
+};
+
 struct MemoryAllocator::BufferState {
     struct Use {
         BufferRange range;
@@ -128,9 +155,28 @@ struct MemoryAllocator::BufferState {
         u64 id;
     };
 
-    BufferState(MemoryBudget::Reservation reservation, id<MTLBuffer> buffer)
+    BufferState(MemoryBudget::Reservation reservation, id<MTLBuffer> buffer,
+                std::shared_ptr<BufferPool> pool_owner = {})
         : reservation(std::move(reservation)), buffer(buffer), length(buffer.length),
-          storage(buffer.storageMode) {}
+          storage(buffer.storageMode), pool_owner(std::move(pool_owner)) {}
+
+    ~BufferState() {
+        if (!pool_owner) {
+            return;
+        }
+        const auto physical_size = buffer.allocatedSize;
+        std::scoped_lock lock(pool_owner->mutex);
+        if (physical_size > BufferPool::Limit - pool_owner->bytes) {
+            return;
+        }
+        try {
+            pool_owner->entries.push_back(
+                {std::move(reservation), buffer, length, physical_size, storage});
+            pool_owner->bytes += physical_size;
+        } catch (const std::bad_alloc&) {
+            // Backing remains releasable even when the reuse list cannot grow.
+        }
+    }
 
     MemoryBudget::Reservation reservation;
     const id<MTLBuffer> buffer;
@@ -139,6 +185,7 @@ struct MemoryAllocator::BufferState {
     std::mutex mutex;
     std::vector<Use> uses;
     u64 next_id{1};
+    std::shared_ptr<BufferPool> pool_owner;
 };
 
 MemoryAllocator::BufferUse::BufferUse(std::shared_ptr<BufferState> state, u64 id)
@@ -219,7 +266,7 @@ MemoryAllocator::GPUBufferAccess MemoryAllocator::Buffer::AcquireGPUAccess(Buffe
 MemoryAllocator::MemoryAllocator(id<MTLDevice> device, MemoryBudget budget,
                                  std::function<void()> recover_pressure)
     : device(CheckResource(device, "Create Metal memory allocator")), budget(std::move(budget)),
-      recover_pressure(std::move(recover_pressure)) {}
+      recover_pressure(std::move(recover_pressure)), pool(std::make_shared<BufferPool>()) {}
 
 MemoryAllocator::Buffer MemoryAllocator::AllocateBuffer(std::size_t size, MemoryPool pool,
                                                          MTLStorageMode storage) const {
@@ -245,6 +292,26 @@ MemoryAllocator::Buffer MemoryAllocator::Allocate(std::size_t size, MemoryPool p
     if (size == 0 || size > device.maxBufferLength) {
         throw std::out_of_range("Metal buffer length exceeds the device limit");
     }
+    const bool cache_transient = !host_allocation && pool == MemoryPool::Transient;
+    if (cache_transient) {
+        std::optional<BufferPool::Entry> reused;
+        {
+            std::scoped_lock lock(this->pool->mutex);
+            for (auto it = this->pool->entries.begin(); it != this->pool->entries.end(); ++it) {
+                if (it->storage != storage || it->size != size) {
+                    continue;
+                }
+                reused.emplace(std::move(*it));
+                this->pool->bytes -= reused->physical_size;
+                this->pool->entries.erase(it);
+                break;
+            }
+        }
+        if (reused) {
+            return Buffer{std::make_shared<BufferState>(std::move(reused->reservation),
+                                                        reused->buffer, this->pool)};
+        }
+    }
     const MTLResourceOptions options =
         (storage == MTLStorageModeShared ? MTLResourceStorageModeShared : MTLResourceStorageModePrivate) |
         MTLResourceHazardTrackingModeUntracked;
@@ -268,14 +335,20 @@ MemoryAllocator::Buffer MemoryAllocator::Allocate(std::size_t size, MemoryPool p
             if (buffer) {
                 const u64 native_size = host_allocation ? 0 : buffer.allocatedSize;
                 if (reservation->AdjustPhysical(native_size)) {
-                    return Buffer{std::make_shared<BufferState>(std::move(*reservation), buffer)};
+                    return Buffer{std::make_shared<BufferState>(
+                        std::move(*reservation), buffer, cache_transient ? this->pool : nullptr)};
                 }
             }
         }
-        if (attempt != 0 || !recover_pressure) {
+        if (attempt != 0) {
             break;
         }
-        recover_pressure();
+        const bool reclaimed = this->pool->Trim();
+        if (recover_pressure) {
+            recover_pressure();
+        } else if (!reclaimed) {
+            break;
+        }
     }
     throw std::bad_alloc();
 }

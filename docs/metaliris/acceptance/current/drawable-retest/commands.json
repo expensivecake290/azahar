@@ -1,0 +1,20 @@
+[
+  {
+    "args": [],
+    "label": "071",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/drawable-retest/071/metal-swapchain-tests"
+  },
+  {
+    "args": [],
+    "label": "073",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/drawable-retest/073/metal-present-window-tests"
+  },
+  {
+    "args": [
+      "-platform",
+      "cocoa"
+    ],
+    "label": "081",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/drawable-retest/081/qt-surfaces"
+  }
+]

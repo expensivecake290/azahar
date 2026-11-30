@@ -1,0 +1,78 @@
+[
+  {
+    "args": [],
+    "label": "017",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/017/metal-memory-tests"
+  },
+  {
+    "args": [],
+    "label": "025",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/025/metal-stream-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/029/render.metallib"
+    ],
+    "label": "029",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/029/metal-render-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/042/scale_force_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "042",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/042/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/044/x_gradient_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/tex_coord_vert.metallib"
+    ],
+    "label": "044",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/044/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/053/present_anaglyph_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/present_vert.metallib"
+    ],
+    "label": "053",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/053/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/064/generated.metallib"
+    ],
+    "label": "064",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/064/metal-blit-helper-tests"
+  },
+  {
+    "args": [],
+    "label": "066",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/066/metal-texture-runtime-tests"
+  },
+  {
+    "args": [],
+    "label": "071",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/071/metal-swapchain-tests"
+  },
+  {
+    "args": [],
+    "label": "077",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/077/metal-surface-adapter-tests"
+  },
+  {
+    "label": "079",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/079/qt-metal-bridge",
+    "args": []
+  },
+  {
+    "args": [
+      "-platform",
+      "cocoa"
+    ],
+    "label": "081",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/hardware-retest/081/qt-surfaces"
+  }
+]

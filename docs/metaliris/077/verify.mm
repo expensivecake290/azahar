@@ -24,13 +24,18 @@ void VerifyLayers() {
     auto* former = [CALayer layer];
     view.layer = former;
     assert(adapter.Attach((__bridge void*)view));
-    auto* native_layer = view.layer;
-    assert(native_layer != former && [native_layer isKindOfClass:CAMetalLayer.class]);
+    assert(view.layer == former && view.subviews.count == 1);
+    auto* child = view.subviews.firstObject;
+    auto* native_layer = child.layer;
+    assert([native_layer isKindOfClass:CAMetalLayer.class]);
 
     const auto first = adapter.Capture({.portrait = true});
-    assert(first && first->width == 91 && first->height == 57 && first->portrait &&
+    const auto backing = [view convertRectToBacking:view.bounds];
+    assert(first && first->width == static_cast<u32>(std::round(backing.size.width)) &&
+           first->height == static_cast<u32>(std::round(backing.size.height)) && first->portrait &&
            first->suspended && !first->IsHeadless());
     assert(adapter.Attach((__bridge void*)view));
+    assert(view.subviews.count == 1 && view.subviews.firstObject == child);
     const auto repeated = adapter.Capture();
     assert(repeated && repeated->handle == first->handle &&
            !repeated->handle.owner_before(first->handle) &&
@@ -50,12 +55,16 @@ void VerifyLayers() {
 
     [view setFrameSize:NSMakeSize(123, 51)];
     const auto resized = adapter.Capture({.fullscreen = true});
-    assert(resized && resized->width == 123 && resized->height == 51 && resized->fullscreen);
+    const auto resized_backing = [view convertRectToBacking:view.bounds];
+    assert(resized && resized->width == static_cast<u32>(std::round(resized_backing.size.width)) &&
+           resized->height == static_cast<u32>(std::round(resized_backing.size.height)) &&
+           resized->fullscreen && NSEqualSizes(view.bounds.size, child.frame.size));
     assert(resized->handle == first->handle);
 
     auto* externally_replaced = [CALayer layer];
-    view.layer = externally_replaced;
+    [child removeFromSuperview];
     assert(!adapter.Capture());
+    view.layer = externally_replaced;
     assert(adapter.Detach() && view.layer == externally_replaced);
     assert(retained.GetLayer() == native_layer);
     assert(adapter.Capture()->IsHeadless());
@@ -63,20 +72,21 @@ void VerifyLayers() {
     auto* external_metal = [CAMetalLayer layer];
     view.layer = external_metal;
     assert(adapter.Attach((__bridge void*)view));
-    assert(view.layer == external_metal && adapter.Detach() && view.layer == external_metal);
+    assert(view.layer == external_metal && view.subviews.count == 1 &&
+           view.subviews.firstObject.layer != external_metal);
+    assert(adapter.Detach() && view.layer == external_metal && view.subviews.count == 0);
 
     view.layer = former;
     auto release = std::make_unique<SurfaceAdapter>();
     assert(release->Attach((__bridge void*)view));
-    auto* owned = view.layer;
     std::thread destroy([lease = std::move(release)]() mutable { lease.reset(); });
     destroy.join();
-    assert(view.layer == owned);
-    for (u32 step = 0; step < 5 && view.layer == owned; ++step) {
+    assert(view.subviews.count == 1);
+    for (u32 step = 0; step < 5 && view.subviews.count != 0; ++step) {
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.04]];
     }
-    assert(view.layer == former);
-    std::puts("PASS AppKit main-thread attach, adoption, detach, off-main rejection, queued "
+    assert(view.layer == former && view.subviews.count == 0);
+    std::puts("PASS AppKit child layer, host backing layer preservation, detach, off-main rejection, queued "
               "destruction and retained surface identity");
 }
 

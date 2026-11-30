@@ -51,12 +51,21 @@ void DecodeTexture(const SurfaceParams& surface_info, PAddr start_addr, PAddr en
     const PixelFormat format = surface_info.pixel_format;
     const u32 func_index = static_cast<u32>(format);
 
+    // Formats without a converted decode already produce linear RGBA8 output in their native
+    // decode path (the guest texture formats and ETC1 variants).
+    const auto IsImplicitRGBA = [func_index] {
+        return func_index >= static_cast<u32>(PixelFormat::IA8) &&
+               func_index <= static_cast<u32>(PixelFormat::ETC1A4);
+    };
     if (surface_info.is_tiled) {
         const MortonFunc UnswizzleImpl =
             (convert ? UNSWIZZLE_TABLE_CONVERTED : UNSWIZZLE_TABLE)[func_index];
-        if (UnswizzleImpl) {
-            UnswizzleImpl(surface_info.width, surface_info.height, start_addr - surface_info.addr,
-                          end_addr - surface_info.addr, dest, source);
+        const MortonFunc ImplicitImpl =
+            convert && IsImplicitRGBA() ? UNSWIZZLE_TABLE[func_index] : nullptr;
+        if (UnswizzleImpl || ImplicitImpl) {
+            const MortonFunc Impl = UnswizzleImpl ? UnswizzleImpl : ImplicitImpl;
+            Impl(surface_info.width, surface_info.height, start_addr - surface_info.addr,
+                 end_addr - surface_info.addr, dest, source);
             return;
         }
     } else {

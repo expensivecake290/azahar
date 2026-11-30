@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 071
+2026-11-27 20:31:06.387 metal-swapchain-tests[77129:38347379] Metal API Validation Enabled
+Assertion failed: (chain.AcquireNextImage().status == DrawableStatus::Backpressure), function VerifyDevice, file verify.mm, line 76.
+
+Exit status: 6

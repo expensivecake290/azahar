@@ -1,0 +1,154 @@
+Test project /tmp/metaliris-r12.lKARZLkI/metal
+      Start 71: tests
+      Start 15: Memory Basics
+      Start 13: HLERequestContext::WriteToOutgoingCommandBuffer
+      Start 14: memory.IsValidVirtualAddress
+ 1/71 Test #14: memory.IsValidVirtualAddress ..................................   Passed    1.44 sec
+      Start 12: HLERequestContext::PopulateFromIncomingCommandBuffer
+ 2/71 Test #13: HLERequestContext::WriteToOutgoingCommandBuffer ...............   Passed    1.80 sec
+      Start 65: Conditional - ShaderJitTest
+ 3/71 Test #15: Memory Basics .................................................   Passed    1.96 sec
+      Start 54: SETEMIT - ShaderJitTest
+ 4/71 Test #65: Conditional - ShaderJitTest ...................................   Passed    0.31 sec
+      Start 60: Dest Mask - ShaderJitTest
+ 5/71 Test #12: HLERequestContext::PopulateFromIncomingCommandBuffer ..........   Passed    0.80 sec
+      Start 21: float20
+ 6/71 Test #54: SETEMIT - ShaderJitTest .......................................   Passed    0.31 sec
+      Start 55: Uniform Read - ShaderInterpreterTest
+ 7/71 Test #60: Dest Mask - ShaderJitTest .....................................   Passed    0.20 sec
+      Start 29: DP4 - ShaderInterpreterTest
+ 8/71 Test #21: float20 .......................................................   Passed    0.19 sec
+      Start 48: MIN - ShaderJitTest
+ 9/71 Test #55: Uniform Read - ShaderInterpreterTest ..........................   Passed    0.19 sec
+      Start 63: Nested Loop - ShaderJitTest
+10/71 Test #29: DP4 - ShaderInterpreterTest ...................................   Passed    0.18 sec
+      Start 67: Source Swizzle - ShaderJitTest
+11/71 Test #48: MIN - ShaderJitTest ...........................................   Passed    0.17 sec
+      Start  4: ParamPackage
+12/71 Test #63: Nested Loop - ShaderJitTest ...................................   Passed    0.18 sec
+      Start 27: DP3 - ShaderInterpreterTest
+13/71 Test #67: Source Swizzle - ShaderJitTest ................................   Passed    0.19 sec
+      Start 40: SGE - ShaderJitTest
+14/71 Test #71: tests .........................................................   Passed    2.69 sec
+      Start  9: CoreTiming[ChainScheduling]
+15/71 Test #27: DP3 - ShaderInterpreterTest ...................................   Passed    0.13 sec
+      Start 59: Dest Mask - ShaderInterpreterTest
+16/71 Test  #4: ParamPackage ..................................................   Passed    0.20 sec
+      Start  6: CoreTiming[BasicOrder]
+17/71 Test  #9: CoreTiming[ChainScheduling] ...................................   Passed    0.13 sec
+      Start 61: MAD - ShaderInterpreterTest
+18/71 Test #40: SGE - ShaderJitTest ...........................................   Passed    0.15 sec
+      Start 47: MIN - ShaderInterpreterTest
+19/71 Test #59: Dest Mask - ShaderInterpreterTest .............................   Passed    0.18 sec
+      Start 52: RSQ - ShaderJitTest
+20/71 Test  #6: CoreTiming[BasicOrder] ........................................   Passed    0.17 sec
+      Start 33: LG2 - ShaderInterpreterTest
+21/71 Test #61: MAD - ShaderInterpreterTest ...................................   Passed    0.17 sec
+      Start 24: ADD - ShaderJitTest
+22/71 Test #47: MIN - ShaderInterpreterTest ...................................   Passed    0.17 sec
+      Start 37: MUL - ShaderInterpreterTest
+23/71 Test #37: MUL - ShaderInterpreterTest ...................................   Passed    0.10 sec
+      Start 25: CALL - ShaderInterpreterTest
+24/71 Test #24: ADD - ShaderJitTest ...........................................   Passed    0.13 sec
+      Start 62: MAD - ShaderJitTest
+25/71 Test #52: RSQ - ShaderJitTest ...........................................   Passed    0.17 sec
+26/71 Test #33: LG2 - ShaderInterpreterTest ...................................   Passed    0.15 sec
+      Start 26: CALL - ShaderJitTest
+      Start 66: Source Swizzle - ShaderInterpreterTest
+27/71 Test #25: CALL - ShaderInterpreterTest ..................................   Passed    0.14 sec
+      Start 20: float24
+28/71 Test #66: Source Swizzle - ShaderInterpreterTest ........................   Passed    0.11 sec
+      Start 50: RCP - ShaderJitTest
+29/71 Test #62: MAD - ShaderJitTest ...........................................   Passed    0.14 sec
+      Start 28: DP3 - ShaderJitTest
+30/71 Test #26: CALL - ShaderJitTest ..........................................   Passed    0.13 sec
+      Start 51: RSQ - ShaderInterpreterTest
+31/71 Test #51: RSQ - ShaderInterpreterTest ...................................   Passed    0.11 sec
+      Start 11: PathParser - Host file system
+32/71 Test #20: float24 .......................................................   Passed    0.14 sec
+      Start  1: BitField
+33/71 Test #50: RCP - ShaderJitTest ...........................................   Passed    0.14 sec
+      Start 39: SGE - ShaderInterpreterTest
+34/71 Test #28: DP3 - ShaderJitTest ...........................................   Passed    0.14 sec
+      Start 34: LG2 - ShaderJitTest
+35/71 Test #11: PathParser - Host file system .................................   Passed    0.14 sec
+      Start 49: RCP - ShaderInterpreterTest
+36/71 Test  #1: BitField ......................................................   Passed    0.14 sec
+      Start  7: CoreTiming[SharedSlot]
+37/71 Test #39: SGE - ShaderInterpreterTest ...................................   Passed    0.13 sec
+      Start 30: DP4 - ShaderJitTest
+38/71 Test #34: LG2 - ShaderJitTest ...........................................   Passed    0.16 sec
+      Start 23: ADD - ShaderInterpreterTest
+39/71 Test #23: ADD - ShaderInterpreterTest ...................................   Passed    0.11 sec
+      Start 53: SETEMIT - ShaderInterpreterTest
+40/71 Test #49: RCP - ShaderInterpreterTest ...................................   Passed    0.17 sec
+      Start 35: EX2 - ShaderInterpreterTest
+41/71 Test #30: DP4 - ShaderJitTest ...........................................   Passed    0.17 sec
+      Start 57: Address Register Offset - ShaderInterpreterTest
+42/71 Test  #7: CoreTiming[SharedSlot] ........................................   Passed    0.18 sec
+      Start 42: SLT - ShaderJitTest
+43/71 Test #35: EX2 - ShaderInterpreterTest ...................................   Passed    0.14 sec
+      Start 64: Conditional - ShaderInterpreterTest
+44/71 Test #57: Address Register Offset - ShaderInterpreterTest ...............   Passed    0.14 sec
+      Start  2: SplitFilename83 Sanity
+45/71 Test #53: SETEMIT - ShaderInterpreterTest ...............................   Passed    0.17 sec
+      Start 44: FLR - ShaderJitTest
+46/71 Test #42: SLT - ShaderJitTest ...........................................   Passed    0.15 sec
+      Start 56: Uniform Read - ShaderJitTest
+47/71 Test #64: Conditional - ShaderInterpreterTest ...........................   Passed    0.18 sec
+      Start 31: DPH - ShaderInterpreterTest
+48/71 Test #44: FLR - ShaderJitTest ...........................................   Passed    0.17 sec
+      Start  3: NormalizeNFDToNFC Sanity
+49/71 Test  #2: SplitFilename83 Sanity ........................................   Passed    0.19 sec
+      Start 58: Address Register Offset - ShaderJitTest
+50/71 Test #56: Uniform Read - ShaderJitTest ..................................   Passed    0.17 sec
+      Start  8: CoreTiming[PredictableLateness]
+51/71 Test #31: DPH - ShaderInterpreterTest ...................................   Passed    0.16 sec
+      Start 38: MUL - ShaderJitTest
+52/71 Test  #3: NormalizeNFDToNFC Sanity ......................................   Passed    0.17 sec
+      Start 10: PathParser
+53/71 Test  #8: CoreTiming[PredictableLateness] ...............................   Passed    0.18 sec
+      Start  5: SlotVector contains
+54/71 Test #58: Address Register Offset - ShaderJitTest .......................   Passed    0.20 sec
+      Start 36: EX2 - ShaderJitTest
+55/71 Test #38: MUL - ShaderJitTest ...........................................   Passed    0.17 sec
+      Start 22: float16
+56/71 Test #10: PathParser ....................................................   Passed    0.17 sec
+      Start 32: DPH - ShaderJitTest
+57/71 Test  #5: SlotVector contains ...........................................   Passed    0.15 sec
+      Start 46: MAX - ShaderJitTest
+58/71 Test #36: EX2 - ShaderJitTest ...........................................   Passed    0.15 sec
+      Start 43: FLR - ShaderInterpreterTest
+59/71 Test #22: float16 .......................................................   Passed    0.16 sec
+      Start 41: SLT - ShaderInterpreterTest
+60/71 Test #32: DPH - ShaderJitTest ...........................................   Passed    0.16 sec
+      Start 45: MAX - ShaderInterpreterTest
+61/71 Test #46: MAX - ShaderJitTest ...........................................   Passed    0.17 sec
+      Start 16: DSP LLE vs HLE
+62/71 Test #43: FLR - ShaderInterpreterTest ...................................   Passed    0.19 sec
+      Start 17: Verify SourceStatus::Status::last_buffer_id 1
+63/71 Test #45: MAX - ShaderInterpreterTest ...................................   Passed    0.18 sec
+      Start 18: Verify SourceStatus::Status::last_buffer_id 2
+64/71 Test #41: SLT - ShaderInterpreterTest ...................................   Passed    0.20 sec
+      Start 19: DSP LLE Sanity
+65/71 Test #16: DSP LLE vs HLE ................................................***Skipped   0.39 sec
+      Start 68: ETC1 differential subblock clamps the 5-bit base plus delta
+66/71 Test #17: Verify SourceStatus::Status::last_buffer_id 1 .................***Skipped   0.36 sec
+      Start 69: ETC1 differential subblock keeps in-range base values
+67/71 Test #19: DSP LLE Sanity ................................................***Skipped   0.26 sec
+      Start 70: AudioTest-BiquadFilter
+68/71 Test #18: Verify SourceStatus::Status::last_buffer_id 2 .................***Skipped   0.29 sec
+69/71 Test #69: ETC1 differential subblock keeps in-range base values .........   Passed    0.15 sec
+70/71 Test #68: ETC1 differential subblock clamps the 5-bit base plus delta ...   Passed    0.15 sec
+71/71 Test #70: AudioTest-BiquadFilter ........................................***Skipped   0.17 sec
+
+100% tests passed out of 71
+
+Total Test time (real) =   5.17 sec
+
+The following tests did not run:
+	 16 - DSP LLE vs HLE (Skipped)
+	 17 - Verify SourceStatus::Status::last_buffer_id 1 (Skipped)
+	 18 - Verify SourceStatus::Status::last_buffer_id 2 (Skipped)
+	 19 - DSP LLE Sanity (Skipped)
+	 70 - AudioTest-BiquadFilter (Skipped)

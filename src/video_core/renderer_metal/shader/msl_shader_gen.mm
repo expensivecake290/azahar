@@ -108,6 +108,8 @@ inline RasterVertex MakeRasterVertex(ExpandedVertex input, constant RasterUnifor
     RasterVertex result{};
     result.position = ApplyFreeCam(float4(pica_position.xy, -pica_position.z, pica_position.w),
                                    uniforms);
+    // Positive Metal NDC Y maps to a smaller framebuffer row than positive PICA NDC Y.
+    result.position.y = -result.position.y;
     result.primary_color = input.color;
     result.texcoord0 = input.texcoords01.xy;
     result.texcoord1 = input.texcoords01.zw;
@@ -457,8 +459,8 @@ void {}(PrimitiveMesh output, const object_data PrimitivePayload& payload [[payl
     output.set_primitive_count(1u);
 }}
 )MSL",
-                              VertexEntryPoints::Object, VertexBindings::InputVertices,
-                              VertexBindings::Parameters, VertexEntryPoints::Mesh,
+                              FixedGeometryEntryPoints::Object, VertexBindings::InputVertices,
+                              VertexBindings::Parameters, FixedGeometryEntryPoints::Mesh,
                               VertexBindings::RasterUniforms);
         break;
     case GeometryPath::Compute:
@@ -498,7 +500,7 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
     result = Completed(parameters.z * 3u);
 }}
 )MSL",
-                              VertexEntryPoints::Expand, VertexBindings::InputVertices,
+                              FixedGeometryEntryPoints::Expand, VertexBindings::InputVertices,
                               VertexBindings::OutputVertices, VertexBindings::Parameters,
                               VertexBindings::GeometryResult);
         break;
@@ -769,9 +771,10 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
     result = Completed(emitter.count);
 }}
 )MSL",
-                          VertexEntryPoints::Expand, VertexBindings::InputVertices,
-                          VertexBindings::OutputVertices, VertexBindings::Parameters,
-                          VertexBindings::InvocationList, VertexBindings::GeometryState,
+                          ProgrammableGeometryEntryPoints::Expand,
+                          VertexBindings::InputVertices, VertexBindings::OutputVertices,
+                          VertexBindings::Parameters, VertexBindings::InvocationList,
+                          VertexBindings::GeometryState,
                           VertexBindings::GeometryResult);
 }
 

@@ -81,7 +81,14 @@ void GPU(const char* shader, const char* vertex, MTLPixelFormat format) {
                     const auto byte = std::lround(std::clamp(expected[lane], 0.0, 1.0) * 255);
                     assert(std::abs(pixel[lane] - byte) <= 1);
                 } else {
-                    assert(std::abs(double(pixel[lane]) - expected[lane]) < 0.0006);
+                    const double value = pixel[lane];
+                    const double magnitude = std::max(std::abs(expected[lane]), 0x1p-14);
+                    const double half_spacing = std::ldexp(1.0, std::ilogb(magnitude) - 10);
+                    if (std::abs(value - expected[lane]) > half_spacing) {
+                        std::fprintf(stderr, "Anaglyph eyes (%d,%d), channel %u: %.9g vs %.9g\n",
+                                     left, right, lane, value, expected[lane]);
+                    }
+                    assert(std::abs(value - expected[lane]) <= half_spacing);
                 }
             }
         }

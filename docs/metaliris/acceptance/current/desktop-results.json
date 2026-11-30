@@ -1,0 +1,856 @@
+{
+  "010": [
+    {
+      "evidence": "acceptance/current/hardware/010.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS checked ownership, NSError identity, missing device and empty lease",
+        "PASS real-device generation, foreign context, submission guard and close"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "012": [
+    {
+      "evidence": "acceptance/current/hardware/012.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS headless and native layer leases, suspension, invalid ownership and nil device",
+        "PASS live device enumeration, Metal 4, unified memory, mesh and Spatial capability"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "014": [
+    {
+      "evidence": "acceptance/current/hardware/014.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS complete guest/custom/vertex traits and device-selection rejection matrix",
+        "PASS live Metal 4 selection, limits and texture descriptors"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "017": [
+    {
+      "evidence": "acceptance/current/hardware/017.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS unified budget concurrency, overflow, rollback and owned VM range validation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/017.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS unified budget concurrency, overflow, rollback and owned VM range validation",
+        "PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "019": [
+    {
+      "evidence": "acceptance/current/hardware/019.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown",
+        "PASS live native feedback, keepalive release and cross-queue ordering"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "021": [
+    {
+      "evidence": "acceptance/current/hardware/021.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS bounded slot exhaustion, retirement, fragmentation, stale generations",
+        "PASS real Metal allocator retirement, argument reuse and trim"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "023": [
+    {
+      "evidence": "acceptance/current/hardware/023.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "025": [
+    {
+      "evidence": "acceptance/current/hardware/025.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/025.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits",
+        "PASS native stream upload, pinned readback, wrap, visibility and budget fallback"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "027": [
+    {
+      "evidence": "acceptance/current/hardware/027.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS exact immutable descriptor generations, native table fallback and device identity"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "029": [
+    {
+      "evidence": "acceptance/current/hardware/029.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/029.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/029.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "031": [
+    {
+      "evidence": "acceptance/current/hardware/031.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS live PICA interpreter versus emitted Metal 4 functions"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "033": [
+    {
+      "evidence": "acceptance/current/hardware/033.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: available fragment pixel oracles with Metal API validation enabled."
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "035": [
+    {
+      "evidence": "acceptance/current/hardware/035.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: generated GPU vertex, fixed expansion and ordered geometry oracles"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/035-viewport-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: generated GPU vertex, fixed expansion and ordered geometry oracles"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "036": [
+    {
+      "evidence": "acceptance/current/hardware/036.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent depth/stencil byte, endpoint and copy bounds oracles",
+        "PASS: exact native D24S8 byte conversion, odd/edge copy and untouched destination"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "037": [
+    {
+      "evidence": "acceptance/current/hardware/037.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent MSAA sample, resolve byte and rectangle oracle",
+        "PASS: exact retained multisample byte identities, resolved values and guard pixels"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "038": [
+    {
+      "evidence": "acceptance/current/hardware/038.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent full-screen triangle viewport and affine texture oracle",
+        "PASS: native full viewport coverage, restricted scissor and top-left UV"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "039": [
+    {
+      "evidence": "acceptance/current/hardware/039.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent direct 16-tap bicubic oracle and all four channel checks",
+        "PASS: native bicubic pixels match the direct separable 16-tap oracle"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "040": [
+    {
+      "evidence": "acceptance/current/hardware/040.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: MMPX directional palette, ordered continuation and alpha-luma byte oracles",
+        "PASS: native MMPX quadrants, exact palette blends and clamped edges"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "041": [
+    {
+      "evidence": "acceptance/current/hardware/041.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent eight-direction refinement, RGBA weights and threshold oracle",
+        "PASS: native refinement selects each direction and preserves threshold fallbacks"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "042": [
+    {
+      "evidence": "acceptance/current/hardware/042.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/042.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/042.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles",
+        "PASS: native ScaleForce contrast and skip branches match RGBA output oracles"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "043": [
+    {
+      "evidence": "acceptance/current/hardware/043.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent triangle-strip corner, orientation and pixel-center oracle",
+        "PASS: native normalized strip UV, full coverage and continuous interpolation"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "044": [
+    {
+      "evidence": "acceptance/current/hardware/044.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent X gradient signed, smooth and alpha-independent luma oracle"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/044.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent X gradient signed, smooth and alpha-independent luma oracle"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/044.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent X gradient signed, smooth and alpha-independent luma oracle",
+        "PASS: native X gradient signed and unsaturated RG16Float pixels"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "045": [
+    {
+      "evidence": "acceptance/current/hardware/045.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent xBRZ diagonal, rounded mask and free-scale alpha oracles",
+        "PASS: native xBRZ directional, rounded, scale and clamped-edge pixels"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "046": [
+    {
+      "evidence": "acceptance/current/hardware/046.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent vertical gradient norm, negative range and full X/Y oracle",
+        "PASS: exact native X-to-Y intermediate and signed R16Float output checks"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/046.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent vertical gradient norm, negative range and full X/Y oracle",
+        "PASS: exact native X-to-Y intermediate and signed R16Float output checks"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "047": [
+    {
+      "evidence": "acceptance/current/hardware/047.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent nearest depth/stencil offsets, clamped endpoints and scissor oracle",
+        "PASS: native exact depth/stencil words and untouched scissor neighbors"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "048": [
+    {
+      "evidence": "acceptance/current/hardware/048.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent cursor invert, overlap and untouched color oracle",
+        "PASS: exact native cursor invert, overlap and exterior pixels"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "049": [
+    {
+      "evidence": "acceptance/current/hardware/049.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent cursor position, packed float2 stream and order oracle",
+        "PASS: exact native cursor vertex/blend at nonzero vertex start"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "050": [
+    {
+      "evidence": "acceptance/current/hardware/050.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent D24 truncation, stencil packing, row stride and capacity oracles",
+        "PASS: exact native D24S8 packed words and guard regions"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "051": [
+    {
+      "evidence": "acceptance/current/hardware/051.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent three-screen RGBA selection, bounds and odd-pixel oracle",
+        "PASS: exact native RGB/alpha for all three screen views and invalid selectors"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "052": [
+    {
+      "evidence": "acceptance/current/hardware/052.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent presentation transform, odd rectangle, UV and layout oracle",
+        "PASS: native strided present vertex, orientation and transformed output pixels"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "053": [
+    {
+      "evidence": "acceptance/current/hardware/053.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent Dubois channel projection, signed range and left-alpha oracle"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/053.log",
+      "exit_status": 6,
+      "assertions_output": [
+        "PASS: independent Dubois channel projection, signed range and left-alpha oracle"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/053.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent Dubois channel projection, signed range and left-alpha oracle",
+        "PASS: native normalized and signed half-float anaglyph pixel outputs"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "054": [
+    {
+      "evidence": "acceptance/current/hardware/054.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS: independent signed interlace parity, rotation and eye selection oracle",
+        "PASS: native normal/reverse parity with rotated and signed UV and exact RGBA"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "056": [
+    {
+      "evidence": "acceptance/current/hardware/056.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native compiler descriptor serializer attachment and default ABI",
+        "PASS isolated host queue and SDK contracts using test-only completion controls",
+        "PASS live native shader compiler and embedded binary execution"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/056-async-capture-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native compiler descriptor serializer attachment and default ABI",
+        "PASS isolated host queue and SDK contracts using test-only completion controls",
+        "PASS live native shader compiler and embedded binary execution"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "058": [
+    {
+      "evidence": "acceptance/current/hardware/058.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native pipeline worker idle boundary with an in-flight SDK callback",
+        "PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping",
+        "PASS native graphics and compute pipeline fixture readback"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/058-viewport-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native pipeline worker idle boundary with an in-flight SDK callback",
+        "PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping",
+        "PASS native graphics and compute pipeline fixture readback"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/058-async-capture-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native pipeline worker idle boundary with an in-flight SDK callback",
+        "PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping",
+        "PASS native graphics and compute pipeline fixture readback"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "060": [
+    {
+      "evidence": "acceptance/current/hardware/060.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS exact native key round trips, version/scope mismatch, recovery, checksum, truncated writes, disabled/unwritable paths and exact completion count",
+        "PASS eight independent writer handles with simultaneous duplicate and unique commits",
+        "PASS actual Metal 4 cold/warm pipeline bytes, native archive rejection and rebuild"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/060-async-capture-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS exact native key round trips, version/scope mismatch, recovery, checksum, truncated writes, disabled/unwritable paths and exact completion count",
+        "PASS eight independent writer handles with simultaneous duplicate and unique commits",
+        "PASS actual Metal 4 cold/warm pipeline bytes, native archive rejection and rebuild"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/060-viewport-cache-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS exact native key round trips, version/scope mismatch, recovery, checksum, truncated writes, disabled/unwritable paths and exact completion count",
+        "PASS eight independent writer handles with simultaneous duplicate and unique commits",
+        "PASS actual Metal 4 cold/warm pipeline bytes, native archive rejection and rebuild"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "062": [
+    {
+      "evidence": "acceptance/current/hardware/062.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/062-async-cache-combination.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload",
+        "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/062-viewport-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload",
+        "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/062-async-capture-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK worker and callback fixture for duplicate required draws, queue-full sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload",
+        "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/062-viewport-cache-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK worker and callback fixture for duplicate required draws, queue-full sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload",
+        "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "064": [
+    {
+      "evidence": "acceptance/current/hardware/064.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/064.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS live Metal 4 utility known-answer output"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/064.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS live Metal 4 utility known-answer output"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "066": [
+    {
+      "evidence": "acceptance/current/hardware/066.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/066.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/pixel-retest/066.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical Metal texture roundtrip with odd pitches for color/depth/stencil formats",
+        "PASS native alias copy, feedback view, all mips, multisample seeding, frame scale, shadow roundtrip and partial clear",
+        "PASS actual custom color and normal allocation, padded native block upload and sample"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/066-packed-color-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical Metal texture roundtrip with odd pitches for color/depth/stencil formats",
+        "PASS packed native framebuffer clears recover exact PICA RGB and alpha words",
+        "PASS native alias copy, feedback view, all mips, multisample seeding, frame scale, shadow roundtrip and partial clear",
+        "PASS actual custom color and normal allocation, padded native block upload and sample"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "068": [
+    {
+      "evidence": "acceptance/current/hardware/068.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/068-viewport-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/068-async-capture-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/068-packed-color-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "069": [
+    {
+      "evidence": "acceptance/current/hardware/069.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/069-packed-color-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "070": [
+    {
+      "evidence": "acceptance/current/hardware/070.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native drawable ABI, 96 pacing cases and CAMetalLayer size/pool configuration"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "071": [
+    {
+      "evidence": "acceptance/current/hardware/071.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/071.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/drawable-retest/071.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical native drawable pressure, resize, stale lease, encode, present and close"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "073": [
+    {
+      "evidence": "acceptance/current/hardware/073.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical frame pool, resolve, headless, scaled and matched surface with synchronous worker mode",
+        "PASS physical frame pool, resolve, headless, scaled and matched surface with asynchronous worker mode"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/drawable-retest/073.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical frame pool, resolve, headless, scaled and matched surface with synchronous worker mode",
+        "PASS physical frame pool, resolve, headless, scaled and matched surface with asynchronous worker mode"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "074": [
+    {
+      "evidence": "acceptance/current/hardware/074.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native Metal 4 Spatial SDK selectors, extent, color and bypass contracts"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "075": [
+    {
+      "evidence": "acceptance/current/hardware/075.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical Metal 4 Spatial odd resize, per-screen output and unchanged source"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "077": [
+    {
+      "evidence": "acceptance/current/hardware/077.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/077.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS AppKit child layer, host backing layer preservation, detach, off-main rejection, queued destruction and retained surface identity",
+        "PASS real window backing size, display refresh and suspension"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "079": [
+    {
+      "evidence": "acceptance/current/hardware/079.log",
+      "exit_status": 6,
+      "assertions_output": [],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/079.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS real Qt WId and AppKit ownership bridge, ordered device enumeration (1 devices), capture capability"
+      ],
+      "explicit_pending": []
+    }
+  ],
+  "081": [
+    {
+      "evidence": "acceptance/current/hardware/081.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS real Cocoa Qt render targets, independent layers, resize, surface recreation and retirement"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/retest/081.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS real Cocoa Qt render targets, independent layers, resize, surface recreation and retirement"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/drawable-retest/081.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS real Cocoa Qt render targets, independent layers, resize, surface recreation and retirement"
+      ],
+      "explicit_pending": []
+    }
+  ]
+}

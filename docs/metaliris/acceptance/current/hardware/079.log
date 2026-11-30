@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 079
+2026-11-27 20:31:07.095 qt-metal-bridge[77144:38347504] Metal API Validation Enabled
+Assertion failed: (surface && surface->width == 71 && surface->height == 39), function ProbeBridge, file verify.mm, line 23.
+
+Exit status: 6

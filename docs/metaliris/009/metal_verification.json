@@ -33,8 +33,11 @@
       "dependency_owner": "010",
       "command": "zsh docs/metaliris/010/verify.sh <scratch-dir>",
       "evidence_path": "010/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Real Metal device or dependent scheduler is unavailable; CPU diagnostics passed."
+      "status": "PASS",
+      "actual_result": "Physical M1 exercised context identity, stale generation rejection, guarded submission and concurrent close through the actual Phase 010 consumer.",
+      "actual_evidence": [
+        "acceptance/current/hardware/010.log"
+      ]
     }
   ],
   "owner_sha256_after": "9f466e4734ab0d06afe054f0d28c0e8c5876f99a7d289f8c8f31e1c783fe9bc9"

@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 056
+2026-11-28 02:18:14.254 metal-compiler-tests[43375:38806574] Metal API Validation Enabled
+PASS native compiler descriptor serializer attachment and default ABI
+PASS isolated host queue and SDK contracts using test-only completion controls
+PASS live native shader compiler and embedded binary execution
+
+Exit status: 0

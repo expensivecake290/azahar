@@ -29,6 +29,7 @@ using namespace std::chrono_literals;
     std::condition_variable queueChanged;
     std::condition_variable unlocked;
     bool blockRender;
+    bool blockNextSyncRender;
     bool renderWaiting;
     std::atomic_uint renderSync;
     std::atomic_uint renderAsync;
@@ -38,10 +39,11 @@ using namespace std::chrono_literals;
     std::atomic_uint sourceAsync;
 }
 @property(nonatomic, weak) id<MTLDevice> device;
+@property(nonatomic) id<MTL4PipelineDataSetSerializer> pipelineDataSetSerializer;
 @property(nonatomic) MTL4PipelineDescriptor* lastRender;
 @property(nonatomic) MTLDepthStencilDescriptor* lastDepth;
 @property(nonatomic) bool failRender;
-- (void)waitForAsyncRender;
+- (void)waitForRender;
 - (void)unblockRender;
 @end
 
@@ -93,6 +95,15 @@ using namespace std::chrono_literals;
                                                              error:(NSError**)error {
     assert(options);
     ++renderSync;
+    {
+        std::unique_lock lock(mutex);
+        if (blockNextSyncRender) {
+            blockNextSyncRender = false;
+            renderWaiting = true;
+            queueChanged.notify_all();
+            unlocked.wait(lock, [self] { return !self->renderWaiting; });
+        }
+    }
     return [self render:descriptor error:error];
 }
 
@@ -138,7 +149,7 @@ using namespace std::chrono_literals;
     return (id<MTL4CompilerTask>)[NSObject new];
 }
 
-- (void)waitForAsyncRender {
+- (void)waitForRender {
     std::unique_lock lock(mutex);
     assert(queueChanged.wait_for(lock, 10s, [self] { return self->renderWaiting; }));
 }
@@ -146,6 +157,7 @@ using namespace std::chrono_literals;
 - (void)unblockRender {
     std::lock_guard lock(mutex);
     blockRender = false;
+    renderWaiting = false;
     unlocked.notify_all();
 }
 
@@ -176,6 +188,7 @@ using namespace std::chrono_literals;
 - (id<MTL4Compiler>)newCompilerWithDescriptor:(MTL4CompilerDescriptor*)descriptor
                                         error:(NSError**)error {
     assert(descriptor && error);
+    self.compiler.pipelineDataSetSerializer = descriptor.pipelineDataSetSerializer;
     return (id<MTL4Compiler>)self.compiler;
 }
 
@@ -350,7 +363,7 @@ void VerifyHost() {
         sdk->blockRender = true;
     }
     auto initial = compiler.Queue(key);
-    [sdk waitForAsyncRender];
+    [sdk waitForRender];
     assert(!initial.IsReady());
     auto duplicate = compiler.Queue(key);
     assert(!duplicate.IsReady() && sdk->renderAsync == 1 && sdk->sourceAsync == 1);
@@ -454,7 +467,7 @@ void VerifyHost() {
         sdk->blockRender = true;
     }
     const auto stale = compiler.Queue(key);
-    [sdk waitForAsyncRender];
+    [sdk waitForRender];
     compiler.InvalidateTitle();
     assert(Resolve(stale).GetStatus(context) == PipelineBuildStatus::Canceled);
     assert(!info.GetStates(context));

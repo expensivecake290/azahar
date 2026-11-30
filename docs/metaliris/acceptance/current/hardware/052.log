@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 052
+2026-11-27 20:31:03.567 native-shader-test[77079:38346770] Metal API Validation Enabled
+PASS: independent presentation transform, odd rectangle, UV and layout oracle
+PASS: native strided present vertex, orientation and transformed output pixels
+
+Exit status: 0

@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 031
+2026-11-27 20:31:00.789 metal-decompiler-tests[77011:38346312] Metal API Validation Enabled
+PASS live PICA interpreter versus emitted Metal 4 functions
+
+Exit status: 0

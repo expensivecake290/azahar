@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 079
+2026-11-27 20:36:22.719 qt-metal-bridge[79160:38359572] Metal API Validation Enabled
+PASS real Qt WId and AppKit ownership bridge, ordered device enumeration (1 devices), capture capability
+
+Exit status: 0

@@ -10,7 +10,9 @@
 #include <map>
 #include <mutex>
 #include <shared_mutex>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 #include <fcntl.h>
 #include <fmt/format.h>
 #include <sys/file.h>
@@ -123,6 +125,66 @@ private:
 PipelineFunction Function(std::string code, std::string_view name, std::string_view entry) {
     return {ShaderSource{std::move(code), std::string(name), {}, {}}, std::string(entry)};
 }
+
+/// Structural key for memoizing shader selection. It captures the shader configurations rather
+/// than every PICA register, since uniforms and other draw registers change without changing the
+/// generated shader. Generating MSL is several orders of magnitude more expensive than comparing
+/// these configurations, and Select is called for every draw.
+struct PipelineSelectionKey {
+    PicaVSConfig vertex;
+    std::optional<Pica::Shader::FSConfig> fragment;
+    std::optional<PicaFixedGSConfig> fixed_geometry;
+    u32 user{};
+    GraphicsPipelineKey fixed_state;
+    VideoCore::PixelFormat guest_color{};
+    u32 vertex_count{};
+    bool has_vertex_setup{};
+    bool order_independent{};
+    bool force_vertex_expansion{};
+
+    bool operator==(const PipelineSelectionKey&) const = default;
+};
+
+u64 SelectionHash(const PipelineSelectionKey& key) {
+    u64 hash = key.vertex.Hash();
+    hash = Common::HashCombine(hash, key.fragment ? key.fragment->Hash() : 0);
+    hash = Common::HashCombine(hash, key.fixed_geometry ? key.fixed_geometry->Hash() : 0);
+    hash = Common::HashCombine(hash, key.user);
+    hash = Common::HashCombine(hash, static_cast<u32>(key.guest_color));
+    hash = Common::HashCombine(hash, key.vertex_count);
+    hash = Common::HashCombine(hash, key.has_vertex_setup);
+    hash = Common::HashCombine(hash, key.order_independent);
+    hash = Common::HashCombine(hash, key.force_vertex_expansion);
+    return hash;
+}
+
+std::optional<PipelineSelectionKey> MakeSelectionKey(const PipelineShaderRequest& request) {
+    // Programmed geometry selection needs the full invocation state; those draws are uncommon and
+    // stay on the uncached path for now.
+    if (request.geometry_setup) {
+        return std::nullopt;
+    }
+    PipelineSelectionKey key;
+    key.fragment = Pica::Shader::FSConfig{request.regs};
+    key.fixed_geometry = PicaFixedGSConfig{request.regs};
+    if (request.vertex_setup) {
+        key.vertex = PicaVSConfig{request.regs, *request.vertex_setup};
+        key.has_vertex_setup = true;
+    }
+    key.user = request.user.raw;
+    key.fixed_state = request.fixed_state;
+    key.fixed_state.shaders = {};
+    key.guest_color = request.guest_color;
+    key.vertex_count = request.vertex_count;
+    key.order_independent = request.order_independent;
+    key.force_vertex_expansion = request.force_vertex_expansion;
+    return key;
+}
+
+struct PipelineSelectionEntry {
+    PipelineSelectionKey key;
+    PipelineSelection selection;
+};
 
 std::string DecompileFailure(std::string_view stage, const MSL::DecompiledProgram& program) {
     if (program.diagnostics.empty()) {
@@ -269,7 +331,7 @@ public:
                     }
                     if (result.GetStatus(context) != PipelineBuildStatus::Success) {
                         EraseSlot(key, slot);
-                    } else if (cacheable && serializer) {
+                    } else if (cacheable && serializer && result.Captured()) {
                         archive_dirty = true;
                     }
                     slot->promise.set_value(std::move(result));
@@ -527,6 +589,9 @@ struct PipelineCache::State {
     const std::string profile_name;
     std::mutex transition;
     std::mutex mutex;
+    mutable std::mutex selection_mutex;
+    mutable std::unordered_map<u64, std::vector<PipelineSelectionEntry>> selections;
+    mutable std::size_t selection_entries{};
     std::shared_ptr<TitleCache> current;
     bool closed{};
 };
@@ -559,6 +624,20 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     namespace M = Pica::Shader::Generator::MSL;
     using enum PipelineSelectionStatus;
 
+    const auto selection_key = MakeSelectionKey(request);
+    if (selection_key) {
+        const u64 hash = SelectionHash(*selection_key);
+        std::lock_guard lock(state->selection_mutex);
+        const auto it = state->selections.find(hash);
+        if (it != state->selections.end()) {
+            for (const auto& entry : it->second) {
+                if (entry.key == *selection_key) {
+                    return entry.selection;
+                }
+            }
+        }
+    }
+
     const bool use_geometry = request.geometry_setup != nullptr;
     if (use_geometry != request.geometry_config.has_value() ||
         (use_geometry && !request.vertex_setup)) {
@@ -585,7 +664,8 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     key.blend.rgb.shader_emulation = result.fragment.emulated_rgb_blend;
     key.blend.alpha.shader_emulation = result.fragment.emulated_alpha_blend;
     key.shaders.fragment =
-        Function(std::move(fragment.source), "Metaliris PICA fragment", "pica_fragment");
+        Function(std::move(fragment.source), "Metaliris PICA fragment",
+                 M::FragmentEntryPoints::Export(M::FragmentEntryPoints::Fragment));
     key.mesh = {};
     const bool lighting = !request.regs.lighting.disable;
     const bool correct_lighting = lighting && !profile.fragment_barycentrics;
@@ -600,8 +680,9 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
         key.raster.guest_topology = Pica::PipelineRegs::TriangleTopology::List;
         key.raster.primitive = MTLPrimitiveTypeTriangle;
         key.raster.index_type = PipelineIndexType::None;
-        key.shaders.vertex = Function(M::GenerateTrivialVertexShader(),
-                                      "Metaliris interpreted vertex", M::VertexEntryPoints::Vertex);
+        key.shaders.vertex =
+            Function(M::GenerateTrivialVertexShader(), "Metaliris interpreted vertex",
+                     M::VertexEntryPoints::Export(M::VertexEntryPoints::Vertex));
     } else {
         PicaVSConfig config{request.regs, *request.vertex_setup};
         M::VertexProfile vertex_profile;
@@ -621,14 +702,16 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
                 key.raster.guest_topology == Pica::PipelineRegs::TriangleTopology::Strip
                     ? MTLPrimitiveTypeTriangleStrip
                     : MTLPrimitiveTypeTriangle;
-            key.shaders.vertex = Function(std::move(vertex.source), "Metaliris PICA vertex",
-                                          M::VertexEntryPoints::Vertex);
+            key.shaders.vertex =
+                Function(std::move(vertex.source), "Metaliris PICA vertex",
+                         M::VertexEntryPoints::Export(M::VertexEntryPoints::Vertex));
         } else {
             key.vertex_layout = {};
             key.raster.index_type = PipelineIndexType::None;
             key.raster.primitive = MTLPrimitiveTypeTriangle;
-            key.shaders.transform = Function(std::move(vertex.source), "Metaliris PICA vertex",
-                                             M::VertexEntryPoints::TransformVertices);
+            key.shaders.transform =
+                Function(std::move(vertex.source), "Metaliris PICA vertex",
+                         M::VertexEntryPoints::Export(M::VertexEntryPoints::TransformVertices));
 
             std::string program;
             if (use_geometry) {
@@ -652,21 +735,39 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
                 key.route = PipelineRoute::Mesh;
                 key.mesh.payload_bytes = 3 * sizeof(M::ExpandedVertex);
                 key.shaders.object =
-                    Function(program, "Metaliris PICA mesh", M::VertexEntryPoints::Object);
-                key.shaders.mesh =
-                    Function(std::move(program), "Metaliris PICA mesh", M::VertexEntryPoints::Mesh);
+                    Function(program, "Metaliris PICA mesh",
+                             M::FixedGeometryEntryPoints::Export(M::FixedGeometryEntryPoints::Object));
+                key.shaders.mesh = Function(
+                    std::move(program), "Metaliris PICA mesh",
+                    M::FixedGeometryEntryPoints::Export(M::FixedGeometryEntryPoints::Mesh));
             } else {
                 key.route = PipelineRoute::ComputeExpansion;
-                key.shaders.expand = Function(std::move(program), "Metaliris PICA geometry",
-                                              M::VertexEntryPoints::Expand);
+                const auto entry =
+                    use_geometry
+                        ? M::ProgrammableGeometryEntryPoints::Export(
+                              M::ProgrammableGeometryEntryPoints::Expand)
+                        : M::FixedGeometryEntryPoints::Export(M::FixedGeometryEntryPoints::Expand);
+                key.shaders.expand =
+                    Function(std::move(program), "Metaliris PICA geometry", entry);
                 key.shaders.vertex =
                     Function(M::GenerateExpandedVertexShader(), "Metaliris expanded vertex",
-                             M::VertexEntryPoints::ExpandedVertex);
+                             M::VertexEntryPoints::Export(M::VertexEntryPoints::ExpandedVertex));
             }
         }
     }
     result.cacheable = request.user.IsCacheable();
+    result.build_cache = std::make_shared<PipelineSelection::BuildCache>();
     result.status = Ready;
+    if (selection_key) {
+        const u64 hash = SelectionHash(*selection_key);
+        std::lock_guard lock(state->selection_mutex);
+        if (state->selection_entries >= 2048) {
+            state->selections.clear();
+            state->selection_entries = 0;
+        }
+        state->selections[hash].push_back({*selection_key, result});
+        ++state->selection_entries;
+    }
     return result;
 }
 
@@ -706,6 +807,11 @@ PipelineWarmup PipelineCache::SwitchTitle(PipelineTitle title, const std::atomic
         }
         if (callback) {
             callback(VideoCore::LoadCallbackStage::Prepare, 0, 0, "");
+        }
+        {
+            std::lock_guard lock(state->selection_mutex);
+            state->selections.clear();
+            state->selection_entries = 0;
         }
         auto result = next->Warmup(stop, callback);
         next->warmup_finished =

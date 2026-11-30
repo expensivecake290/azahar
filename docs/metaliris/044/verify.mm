@@ -66,6 +66,10 @@ void GPU(const char* shader, const char* vertex) {
     constexpr std::array<Pixel, 1> solid{{{255, 255, 255, 0}}};
     auto edge = fixture.Source<Pixel>(1, 1, MTLPixelFormatRGBA8Unorm, solid);
     for (const auto& pixel : fixture.Draw<RG>(7, 3, {}, {edge})) {
+        if (pixel[0] != 0 || pixel[1] != 4) {
+            std::fprintf(stderr, "White 1x1 X-gradient: (%g,%g), expected (0,4)\n",
+                         double(pixel[0]), double(pixel[1]));
+        }
         assert(pixel[0] == 0 && pixel[1] == 4);
     }
     fixture.Close();

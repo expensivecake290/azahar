@@ -7,10 +7,22 @@
 #include <string>
 #include <string_view>
 #include "video_core/rasterizer_cache/pixel_format.h"
+#include "video_core/renderer_metal/shader/msl_shader_decompiler.h"
 #include "video_core/shader/generator/pica_fs_config.h"
 #include "video_core/shader/generator/shader_uniforms.h"
 
 namespace Pica::Shader::Generator::MSL {
+
+/// Generated fragment code declares the entry inside this namespace. Metal exports and the
+/// pipeline compiler resolves the qualified symbol.
+struct FragmentEntryPoints {
+    static constexpr std::string_view Namespace = "MetalirisFragment";
+    static constexpr std::string_view Fragment = "pica_fragment";
+
+    [[nodiscard]] static std::string Export(std::string_view name) {
+        return ExportEntryPoint(Namespace, name);
+    }
+};
 
 enum class FragmentFeedback : u8 {
     None,

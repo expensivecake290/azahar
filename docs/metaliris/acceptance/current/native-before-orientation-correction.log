@@ -1,0 +1,211 @@
++docs/metaliris/091/verify.sh:3> core=/tmp/metaliris-r12.lKARZLkI/metal 
++docs/metaliris/091/verify.sh:4> qt=/tmp/metaliris-r12.lKARZLkI/qt 
++docs/metaliris/091/verify.sh:5> output=/tmp/metaliris-r12.lKARZLkI/acceptance-current/native 
++docs/metaliris/091/verify.sh:6> here=+docs/metaliris/091/verify.sh:6> dirname docs/metaliris/091/verify.sh
++docs/metaliris/091/verify.sh:6> here=docs/metaliris/091 
++docs/metaliris/091/verify.sh:8> cmake --build /tmp/metaliris-r12.lKARZLkI/metal --target host_shaders tests --parallel 8
+[0/1] Re-running CMake...
+-- Found PkgConfig: /opt/homebrew/bin/pkg-config (found version "3.0.11")
+-- LTO disabled
+-- Target architecture: arm64
+-- Performing Test AZAHAR_METAL4_SDK
+-- Performing Test AZAHAR_METAL4_SDK - Success
+-- Including vendored Boost library
+-- => Project : cryptopp-modern v2026.5.1
+-- [cryptopp-modern] CMake version 4.4.2
+-- [cryptopp-modern] System Darwin
+-- [cryptopp-modern] Processor arm64
+-- [cryptopp-modern]     CMAKE_OSX_ARCHITECTURES : arm64
+-- [cryptopp-modern] CMAKE_HOST_SYSTEM_PROCESSOR : arm64
+-- [cryptopp-modern]      CMAKE_SYSTEM_PROCESSOR : arm64
+-- [cryptopp-modern] Target architecture detected as: arm64 -> CRYPTOPP_ARMV8
+-- [cryptopp-modern] Platform: ARMv8
+-- [cryptopp-modern] Compiler definitions:  CRYPTOPP_ARM_NEON_HEADER=1;CRYPTOPP_ARM_ACLE_HEADER=1;CRYPTOPP_DISABLE_ARM_CRC32=1;CRYPTOPP_DISABLE_ARM_PMULL=1
+-- [cryptopp-modern] Compiler options:   
+-- [cryptopp-modern] Build type: Release
+-- {fmt} version: 12.0.0
+-- Build type: Release
+CMake Warning (deprecated) at externals/oaknut/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Target architecture: arm64
+CMake Warning (policy) at externals/dynarmic/CMakeLists.txt:151 (find_package):
+  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+  cmake_policy command to set the policy and suppress this warning.
+
+  CMake variable BOOST_ROOT is set to:
+
+    /private/tmp/metaliris-r12.lKARZLkI/source/externals/boost
+
+  For compatibility, find_package is ignoring the variable, but code in a
+  .cmake module might still use it.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at externals/dynarmic/CMakeLists.txt:151 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Could NOT find mcl (missing: mcl_DIR)
+-- Could NOT find tsl-robin-map (missing: tsl-robin-map_DIR)
+CMake Warning (policy) at externals/dynarmic/externals/mcl/CMakeLists.txt:29 (set):
+  Policy CMP0218 is not set: The CMAKE_WARN_DEPRECATED and
+  CMAKE_ERROR_DEPRECATED variables are ignored.  Run "cmake --help-policy
+  CMP0218" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (deprecated) at externals/dynarmic/externals/robin-map/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- mach/mach_exc.defs location: /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/Kernel.framework/Headers
+-- Building faad2 version 2.11.1
+CMake Warning (deprecated) at externals/soundtouch/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Could NOT find OpenMP_C (missing: OpenMP_C_FLAGS OpenMP_C_LIB_NAMES) 
+-- Could NOT find OpenMP_CXX (missing: OpenMP_CXX_FLAGS OpenMP_CXX_LIB_NAMES) 
+-- Could NOT find OpenMP (missing: OpenMP_C_FOUND OpenMP_CXX_FOUND) 
+-- Using bundled Teakra
+CMake Warning (policy) at externals/teakra/CMakeLists.txt:27 (set):
+  Policy CMP0218 is not set: The CMAKE_WARN_DEPRECATED and
+  CMAKE_ERROR_DEPRECATED variables are ignored.  Run "cmake --help-policy
+  CMP0218" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- ZSTD VERSION: 1.5.7
+-- CMAKE_INSTALL_PREFIX: /usr/local
+-- CMAKE_INSTALL_LIBDIR: lib
+-- ZSTD_LEGACY_SUPPORT not defined!
+-- ZSTD_MULTITHREAD_SUPPORT is enabled
+-- Could NOT find Doxygen (missing: DOXYGEN_EXECUTABLE) 
+-- Found OpenSSL: /opt/homebrew/lib/libcrypto.dylib (found suitable version "4.1.0", minimum required is "1.1")
+-- {fmt} version: 11.0.2
+-- Build type: Release
+-- Checking for module 'libpipewire-0.3>=0.3.23'
+--   Package 'libpipewire-0.3' not found
+-- Could NOT find PulseAudio (missing: PULSEAUDIO_LIBRARY PULSEAUDIO_INCLUDE_DIR) 
+-- Could NOT find ALSA (missing: ALSA_LIBRARY ALSA_INCLUDE_DIR) 
+-- Could NOT find OSS (missing: OSS_INCLUDE_DIR) 
+-- Could NOT find AudioIO (missing: AUDIOIO_INCLUDE_DIR) 
+-- Could NOT find JACK (missing: JACK_LIBRARY JACK_INCLUDE_DIR) 
+-- Could NOT find OpenSL (missing: OPENSL_LIBRARY OPENSL_INCLUDE_DIR OPENSL_ANDROID_INCLUDE_DIR) 
+-- Could NOT find PortAudio (missing: PORTAUDIO_LIBRARY PORTAUDIO_INCLUDE_DIR) 
+-- 
+-- Building OpenAL with support for the following backends:
+--     CoreAudio, WaveFile, Null
+-- 
+-- Building with support for CPU extensions:
+--     Default, Neon
+-- 
+-- Embedding HRTF datasets
+-- 
+-- NOT installing library and headers
+-- 
+-- xxHash build type: Release
+-- Architecture: arm64
+-- Disabling SIMD for xxHash
+<FindSDL2.cmake>
+</FindSDL2.cmake>
+-- Creating base bundle target
+-- Adding citra_room_standalone to bundle target
+-- Configuring done (4.0s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/metaliris-r12.lKARZLkI/metal
+[1/35] Building CXX object src/common/CMakeFiles/citra_common.dir/scm_rev.cpp.o
+[2/35] Building C object externals/dynarmic/src/dynarmic/CMakeFiles/dynarmic.dir/backend/exception_handler_macos_mig.c.o
+[3/35] Linking CXX static library src/common/libcitra_common.a
+[4/35] Building CXX object src/video_core/CMakeFiles/video_core.dir/texture/etc1.cpp.o
+[5/35] Building CXX object externals/dynarmic/src/dynarmic/CMakeFiles/dynarmic.dir/backend/exception_handler_macos.cpp.o
+[6/35] Linking CXX static library externals/dynarmic/src/dynarmic/libdynarmic.a
+[7/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_memory_util.mm.o
+[8/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_stream_buffer.mm.o
+[9/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_descriptor_update_queue.mm.o
+[10/35] Building CXX object src/video_core/CMakeFiles/video_core.dir/rasterizer_cache/utils.cpp.o
+[11/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_render_manager.mm.o
+[12/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_scheduler.mm.o
+[13/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/shader/msl_shader_decompiler.mm.o
+[14/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/shader/msl_fs_shader_gen.mm.o
+[15/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/shader/msl_shader_gen.mm.o
+[16/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_shader_util.mm.o
+[17/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/renderer_metal.mm.o
+[18/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_graphics_pipeline.mm.o
+[19/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_blit_helper.mm.o
+[20/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_swapchain.mm.o
+[21/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_pipeline_cache.mm.o
+[22/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_texture_runtime.mm.o
+[23/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_present_window.mm.o
+[24/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_rasterizer.mm.o
+[25/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_metalfx_spatial.mm.o
+[26/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_shader_disk_cache.mm.o
+[27/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_surface_adapter.mm.o
+[28/35] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_rasterizer_cache.mm.o
+[29/35] Building CXX object src/tests/CMakeFiles/tests.dir/video_core/texture_codec.cpp.o
+[30/35] Building CXX object src/video_core/CMakeFiles/video_core.dir/renderer_software/renderer_software.cpp.o
+[31/35] Linking CXX static library src/video_core/libvideo_core.a
+[32/35] Building CXX object src/core/CMakeFiles/citra_core.dir/hle/service/hid/hid.cpp.o
+[33/35] Linking CXX static library src/core/libcitra_core.a
+[34/35] Linking CXX executable bin/Release/tests
+ld: warning: ignoring duplicate libraries: 'src/audio_core/libaudio_core.a', 'src/common/libcitra_common.a', 'src/core/libcitra_core.a', 'src/input_common/libinput_common.a', 'src/network/libnetwork.a', 'src/video_core/libvideo_core.a', 'src/web_service/libweb_service.a'
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libssl.4.dylib' which was built for newer version 27.0
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libcrypto.4.dylib' which was built for newer version 27.0
++docs/metaliris/091/verify.sh:9> cmake --build /tmp/metaliris-r12.lKARZLkI/qt --target citra_meta --parallel 8
+[1/4] Building C object externals/dynarmic/src/dynarmic/CMakeFiles/dynarmic.dir/backend/exception_handler_macos_mig.c.o
+[2/4] Building CXX object externals/dynarmic/src/dynarmic/CMakeFiles/dynarmic.dir/backend/exception_handler_macos.cpp.o
+[3/4] Linking CXX static library externals/dynarmic/src/dynarmic/libdynarmic.a
+[4/4] Linking CXX executable bin/Release/azahar.app/Contents/MacOS/azahar
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/qtmultimedia/lib/QtMultimedia.framework/Versions/A/QtMultimedia' which was built for newer version 27.0
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libssl.4.dylib' which was built for newer version 27.0
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libcrypto.4.dylib' which was built for newer version 27.0
++docs/metaliris/091/verify.sh:10> python3 docs/metaliris/091/verify.py /tmp/metaliris-r12.lKARZLkI/metal /tmp/metaliris-r12.lKARZLkI/acceptance-current/native
++ /usr/bin/clang++ -I/Users/anthonygarcia/azahar/src -DBOOST_ALL_NO_LIB -DBOOST_ASIO_DISABLE_CONCEPTS -DBOOST_DATE_TIME_NO_LIB -DBOOST_ERROR_CODE_HEADER_ONLY -DBOOST_NO_CXX98_FUNCTION_BASE -DBOOST_REGEX_NO_LIB -DBOOST_SYSTEM_NO_LIB -DENABLE_BUILTIN_KEYBLOB -DENABLE_GDBSTUB -DENABLE_METAL -DENABLE_QT_TRANSLATION -DENABLE_ROOM -DENABLE_SCRIPTING -DENABLE_SCRIPTING_SYNC -DENABLE_SDL2 -DENABLE_SOFTWARE_RENDERER -DHAVE_FASTINTERP -DMICROPROFILE_ENABLED=0 -DNDEBUG -I/tmp/metaliris-r12.lKARZLkI/source/src/. -I/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/include -I/opt/homebrew/include/SDL2 -I/tmp/metaliris-r12.lKARZLkI/metal/src -I/tmp/metaliris-r12.lKARZLkI/source/externals/fmt/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/./microprofile -I/private/tmp/metaliris-r12.lKARZLkI/source/externals/boost -I/tmp/metaliris-r12.lKARZLkI/source/externals/xxHash/cmake_unofficial/.. -I/tmp/metaliris-r12.lKARZLkI/source/externals/./dds-ktx -I/tmp/metaliris-r12.lKARZLkI/source/externals/./json -I/tmp/metaliris-r12.lKARZLkI/source/externals/./nihstro/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/dynarmic/externals/robin-map/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/oaknut/include -F/Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks -x objective-c++ -O3 -DNDEBUG -std=gnu++2a -arch arm64 -isysroot /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -mmacosx-version-min=26.0 -Wall -Wno-unused-command-line-argument -fstack-protector-strong -Wp,-D_GLIBCXX_ASSERTIONS -fstack-clash-protection -Werror -fobjc-arc -w -Wno-invalid-specialization -o /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/renderer-audit.o -c /Users/anthonygarcia/azahar/src/video_core/renderer_metal/renderer_metal.mm -MD -MF /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/renderer-audit.d
++ /usr/bin/clang++ -I/Users/anthonygarcia/azahar/src -DBOOST_ALL_NO_LIB -DBOOST_ASIO_DISABLE_CONCEPTS -DBOOST_DATE_TIME_NO_LIB -DBOOST_ERROR_CODE_HEADER_ONLY -DBOOST_NO_CXX98_FUNCTION_BASE -DBOOST_REGEX_NO_LIB -DBOOST_SYSTEM_NO_LIB -DENABLE_BUILTIN_KEYBLOB -DENABLE_GDBSTUB -DENABLE_METAL -DENABLE_QT_TRANSLATION -DENABLE_ROOM -DENABLE_SCRIPTING -DENABLE_SCRIPTING_SYNC -DENABLE_SDL2 -DENABLE_SOFTWARE_RENDERER -DHAVE_FASTINTERP -DMICROPROFILE_ENABLED=0 -DNDEBUG -I/tmp/metaliris-r12.lKARZLkI/source/src/. -I/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/include -I/opt/homebrew/include/SDL2 -I/tmp/metaliris-r12.lKARZLkI/metal/src -I/tmp/metaliris-r12.lKARZLkI/source/externals/fmt/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/./microprofile -I/private/tmp/metaliris-r12.lKARZLkI/source/externals/boost -I/tmp/metaliris-r12.lKARZLkI/source/externals/xxHash/cmake_unofficial/.. -I/tmp/metaliris-r12.lKARZLkI/source/externals/./dds-ktx -I/tmp/metaliris-r12.lKARZLkI/source/externals/./json -I/tmp/metaliris-r12.lKARZLkI/source/externals/./nihstro/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/dynarmic/externals/robin-map/include -I/tmp/metaliris-r12.lKARZLkI/source/externals/oaknut/include -F/Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks -x objective-c++ -O3 -DNDEBUG -std=gnu++2a -arch arm64 -isysroot /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -mmacosx-version-min=26.0 -Wall -Wno-unused-command-line-argument -fstack-protector-strong -Wp,-D_GLIBCXX_ASSERTIONS -fstack-clash-protection -Werror -fobjc-arc -w -Wno-invalid-specialization -o /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify.o -c /Users/anthonygarcia/azahar/docs/metaliris/091/verify.mm -MD -MF /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify.d -UNDEBUG
++ /usr/bin/c++ /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify.o -O3 -DNDEBUG -arch arm64 -isysroot /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -mmacosx-version-min=26.0 -Wl,-search_paths_first -Wl,-headerpad_max_install_names -o /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify src/common/libcitra_common.a src/core/libcitra_core.a src/video_core/libvideo_core.a src/audio_core/libaudio_core.a -framework Cocoa -framework AVFoundation -framework IOSurface src/input_common/libinput_common.a src/core/libcitra_core.a src/video_core/libvideo_core.a src/audio_core/libaudio_core.a src/input_common/libinput_common.a externals/lodepng/liblodepng.a src/network/libnetwork.a src/web_service/libweb_service.a src/network/libnetwork.a src/web_service/libweb_service.a externals/enet/libenet.a /opt/homebrew/lib/libssl.dylib /opt/homebrew/lib/libcrypto.dylib externals/dynarmic/src/dynarmic/libdynarmic.a externals/dynarmic/externals/mcl/src/libmcl.a -framework Metal -framework MetalFX -framework QuartzCore -framework CoreGraphics -framework AppKit externals/soundtouch/libSoundTouch.a externals/teakra/src/libteakra.a externals/faad2/libfaad2.a externals/cubeb/libcubeb.a -framework AudioUnit -framework CoreAudio -framework CoreServices externals/openal-soft/libopenal.a -pthread -Wl,-framework,AudioToolbox -Wl,-framework,AudioUnit,-framework,ApplicationServices -Wl,-framework,CoreAudio -ldl -lm src/common/libcitra_common.a externals/fmt/libfmt.a externals/libboost_serialization.a externals/libboost_iostreams.a externals/cryptopp/libcryptopp.a externals/libmicrotar.a externals/libzstd_seekable.a externals/zstd/build/cmake/lib/libzstd.a externals/xxHash/cmake_unofficial/libxxhash.a /opt/homebrew/lib/libSDL2main.a /opt/homebrew/lib/libSDL2.dylib -framework Cocoa externals/libusb/libusb.a -framework CoreFoundation -framework IOKit -framework Security /Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/libobjc.tbd externals/catch2/src/libCatch2Main.a externals/catch2/src/libCatch2.a
+ld: warning: ignoring duplicate libraries: 'src/audio_core/libaudio_core.a', 'src/common/libcitra_common.a', 'src/core/libcitra_core.a', 'src/input_common/libinput_common.a', 'src/network/libnetwork.a', 'src/video_core/libvideo_core.a', 'src/web_service/libweb_service.a'
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libssl.4.dylib' which was built for newer version 27.0
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/openssl@4/lib/libcrypto.4.dylib' which was built for newer version 27.0
++ /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify
+Assertion failed: (landscape[0].u == 0.9f && landscape[0].v == 0.2f), function VerifyLayout, file verify.mm, line 122.
+PASS scanout formats, active buffers, missing right eye, checked bounds and odd screenshot rows
+Traceback (most recent call last):
+  File "/Users/anthonygarcia/azahar/docs/metaliris/091/verify.py", line 33, in <module>
+    main()
+    ~~~~^^
+  File "/Users/anthonygarcia/azahar/docs/metaliris/091/verify.py", line 29, in main
+    TOOLS.run([binary], core)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/anthonygarcia/azahar/docs/metaliris/082/verify.py", line 21, in run
+    subprocess.run(command, cwd=build, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/native/compositor-verify']' died with <Signals.SIGABRT: 6>.

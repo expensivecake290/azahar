@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 029
+2026-11-27 20:31:00.518 metal-render-tests[77008:38346295] Metal API Validation Enabled
+Assertion failed: (budget.GetUsage().physical_used == 0), function CheckColor, file verify.mm, line 125.
+
+Exit status: 6

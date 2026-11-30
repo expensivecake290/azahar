@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 042
+2026-11-27 20:36:21.896 native-shader-test[79135:38359389] Metal API Validation Enabled
+ScaleForce (1,5) channel 3 at UV (0.1,0.1): 0 vs 7
+Assertion failed: (std::abs(value - byte) <= 2), function GPU, file verify.mm, line 157.
+PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles
+
+Exit status: 6

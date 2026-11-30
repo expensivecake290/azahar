@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 054
+2026-11-27 20:31:03.801 native-shader-test[77085:38346815] Metal API Validation Enabled
+PASS: independent signed interlace parity, rotation and eye selection oracle
+PASS: native normal/reverse parity with rotated and signed UV and exact RGBA
+
+Exit status: 0

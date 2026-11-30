@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 058
+2026-11-28 02:18:14.442 metal-graphics-tests[43381:38806650] Metal API Validation Enabled
+PASS native pipeline worker idle boundary with an in-flight SDK callback
+PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping
+PASS native graphics and compute pipeline fixture readback
+
+Exit status: 0

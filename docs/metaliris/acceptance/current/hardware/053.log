@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 053
+2026-11-27 20:31:03.677 native-shader-test[77082:38346788] Metal API Validation Enabled
+Assertion failed: (std::abs(double(pixel[lane]) - expected[lane]) < 0.0006), function GPU, file verify.mm, line 84.
+PASS: independent Dubois channel projection, signed range and left-alpha oracle
+
+Exit status: 6

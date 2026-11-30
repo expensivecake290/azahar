@@ -52,7 +52,30 @@
       "evidence_path": "044/runtime.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "REOPEN-044-NEUTRAL-LUMA",
+      "source": {
+        "path": "src/video_core/host_shaders/metal/x_gradient_frag.metal",
+        "sha256": "3bd969c3005e7badf7b61fcb7d338832c6a989ca62541c9c8221a1b89db0d82f",
+        "line": 34,
+        "symbol": "x_gradient_frag"
+      },
+      "contract": "The horizontal pass uses the Rec. 2020 luma weights, ignores alpha and preserves exact flat unit white through the RG16Float intermediate.",
+      "native_mapping": "Express the weighted sum as two channel differences from green, retaining the same mathematical weights while making equal RGB return the original component exactly.",
+      "expected_result": "The original signed asymmetric gradient fixture and exact white expected (0,4) pass on M1. The actual X-to-Y native filter result remains within its independent oracle.",
+      "dependency_owner": "044/046/064",
+      "command": "zsh docs/metaliris/verify_host_shader.sh 044 <native-core> <scratch> <tex_coord_vert.metallib>",
+      "status": "PASS",
+      "actual_result": "Physical Apple M1 returned the exact white (0,4) output. The signed gradient, linked X-to-Y native intermediate and full utility known-answer runs also passed.",
+      "evidence_path": "acceptance/current/044-neutral-luma-retest.log",
+      "actual_evidence": [
+        "acceptance/current/retest/044.log",
+        "acceptance/current/044-neutral-luma-retest.log",
+        "acceptance/current/pixel-retest/046.log",
+        "acceptance/current/pixel-retest/064.log"
+      ]
     }
   ],
-  "owner_sha256_after": "3bd969c3005e7badf7b61fcb7d338832c6a989ca62541c9c8221a1b89db0d82f"
+  "owner_sha256_after": "483936f28a75ef19d079dc5408da43126e3b2a6d3291cc3722a3e6939cde41b2"
 }

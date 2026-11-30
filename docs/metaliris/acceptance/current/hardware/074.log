@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 074
+2026-11-27 20:31:06.825 spatial-contract[77136:38347464] Metal API Validation Enabled
+PASS native Metal 4 Spatial SDK selectors, extent, color and bypass contracts
+
+Exit status: 0

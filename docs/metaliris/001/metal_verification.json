@@ -33,8 +33,12 @@
       "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
       "dependency_owner": "001",
       "evidence_path": "001/native.log",
-      "status": "PENDING",
-      "actual_result": "Native compile/link passed. No process-visible Metal device, so hardware output was not verified."
+      "status": "PASS",
+      "actual_result": "Actual Apple M1 desktop native workload matched independent known outputs and generated the GPU trace with Metal API Validation enabled.",
+      "actual_evidence": [
+        "acceptance/current/001-desktop.log",
+        "acceptance/current/001-trace-metadata.log"
+      ]
     },
     {
       "id": "MTL-SPATIAL",
@@ -50,8 +54,12 @@
       "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
       "dependency_owner": "001",
       "evidence_path": "001/native.log",
-      "status": "PENDING",
-      "actual_result": "Native compile/link passed. No process-visible Metal device, so hardware output was not verified."
+      "status": "PASS",
+      "actual_result": "Actual Apple M1 desktop native workload matched independent known outputs and generated the GPU trace with Metal API Validation enabled.",
+      "actual_evidence": [
+        "acceptance/current/001-desktop.log",
+        "acceptance/current/001-trace-metadata.log"
+      ]
     },
     {
       "id": "MTL-DEPLOYMENT",
@@ -101,8 +109,12 @@
       "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
       "dependency_owner": "001",
       "evidence_path": "001/native.log",
-      "status": "PENDING",
-      "actual_result": "Native compile/link passed. No process-visible Metal device, so hardware output was not verified."
+      "status": "PASS",
+      "actual_result": "Actual Apple M1 desktop native workload matched independent known outputs and generated the GPU trace with Metal API Validation enabled.",
+      "actual_evidence": [
+        "acceptance/current/001-desktop.log",
+        "acceptance/current/001-trace-metadata.log"
+      ]
     },
     {
       "id": "MTL-CAPTURE",
@@ -118,8 +130,12 @@
       "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
       "dependency_owner": "001",
       "evidence_path": "001/native.log",
-      "status": "PENDING",
-      "actual_result": "Native compile/link passed. No process-visible Metal device, so hardware output was not verified."
+      "status": "PASS",
+      "actual_result": "Actual Apple M1 desktop native workload matched independent known outputs and generated the GPU trace with Metal API Validation enabled.",
+      "actual_evidence": [
+        "acceptance/current/001-desktop.log",
+        "acceptance/current/001-trace-metadata.log"
+      ]
     },
     {
       "id": "MTL-PICA",

@@ -59,16 +59,17 @@ void RoundTrip(TextureRuntime &runtime) {
     PixelFormat format;
     u32 word;
     bool converts;
+    u16 opaque_red{};
   };
   constexpr std::array corpus{
       Case{PixelFormat::RGBA8, 0xcc886644, true},
       Case{PixelFormat::RGB8, 0xffab6543, true},
-      Case{PixelFormat::RGB565, 0xf091, false},
-      Case{PixelFormat::RGB5A1, 0xd931, false},
-      Case{PixelFormat::RGBA4, 0x1357, false},
-      Case{PixelFormat::IA8, 0xbf444444, false},
-      Case{PixelFormat::RG8, 0xff006655, false},
-      Case{PixelFormat::I8, 0xff6f6f6f, false},
+      Case{PixelFormat::RGB565, 0xf091, false, 0xf800},
+      Case{PixelFormat::RGB5A1, 0xd931, false, 0xf801},
+      Case{PixelFormat::RGBA4, 0x1357, false, 0xf00f},
+      Case{PixelFormat::IA8, 0xbf444444, true},
+      Case{PixelFormat::RG8, 0xff006655, true},
+      Case{PixelFormat::I8, 0xff6f6f6f, true},
       Case{PixelFormat::D16, 0x832f, false},
       Case{PixelFormat::D24, 0x3f000000, true},
       Case{PixelFormat::D24S8, 0x8000002d, false},
@@ -76,15 +77,26 @@ void RoundTrip(TextureRuntime &runtime) {
   constexpr Common::Rectangle<u32> region{1, 5, 8, 0};
   for (const auto &entry : corpus) {
     TextureSurface tex(runtime, Params(entry.format, 9, 7));
+    if (runtime.NeedsConversion(tex) != entry.converts) {
+      std::fprintf(stderr, "Guest format %u (native %lu, conversion %u): expected conversion %d\n",
+                   static_cast<u32>(entry.format), static_cast<unsigned long>(tex.Image().pixelFormat),
+                   static_cast<u32>(tex.Format().conversion), entry.converts);
+    }
     assert(runtime.NeedsConversion(tex) == entry.converts);
     const auto input =
         Words(entry.word, tex.GetInternalBytesPerPixel(), region.GetArea());
     Upload(runtime, tex, region, input);
     assert(Download(runtime, tex, region) == input);
+    if (entry.opaque_red) {
+      const TextureClear clear{0, 0, region, {.color = {1, 0, 0, 1}}};
+      assert(runtime.ClearTexture(tex, clear));
+      assert(Download(runtime, tex, region) == Words(entry.opaque_red, 2, region.GetArea()));
+    }
     assert(runtime.GetResourceFreeTick() != 0);
   }
   std::puts("PASS physical Metal texture roundtrip with odd pitches for "
             "color/depth/stencil formats");
+  std::puts("PASS packed native framebuffer clears recover exact PICA RGB and alpha words");
 }
 
 void CopyFrameAndShadow(Instance &instance, TextureRuntime &runtime,

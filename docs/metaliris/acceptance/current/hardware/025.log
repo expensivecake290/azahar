@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 025
+2026-11-27 20:31:00.066 metal-stream-tests[77000:38346214] Metal API Validation Enabled
+Assertion failed: (budget.GetUsage().physical_used == 0), function CheckPressure, file verify.mm, line 179.
+PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits
+
+Exit status: 6

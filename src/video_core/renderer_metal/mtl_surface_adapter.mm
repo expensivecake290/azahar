@@ -8,10 +8,36 @@
 #import <QuartzCore/CATransaction.h>
 #include <dispatch/dispatch.h>
 
+#include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <utility>
+#include "common/logging/log.h"
 #include "video_core/renderer_metal/mtl_platform.h"
 #include "video_core/renderer_metal/mtl_surface_adapter.h"
+
+/// A Qt render view is layer-backed by AppKit with a private QContainerLayer, so assigning a
+/// CAMetalLayer to the host view is ignored. Host the Metal layer in a dedicated layer-backed
+/// subview instead and let AppKit composite it above the Qt container layer.
+@interface MetalirisLayerView : NSView
+@end
+
+@implementation MetalirisLayerView
+
+- (CALayer*)makeBackingLayer {
+    return [CAMetalLayer layer];
+}
+
+- (NSView*)hitTest:(NSPoint)point {
+    (void)point;
+    return nil;
+}
+
+- (BOOL)isOpaque {
+    return YES;
+}
+
+@end
 
 namespace Metal {
 namespace {
@@ -37,29 +63,24 @@ double RefreshRate(NSScreen* screen) {
 
 struct SurfaceAdapter::State {
     void Disconnect() {
-        auto* attached_view = view;
-        if (installed && attached_view && attached_view.layer == layer) {
+        auto* attached = metal_view;
+        if (attached) {
             [CATransaction begin];
             [CATransaction setDisableActions:YES];
-            attached_view.layer = former_layer;
-            attached_view.wantsLayer = former_wants_layer;
+            [attached removeFromSuperview];
             [CATransaction commit];
         }
 
         view = nil;
+        metal_view = nil;
         layer = nil;
-        former_layer = nil;
         owner.reset();
-        installed = false;
-        former_wants_layer = false;
     }
 
     __weak NSView* view = nil;
+    NSView* metal_view = nil;
     CAMetalLayer* layer = nil;
-    CALayer* former_layer = nil;
     std::shared_ptr<void> owner;
-    bool installed{};
-    bool former_wants_layer{};
 };
 
 SurfaceAdapter::SurfaceAdapter() : state(std::make_shared<State>()) {}
@@ -84,32 +105,29 @@ bool SurfaceAdapter::Attach(void* native_view) {
         return false;
     }
     NSView* view = candidate;
-    CALayer* current = view.layer;
-    if (state->view == view && current == state->layer) {
+    if (state->view == view && state->metal_view && state->metal_view.superview == view &&
+        state->metal_view.layer == state->layer) {
         return true;
     }
 
-    const bool adopt = [current isKindOfClass:CAMetalLayer.class];
-    auto* metal_layer = adopt ? (CAMetalLayer*)current : [CAMetalLayer layer];
-    if (!metal_layer) {
+    state->Disconnect();
+    auto* metal_view = [[MetalirisLayerView alloc] initWithFrame:view.bounds];
+    metal_view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    metal_view.wantsLayer = YES;
+    auto* metal_layer = metal_view.layer;
+    if (![metal_layer isKindOfClass:CAMetalLayer.class]) {
+        [metal_view removeFromSuperview];
         return false;
     }
-    auto owner = RetainLayer(metal_layer);
-
-    state->Disconnect();
+    auto owner = RetainLayer((CAMetalLayer*)metal_layer);
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    [view addSubview:metal_view positioned:NSWindowAbove relativeTo:nil];
+    [CATransaction commit];
     state->view = view;
-    state->layer = metal_layer;
+    state->metal_view = metal_view;
+    state->layer = (CAMetalLayer*)metal_layer;
     state->owner = std::move(owner);
-    state->installed = !adopt;
-    if (!adopt) {
-        state->former_wants_layer = view.wantsLayer;
-        state->former_layer = view.layer;
-        [CATransaction begin];
-        [CATransaction setDisableActions:YES];
-        view.wantsLayer = YES;
-        view.layer = metal_layer;
-        [CATransaction commit];
-    }
     return true;
 }
 
@@ -124,10 +142,11 @@ std::optional<Frontend::EmuWindow::NativeSurface> SurfaceAdapter::Capture(
         .suspended = options.suspended,
     };
     auto* view = state->view;
-    if (!view) {
+    auto* metal_view = state->metal_view;
+    if (!view || !metal_view) {
         return result;
     }
-    if (view.layer != state->layer) {
+    if (metal_view.superview != view || metal_view.layer != state->layer) {
         return std::nullopt;
     }
 
@@ -146,7 +165,7 @@ std::optional<Frontend::EmuWindow::NativeSurface> SurfaceAdapter::Capture(
     result.refresh_rate = RefreshRate(window.screen);
     result.fullscreen |= (window.styleMask & NSWindowStyleMaskFullScreen) != 0;
     result.suspended |= !window || !window.visible || window.miniaturized ||
-                        [view isHiddenOrHasHiddenAncestor] || !extent->width;
+                        [metal_view isHiddenOrHasHiddenAncestor] || !extent->width;
     return result;
 }
 

@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 027
+2026-11-27 20:31:00.231 metal-descriptor-tests[77003:38346249] Metal API Validation Enabled
+PASS exact immutable descriptor generations, native table fallback and device identity
+
+Exit status: 0

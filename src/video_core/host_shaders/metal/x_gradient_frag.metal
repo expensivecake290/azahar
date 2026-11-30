@@ -28,14 +28,17 @@ struct GradientInput {
     float2 texcoord [[user(locn0)]];
 };
 
+static float Luminance(float3 color) {
+    return fma(color.r - color.g, 0.2627f, fma(color.b - color.g, 0.0593f, color.g));
+}
+
 fragment float2 x_gradient_frag(GradientInput input [[stage_in]],
                                 texture2d<float> image [[texture(0)]],
                                 sampler linear_edge [[sampler(0)]]) {
-    constexpr float3 Luma(0.2627f, 0.6780f, 0.0593f);
     const float left =
-        dot(Luma, image.sample(linear_edge, input.texcoord, level(0.0f), int2(-1, 0)).rgb);
-    const float center = dot(Luma, image.sample(linear_edge, input.texcoord, level(0.0f)).rgb);
+        Luminance(image.sample(linear_edge, input.texcoord, level(0.0f), int2(-1, 0)).rgb);
+    const float center = Luminance(image.sample(linear_edge, input.texcoord, level(0.0f)).rgb);
     const float right =
-        dot(Luma, image.sample(linear_edge, input.texcoord, level(0.0f), int2(1, 0)).rgb);
+        Luminance(image.sample(linear_edge, input.texcoord, level(0.0f), int2(1, 0)).rgb);
     return float2(right - left, left + 2.0f * center + right);
 }

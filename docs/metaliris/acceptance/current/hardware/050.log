@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 050
+2026-11-27 20:31:03.339 native-shader-test[77064:38346696] Metal API Validation Enabled
+PASS: independent D24 truncation, stencil packing, row stride and capacity oracles
+PASS: exact native D24S8 packed words and guard regions
+
+Exit status: 0

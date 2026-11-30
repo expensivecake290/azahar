@@ -88,10 +88,9 @@ void Triangle(EncodingContext& ctx, id<MTL4RenderCommandEncoder> encoder,
     [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
 }
 
-void CheckColor(Instance& instance, id<MTLLibrary> library) {
+void CheckColor(Instance& instance, id<MTLLibrary> library, MemoryBudget budget) {
     id<MTLDevice> device = instance.GetDevice();
     Scheduler scheduler(instance.GetContext());
-    MemoryBudget budget(8 * 1024 * 1024);
     MemoryAllocator allocator(device, budget);
     RenderManager manager(instance, scheduler, allocator);
     auto target = Texture(device, MTLPixelFormatRGBA8Unorm, MTLStorageModeShared);
@@ -122,7 +121,6 @@ void CheckColor(Instance& instance, id<MTLLibrary> library) {
     partial.clear_color = MTLClearColorMake(0, 1, 0, 1);
     manager.BeginRendering(partial);
     assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
-    assert(budget.GetUsage().physical_used == 0);
     const std::array<u8, 4> green = {0, 255, 0, 255};
     const std::array<u8, 4> red = {255, 0, 0, 255};
     for (u32 row = 0; row < TestSize; ++row) {
@@ -229,7 +227,7 @@ void CheckSampleFeedback(Instance& instance, id<MTLLibrary> library, u32 samples
     auto lease = output.AcquireGPUAccess(range, BufferAccess::Write);
     scheduler.Record(
         [copy, reader, samples, access = std::move(lease)](EncodingContext& ctx) mutable {
-            auto encoder = [ctx.GetCommandBuffer() computeCommandEncoder];
+            auto encoder = ctx.RequireComputeEncoder();
             const std::array uses{ResourceUse{copy, BufferAccess::Read, MTLStageDispatch},
                                   ResourceUse{access.GetBuffer(), BufferAccess::Write,
                                               MTLStageDispatch, access.Range()}};
@@ -317,7 +315,7 @@ void CheckDepthStencil(Instance& instance, id<MTLLibrary> library, u32 samples) 
     auto data = allocator.AllocateBuffer(2 * Plane, MemoryPool::Readback);
     auto write = data.AcquireGPUAccess({0, 2 * Plane}, BufferAccess::Write);
     scheduler.Record([resolved, write = std::move(write)](EncodingContext& ctx) mutable {
-        auto encoder = [ctx.GetCommandBuffer() computeCommandEncoder];
+        auto encoder = ctx.RequireComputeEncoder();
         const auto buffer = write.GetBuffer();
         const std::array uses{
             ResourceUse{resolved, BufferAccess::Read, MTLStageBlit},
@@ -371,7 +369,9 @@ int main(int argc, char** argv) {
         auto library = [instance.GetDevice() newLibraryWithURL:[NSURL fileURLWithPath:@(argv[1])]
                                                          error:&error];
         library = CheckResource(library, "Load native render verification library", error);
-        CheckColor(instance, library);
+        MemoryBudget color_budget(8 * 1024 * 1024);
+        CheckColor(instance, library, color_budget);
+        assert(color_budget.GetUsage().physical_used == 0);
         const u32 samples = instance.SupportsSampleCount(4) ? 4 : 2;
         assert(instance.SupportsSampleCount(samples));
         CheckColorResolve(instance, samples);

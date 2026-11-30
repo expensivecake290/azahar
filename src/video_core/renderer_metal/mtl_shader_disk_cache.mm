@@ -306,7 +306,7 @@ struct FileVersion {
 };
 
 bool ValidFunction(const PipelineFunction& function) {
-    if (!IsShaderIdentifier(function.entry)) {
+    if (!IsShaderSymbolName(function.entry)) {
         return false;
     }
     if (const auto* binary = std::get_if<Bytes>(&function.artifact)) {

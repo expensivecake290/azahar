@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 049
+2026-11-27 20:31:03.248 native-shader-test[77061:38346679] Metal API Validation Enabled
+PASS: independent cursor position, packed float2 stream and order oracle
+PASS: exact native cursor vertex/blend at nonzero vertex start
+
+Exit status: 0

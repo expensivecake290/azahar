@@ -1,0 +1,12 @@
+Cocoa desktop phase fixture 062
+phase: lifecycle
+PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery
+phase: selection
+PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures
+2026-11-27 20:31:04.589 metal-pipeline-cache-tests[77100:38346970] Metal API Validation Enabled
+phase: native cache
+PASS live native synchronous and asynchronous title pipeline plus cached draw readback
+phase: generated entries
+PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload
+
+Exit status: 0

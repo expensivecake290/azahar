@@ -94,6 +94,7 @@ enum class BufferAccess : u8 {
 
 class MemoryAllocator {
     struct BufferState;
+    struct BufferPool;
 
     class BufferUse {
     public:
@@ -190,6 +191,7 @@ private:
     id<MTLDevice> device;
     MemoryBudget budget;
     std::function<void()> recover_pressure;
+    std::shared_ptr<BufferPool> pool;
 };
 
 } // namespace Metal

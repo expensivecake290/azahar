@@ -1,0 +1,25 @@
+Workspace Qt app build 753f0cc, native Apple M1, macOS 27.2 (26B5086k), Dream Team USA Rev 1.
+Disk cache on, async compilation on, 2× internal resolution, native MetalFX Spatial enabled, separate screens and anaglyph.
+The new portable profile began without a title cache. After rendering and stopping the first session, the same profile reopened the same title with the saved cache. The second session reached a displayed sample of 30 FPS and both sessions shut down. Different sections and durations were observed, so these sessions do not establish a cache speedup.
+Compiler capture uses synchronous native pipeline creation on the bounded worker. Shader-source requests retain native asynchronous behavior. Noncapturing pipeline compilation retains the Metal asynchronous callbacks.
+
+cold session
+[  18.389561] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  18.513278] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[  20.701995] Service.LDR <Info> core/hle/service/ldr_ro/ldr_ro.cpp:LoadCRO:331: CRO "Title" loaded at 0x0072D000, fixed_end=0x0076A000
+[  35.706499] Audio.Sink <Info> audio_core/cubeb_sink.cpp:StateCallback:146: Cubeb Audio Stream Stopped
+[  35.733924] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+[  35.733924] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+
+warm session
+[   5.710530] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[   5.715113] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[   6.654927] Service.LDR <Info> core/hle/service/ldr_ro/ldr_ro.cpp:LoadCRO:331: CRO "Title" loaded at 0x0072D000, fixed_end=0x0076A000
+[  20.412879] Frontend <Info> citra_qt/bootmanager.cpp:operator():856: Screenshot saved to "/tmp/metaliris-r12.lKARZLkI/acceptance-current/final-async-game/custom-output/nested/Mario & Luigi_28.11.26_02.18.56.421.png"
+[  25.516107] Audio.Sink <Info> audio_core/cubeb_sink.cpp:StateCallback:146: Cubeb Audio Stream Stopped
+[  25.535258] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+[  25.535258] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+Native archive payload 3457552 bytes SHA-256 6c93674cbda2a3bd01e0e247d2718093d8a84d734bfcc541905f4f60d461cccc
+Native archive payload 777776 bytes SHA-256 a51a00c927b7e63f7e231257ff859bf16f733d74873d9c36790f5118c90e29a0
+800×960 RGB PNG SHA-256 885ac6b85a9732ce3e6babdbb779919d63cd64609d95005077f97d05d0d07023
+The fixture independently verifies native archive replay and readback. Detailed in-game pipeline-hit counters and stereo/Spatial pixel references remain pending.

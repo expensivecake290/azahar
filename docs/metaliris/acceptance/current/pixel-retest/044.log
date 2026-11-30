@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 044
+2026-11-27 20:39:51.952 native-shader-test[80288:38367546] Metal API Validation Enabled
+PASS: independent X gradient signed, smooth and alpha-independent luma oracle
+PASS: native X gradient signed and unsaturated RG16Float pixels
+
+Exit status: 0

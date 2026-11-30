@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <span>
 #include <string>
@@ -104,10 +105,16 @@ enum class PipelineSelectionStatus : u8 {
 };
 
 struct PipelineSelection {
+    struct BuildCache {
+        std::mutex mutex;
+        std::shared_ptr<PipelineBuild> build;
+    };
+
     PipelineSelectionStatus status{PipelineSelectionStatus::InvalidVertexProgram};
     GraphicsPipelineKey key;
     Pica::Shader::Generator::MSL::FragmentRequirements fragment;
     bool cacheable{};
+    std::shared_ptr<BuildCache> build_cache;
     std::string diagnostic;
 
     [[nodiscard]] explicit operator bool() const noexcept {

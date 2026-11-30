@@ -85,6 +85,22 @@ struct ShaderDiagnostic {
     return true;
 }
 
+/// Metal exports a function declared in a namespace as `Namespace::name`. Entry-point records and
+/// pipeline descriptors use that qualified identity; preprocessor macros remain plain identifiers.
+[[nodiscard]] constexpr bool IsShaderSymbolName(std::string_view name) noexcept {
+    std::size_t start = 0;
+    for (;;) {
+        const auto separator = name.find("::", start);
+        if (!IsShaderIdentifier(name.substr(start, separator - start))) {
+            return false;
+        }
+        if (separator == std::string_view::npos) {
+            return true;
+        }
+        start = separator + 2;
+    }
+}
+
 struct ShaderCompilationEpoch;
 
 class ShaderLibrary {

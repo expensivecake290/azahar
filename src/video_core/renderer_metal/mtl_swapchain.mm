@@ -7,6 +7,7 @@
 #include <TargetConditionals.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <utility>
 #include "common/microprofile.h"
@@ -65,6 +66,7 @@ struct Swapchain::Generation {
     VideoCore::Extent extent;
     PresentMode mode;
     u32 drawable_count;
+    mutable std::atomic<u32> drawable_leases{};
 };
 
 struct Swapchain::State {
@@ -135,8 +137,8 @@ bool Swapchain::UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapsho
     const auto& request = surface->GetSnapshot().surface;
     const VideoCore::Extent extent{count ? std::min(request.width, MaxDrawableDimension) : 0,
                                    count ? std::min(request.height, MaxDrawableDimension) : 0};
-    const auto next = std::make_shared<const Generation>(
-        Generation{std::move(*surface), lease, pacing, extent, mode, count});
+    const auto next =
+        std::make_shared<const Generation>(std::move(*surface), lease, pacing, extent, mode, count);
     if (count) {
         ConfigureLayer(next->surface.GetLayer(), state->context.GetDevice(), extent, request.scale,
                        mode, count);
@@ -160,6 +162,9 @@ Swapchain::Acquisition Swapchain::AcquireNextImage() {
     if (state->context.GetLeaseStatus(active->device) != WorkLeaseStatus::Valid) {
         return {DrawableStatus::DeviceUnavailable, {}};
     }
+    if (active->drawable_leases.load(std::memory_order_relaxed) >= active->drawable_count) {
+        return {DrawableStatus::Backpressure, {}};
+    }
 
     MICROPROFILE_SCOPE(Metal_AcquireDrawable);
     @autoreleasepool {
@@ -177,14 +182,19 @@ Swapchain::Acquisition Swapchain::AcquireNextImage() {
             image.device != state->context.GetDevice()) {
             return {DrawableStatus::DeviceUnavailable, {}};
         }
-        return {DrawableStatus::Ready, Drawable(drawable, active->extent, active)};
+        active->drawable_leases.fetch_add(1, std::memory_order_relaxed);
+        // The drawable carries a separate ownership token for its generation's acquisition slot.
+        std::shared_ptr<const Generation> lease(active.get(), [active](const Generation*) {
+            active->drawable_leases.fetch_sub(1, std::memory_order_relaxed);
+        });
+        return {DrawableStatus::Ready, Drawable(drawable, active->extent, std::move(lease))};
     }
 }
 
 std::optional<u64> Swapchain::Present(Drawable drawable, DrawableEncoder encode,
                                       u64 wait_for_tick) {
-    const auto active = state->current;
-    if (state->closed || !active || active != drawable.generation || !drawable.native || !encode ||
+    const auto active = std::move(drawable.generation);
+    if (state->closed || !active || active != state->current || !drawable.native || !encode ||
         state->context.GetLeaseStatus(active->device) != WorkLeaseStatus::Valid ||
         wait_for_tick >= state->scheduler.CurrentTick()) {
         return {};
@@ -199,7 +209,7 @@ std::optional<u64> Swapchain::Present(Drawable drawable, DrawableEncoder encode,
         if (!context.OwnsWork(active->device)) {
             throw std::runtime_error("Metal drawable belongs to a retired device generation");
         }
-        context.Retain(active->surface.GetSnapshot().surface.handle);
+        context.Retain(std::const_pointer_cast<Generation>(active));
         context.Retain(native);
         const auto texture = native.texture;
         context.MakeResident(texture);

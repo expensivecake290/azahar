@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 021
+2026-11-27 20:30:59.677 metal-pool-tests[76991:38346091] Metal API Validation Enabled
+PASS bounded slot exhaustion, retirement, fragmentation, stale generations
+PASS real Metal allocator retirement, argument reuse and trim
+
+Exit status: 0

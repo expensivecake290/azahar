@@ -6,8 +6,10 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <limits>
 #include <span>
 #include <stdexcept>
@@ -29,6 +31,7 @@
 #include "video_core/host_shaders/metal/present_interlaced_frag.h"
 #include "video_core/host_shaders/metal/present_vert.h"
 #include "video_core/pica/pica_core.h"
+#include "video_core/rasterizer_cache/texture_codec.h"
 #include "video_core/renderer_metal/mtl_descriptor_update_queue.h"
 #include "video_core/renderer_metal/mtl_instance.h"
 #include "video_core/renderer_metal/mtl_metalfx_spatial.h"
@@ -887,14 +890,93 @@ private:
         return dependency;
     }
 
+    // AZAHAR_ETC1_CAPTURE_TEMP: temporary deterministic frame capture for A/B verification.
+    bool CaptureRequested() const {
+        const char* directory = std::getenv("AZAHAR_ETC1_CAPTURE_DIR");
+        if (!directory || !*directory) {
+            return false;
+        }
+        const auto env_u64 = [](const char* name, u64 fallback) {
+            const char* value = std::getenv(name);
+            return value && *value ? std::strtoull(value, nullptr, 10) : fallback;
+        };
+        const u64 start = env_u64("AZAHAR_ETC1_CAPTURE_START", 1);
+        const u64 every = env_u64("AZAHAR_ETC1_CAPTURE_EVERY", 1);
+        const u64 count = env_u64("AZAHAR_ETC1_CAPTURE_COUNT", 1);
+        if (!every || present_frames < start) {
+            return false;
+        }
+        const u64 index = present_frames - start;
+        return index % every == 0 && index / every < count;
+    }
+
+    u64 CaptureFrame(const PresentWindow::Frame& frame, u64 dependency) {
+        const auto extent = frame.Extent();
+        const auto bytes = MakeTextureBufferLayout(extent, 1, 1, 4, 256);
+        if (!bytes) {
+            return scheduler.Flush({.wait_for_tick = dependency});
+        }
+        const auto readback = allocator.AllocateBuffer(bytes->length, MemoryPool::Readback);
+        auto access = readback.AcquireGPUAccess({0, bytes->length}, BufferAccess::Write);
+        passes.EndRendering();
+        scheduler.Record([texture = frame.Texture(), extent, pitch = bytes->row_pitch,
+                          access = std::move(access)](EncodingContext& context) mutable {
+            auto encoder = context.RequireComputeEncoder();
+            const auto buffer = access.GetBuffer();
+            const std::array uses{
+                ResourceUse{texture, BufferAccess::Read, MTLStageBlit},
+                ResourceUse{buffer, BufferAccess::Write, MTLStageBlit, access.Range()},
+            };
+            context.Synchronize(encoder, uses);
+            [encoder copyFromTexture:texture
+                         sourceSlice:0
+                         sourceLevel:0
+                        sourceOrigin:MTLOriginMake(0, 0, 0)
+                          sourceSize:MTLSizeMake(extent.width, extent.height, 1)
+                            toBuffer:buffer
+                   destinationOffset:0
+              destinationBytesPerRow:pitch
+            destinationBytesPerImage:0
+                             options:MTLBlitOptionNone];
+            context.Retain(std::move(access));
+        });
+        const auto tick = scheduler.Flush({.wait_for_tick = dependency});
+        RequireCompletion(scheduler.Wait(tick), "finish ETC1 capture readback");
+        const auto map = readback.MapRead({0, bytes->length});
+        const std::string directory = std::getenv("AZAHAR_ETC1_CAPTURE_DIR");
+        std::error_code error;
+        std::filesystem::create_directories(directory, error);
+        const std::string path =
+            directory + "/frame-" + std::to_string(present_frames) + "-" +
+            std::to_string(extent.width) + "x" + std::to_string(extent.height) + "-p" +
+            std::to_string(bytes->row_pitch) + ".bgra";
+        std::ofstream output_file(path, std::ios::binary);
+        for (std::size_t row = 0; row < bytes->rows; ++row) {
+            output_file.write(
+                reinterpret_cast<const char*>(map.Bytes().data() + row * bytes->row_pitch),
+                static_cast<std::streamsize>(bytes->row_bytes));
+        }
+        LOG_INFO(Render, "ETC1 capture {} blocks={} differential={} clamped={} bypass={}", path,
+                 VideoCore::TextureCodec::CaptureDebug::etc1_blocks.load(),
+                 VideoCore::TextureCodec::CaptureDebug::etc1_differential_blocks.load(),
+                 VideoCore::TextureCodec::CaptureDebug::etc1_clamped_blocks.load(),
+                 VideoCore::TextureCodec::CaptureDebug::BypassClamp());
+        return tick;
+    }
+
     bool RenderToWindow(PresentWindow& window, const Layout::FramebufferLayout& layout,
                         const Frontend::EmuWindow::CursorInfo& cursor) {
         auto frame = window.GetRenderFrame({layout.width, layout.height});
         if (!frame) {
             return false;
         }
+        ++present_frames;
         const auto dependency = Compose(*frame, layout, cursor);
-        latest_tick = scheduler.Flush({.wait_for_tick = dependency});
+        if (CaptureRequested()) {
+            latest_tick = CaptureFrame(*frame, dependency);
+        } else {
+            latest_tick = scheduler.Flush({.wait_for_tick = dependency});
+        }
         return window.Present(std::move(*frame), latest_tick);
     }
 
@@ -920,11 +1002,11 @@ private:
             const auto readback = allocator.AllocateBuffer(bytes->length, MemoryPool::Readback);
             auto access = readback.AcquireGPUAccess({0, bytes->length}, BufferAccess::Write);
             const auto dependency = Compose(*frame, layout, cursor);
+            passes.EndRendering();
             scheduler.Record([texture = frame->Texture(), extent = frame->Extent(),
                               pitch = bytes->row_pitch,
                               access = std::move(access)](EncodingContext& context) mutable {
-                auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                             "Begin Metal screenshot readback");
+                auto encoder = context.RequireComputeEncoder();
                 const auto buffer = access.GetBuffer();
                 const std::array uses{
                     ResourceUse{texture, BufferAccess::Read, MTLStageBlit},
@@ -942,7 +1024,6 @@ private:
                     destinationBytesPerImage:0
                                      options:MTLBlitOptionNone];
                 context.Retain(std::move(access));
-                context.EndPass(encoder);
             });
             latest_tick = scheduler.Flush({.wait_for_tick = dependency});
             RequireCompletion(scheduler.Wait(latest_tick), "finish screenshot readback");
@@ -982,6 +1063,7 @@ private:
     std::array<id<MTLSamplerState>, 2> samplers{};
     std::array<SpatialStatus, screen_count> last_spatial_status{};
     std::array<u64, 2> generations{};
+    u64 present_frames{}; // AZAHAR_ETC1_CAPTURE_TEMP
     u64 latest_tick{};
     u64 previous_game_frame_tick{};
     bool was_separate{};

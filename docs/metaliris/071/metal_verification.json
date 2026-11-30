@@ -69,7 +69,30 @@
       "evidence_path": "071/reopen-073.log",
       "status": "PENDING",
       "actual_result": "Actual SDK compiler and available targeted fixture passed. Live pacing or frame retirement still requires Metal 4 hardware."
+    },
+    {
+      "id": "REOPEN-071-DRAWABLE-LIMIT",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_swapchain.mm",
+        "sha256": "35d626209c97f6a4b533eb4db2972f17e300b949cae94902fcc86242b24601b6",
+        "line": 149,
+        "symbol": "Swapchain::AcquireNextImage"
+      },
+      "contract": "Drawable leases are bounded by per-generation capacity and acquired outside the emulation or frontend event loop. Submitted drawables retain their generation until GPU completion.",
+      "native_mapping": "Track acquisition permits explicitly. Hold the permit through a client drawable lease and through the native scheduler retained lifetime when presented. Reject stale generations before recording.",
+      "expected_result": "Three FIFO acquisitions succeed, the fourth returns Backpressure immediately, and release or resize makes progress without retiring a still-live drawable.",
+      "dependency_owner": "070/071/073/077/081/091",
+      "command": "zsh docs/metaliris/071/verify.sh <native-core> <scratch>",
+      "status": "PASS",
+      "actual_result": "M1 validated configured maximum held lease count, replacement after release, resize, rejection of an unsubmitted stale lease, real draw/present, and shutdown.",
+      "evidence_path": "acceptance/current/071-drawable-lease-retest.log",
+      "actual_evidence": [
+        "acceptance/current/retest/071.log",
+        "acceptance/current/071-drawable-lease-retest.log",
+        "acceptance/current/drawable-retest/073.log",
+        "acceptance/current/drawable-retest/081.log"
+      ]
     }
   ],
-  "owner_sha256_after": "35d626209c97f6a4b533eb4db2972f17e300b949cae94902fcc86242b24601b6"
+  "owner_sha256_after": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d"
 }

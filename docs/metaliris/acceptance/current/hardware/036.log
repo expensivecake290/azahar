@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 036
+2026-11-27 20:31:01.716 native-shader-test[77019:38346418] Metal API Validation Enabled
+PASS: independent depth/stencil byte, endpoint and copy bounds oracles
+PASS: exact native D24S8 byte conversion, odd/edge copy and untouched destination
+
+Exit status: 0

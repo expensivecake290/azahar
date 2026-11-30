@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 033
+2026-11-27 20:31:01.560 metal-fragment-tests[77015:38346387] Metal API Validation Enabled
+PASS: available fragment pixel oracles with Metal API validation enabled.
+
+Exit status: 0

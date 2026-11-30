@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 041
+2026-11-27 20:31:02.274 native-shader-test[77034:38346509] Metal API Validation Enabled
+PASS: independent eight-direction refinement, RGBA weights and threshold oracle
+PASS: native refinement selects each direction and preserves threshold fallbacks
+
+Exit status: 0

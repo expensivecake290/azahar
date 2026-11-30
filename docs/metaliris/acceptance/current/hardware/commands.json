@@ -1,0 +1,329 @@
+[
+  {
+    "args": [],
+    "label": "010",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/010/metal-context-tests"
+  },
+  {
+    "args": [],
+    "label": "012",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/012/metal-platform-tests"
+  },
+  {
+    "args": [],
+    "label": "014",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/014/metal-instance-tests"
+  },
+  {
+    "args": [],
+    "label": "017",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/017/metal-memory-tests"
+  },
+  {
+    "args": [],
+    "label": "019",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/019/metal-timeline-tests"
+  },
+  {
+    "args": [],
+    "label": "021",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/021/metal-pool-tests"
+  },
+  {
+    "args": [],
+    "label": "023",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/023/metal-scheduler-tests"
+  },
+  {
+    "args": [],
+    "label": "025",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/025/metal-stream-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/027/descriptor.metallib"
+    ],
+    "label": "027",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/027/metal-descriptor-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/029/render.metallib"
+    ],
+    "label": "029",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/029/metal-render-tests"
+  },
+  {
+    "args": [
+      "run",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/031/generated.metallib"
+    ],
+    "label": "031",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/031/metal-decompiler-tests"
+  },
+  {
+    "args": [
+      "run",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/033/corpus"
+    ],
+    "label": "033",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/033/metal-fragment-tests"
+  },
+  {
+    "args": [
+      "run",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/035/corpus"
+    ],
+    "label": "035",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/035/metal-geometry-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/036/d24s8_to_rgba8_comp.metallib"
+    ],
+    "label": "036",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/036/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/037/d24s8_to_rgba8_ms_comp.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/037/fixture.metallib"
+    ],
+    "label": "037",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/037/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/038/full_screen_triangle_vert.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/038/fixture.metallib"
+    ],
+    "label": "038",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/038/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/039/bicubic_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "039",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/039/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/040/mmpx_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "040",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/040/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/041/refine_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "041",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/041/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/042/scale_force_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "042",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/042/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/043/tex_coord_vert.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/043/fixture.metallib"
+    ],
+    "label": "043",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/043/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/044/x_gradient_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/tex_coord_vert.metallib"
+    ],
+    "label": "044",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/044/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/045/xbrz_freescale_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "045",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/045/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/046/y_gradient_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/tex_coord_vert.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/x_gradient_frag.metallib"
+    ],
+    "label": "046",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/046/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/047/blit_depth_stencil_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/047/fixture.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/full_screen_triangle_vert.metallib"
+    ],
+    "label": "047",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/047/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/048/cursor_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/048/fixture.metallib"
+    ],
+    "label": "048",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/048/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/049/cursor_vert.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/cursor_frag.metallib"
+    ],
+    "label": "049",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/049/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/050/depth_to_buffer_comp.metallib"
+    ],
+    "label": "050",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/050/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/051/present_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/051/fixture.metallib"
+    ],
+    "label": "051",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/051/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/052/present_vert.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/present_frag.metallib"
+    ],
+    "label": "052",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/052/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/053/present_anaglyph_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/present_vert.metallib"
+    ],
+    "label": "053",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/053/native-shader-test"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/054/present_interlaced_frag.metallib",
+      "/tmp/metaliris-r12.lKARZLkI/metal/src/video_core/host_shaders/metal/present_vert.metallib"
+    ],
+    "label": "054",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/054/native-shader-test"
+  },
+  {
+    "args": [
+      "run",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/056/generated.metallib"
+    ],
+    "label": "056",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/056/metal-compiler-tests"
+  },
+  {
+    "args": [
+      "/Users/anthonygarcia/azahar/docs/metaliris/058/fixture.metal",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/058/generated.metallib"
+    ],
+    "label": "058",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/058/metal-graphics-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/060",
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/060/generated.metallib"
+    ],
+    "label": "060",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/060/metal-disk-cache-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/062",
+      "/Users/anthonygarcia/azahar/docs/metaliris/062/../058/fixture.metal"
+    ],
+    "label": "062",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/062/metal-pipeline-cache-tests"
+  },
+  {
+    "args": [
+      "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/064/generated.metallib"
+    ],
+    "label": "064",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/064/metal-blit-helper-tests"
+  },
+  {
+    "args": [],
+    "label": "066",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/066/metal-texture-runtime-tests"
+  },
+  {
+    "label": "068",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/068/metal-rasterizer-tests",
+    "args": []
+  },
+  {
+    "label": "069",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/069/metal-rasterizer-cache-tests",
+    "args": []
+  },
+  {
+    "args": [],
+    "label": "070",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/070/drawable-contract"
+  },
+  {
+    "args": [],
+    "label": "071",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/071/metal-swapchain-tests"
+  },
+  {
+    "args": [],
+    "label": "073",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/073/metal-present-window-tests"
+  },
+  {
+    "args": [],
+    "label": "074",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/074/spatial-contract"
+  },
+  {
+    "args": [],
+    "label": "075",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/075/metal-metalfx-spatial-tests"
+  },
+  {
+    "args": [],
+    "label": "077",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/077/metal-surface-adapter-tests"
+  },
+  {
+    "label": "079",
+    "program": "/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/079/qt-metal-bridge",
+    "args": []
+  },
+  {
+    "args": [
+      "-platform",
+      "cocoa"
+    ],
+    "label": "081",
+    "program": "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/sweep/081/qt-surfaces"
+  }
+]

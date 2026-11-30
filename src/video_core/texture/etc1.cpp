@@ -86,9 +86,9 @@ union ETC1Tile {
                 ret.g() += static_cast<int>(differential.dg);
                 ret.b() += static_cast<int>(differential.db);
             }
-            ret.r() = Common::Color::Convert5To8(ret.r());
-            ret.g() = Common::Color::Convert5To8(ret.g());
-            ret.b() = Common::Color::Convert5To8(ret.b());
+            ret.r() = Common::Color::Convert5To8(std::clamp(ret.r(), 0, 31));
+            ret.g() = Common::Color::Convert5To8(std::clamp(ret.g(), 0, 31));
+            ret.b() = Common::Color::Convert5To8(std::clamp(ret.b(), 0, 31));
         } else {
             if (x < 2) {
                 ret.r() = Common::Color::Convert4To8(static_cast<u8>(separate.r1));

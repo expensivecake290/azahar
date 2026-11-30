@@ -50,6 +50,15 @@ int main() {
     static_assert(!IsShaderIdentifier("1x"));
     static_assert(!IsShaderIdentifier("x'"));
     static_assert(!IsShaderIdentifier(std::string_view("x\0y", 3)));
+    static_assert(IsShaderSymbolName("pica_vertex"));
+    static_assert(IsShaderSymbolName("MetalirisVertex::pica_vertex"));
+    static_assert(IsShaderSymbolName("A::B::c_1"));
+    static_assert(!IsShaderSymbolName(""));
+    static_assert(!IsShaderSymbolName("::pica_vertex"));
+    static_assert(!IsShaderSymbolName("MetalirisVertex::"));
+    static_assert(!IsShaderSymbolName("MetalirisVertex::::pica_vertex"));
+    static_assert(!IsShaderSymbolName("MetalirisVertex:pica_vertex"));
+    static_assert(!IsShaderSymbolName("MetalirisVertex::1pica"));
     static_assert(!HasMetalLibrarySignature({}));
     static_assert(!HasMetalLibrarySignature(std::array<u8, 4>{'M', 'T', 'L', 'B'}));
     static_assert(!HasMetalLibrarySignature(std::array<u8, 6>{0, 'T', 'L', 'B', 0, 0}));

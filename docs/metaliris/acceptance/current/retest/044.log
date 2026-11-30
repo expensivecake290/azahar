@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 044
+2026-11-27 20:36:22.001 native-shader-test[79139:38359409] Metal API Validation Enabled
+White 1x1 X-gradient: (0,3.99805), expected (0,4)
+Assertion failed: (pixel[0] == 0 && pixel[1] == 4), function GPU, file verify.mm, line 73.
+PASS: independent X gradient signed, smooth and alpha-independent luma oracle
+
+Exit status: 6

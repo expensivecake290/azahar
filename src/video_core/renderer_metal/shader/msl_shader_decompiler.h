@@ -54,6 +54,17 @@ struct DecompileDiagnostic {
     u32 instruction;
 };
 
+/// Native MSL exports a function declared inside a namespace under its fully qualified name.
+/// Pipeline descriptors and cached shader records must use that exported identity, while the
+/// generated declaration keeps using the unqualified local name inside its namespace.
+[[nodiscard]] inline std::string ExportEntryPoint(std::string_view name_space,
+                                                  std::string_view name) {
+    std::string result;
+    result.reserve(name_space.size() + 2 + name.size());
+    result.append(name_space).append("::").append(name);
+    return result;
+}
+
 struct DecompiledProgram {
     std::string source;
     std::vector<DecompileDiagnostic> diagnostics;

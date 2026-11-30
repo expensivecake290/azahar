@@ -1,0 +1,76 @@
+azahar-2026-11-28-013152.ips
+Build: current workspace Cocoa bundle, Apple M1; Dream Team; cold/2x/Spatial/async/separate windows/anaglyph
+EXC_BAD_ACCESS SIGBUS
+Faulting queue: com.apple.MTLCompilerConnectionQueue
+_platform_memmove
+MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+Guest render call waiting for pipeline:
+std::__1::future_status std::__1::__assoc_sub_state::wait_until[abi:nqe220100]<std::__1::chrono::steady_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>>>(std::__1::chrono::time_point<std::__1::chrono::steady_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>>> const&) const
+Metal::(anonymous namespace)::TitleCache::Require(Metal::GraphicsPipelineKey const&, bool, std::__1::atomic<bool> const*)
+Metal::PipelineCache::Require(Metal::GraphicsPipelineKey const&, bool, std::__1::atomic<bool> const*)
+Metal::RasterizerMetal::State::Draw(Metal::(anonymous namespace)::GuestVertices const*, bool)
+Metal::RasterizerMetal::AccelerateDrawBatch(bool)
+Pipeline worker waiting for result:
+std::__1::__assoc_sub_state::__sub_wait(std::__1::unique_lock<std::__1::mutex>&)
+Metal::PipelineCompiler::State::Build(Metal::GraphicsPipelineKey const&, Metal::(anonymous namespace)::WorkScope const&, NSArray<id<MTL4Archive>>*, bool) const::'lambda'(MTL4LibraryFunctionDescriptor*, id<MTLComputePipelineState> __strong&)::operator()(MTL4LibraryFunctionDescriptor, id<MTLComputePipelineState>) const
+Metal::PipelineCompiler::State::Build(Metal::GraphicsPipelineKey const&, Metal::(anonymous namespace)::WorkScope const&, NSArray<id<MTL4Archive>>*, bool) const
+Common::UniqueFunction<void>::Callable<Metal::PipelineCompiler::Queue(Metal::GraphicsPipelineKey, NSArray<id<MTL4Archive>>*)::$_0>::operator()()
+
+azahar-2026-11-28-013211.ips
+Build: current workspace Cocoa bundle, Apple M1; Dream Team; cold/2x/Spatial/async/separate windows/anaglyph
+EXC_BAD_ACCESS SIGBUS
+Faulting queue: com.apple.MTLCompilerConnectionQueue
+_platform_memmove
+MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+Guest render call waiting for pipeline:
+std::__1::future_status std::__1::__assoc_sub_state::wait_until[abi:nqe220100]<std::__1::chrono::steady_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>>>(std::__1::chrono::time_point<std::__1::chrono::steady_clock, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>>> const&) const
+Metal::(anonymous namespace)::TitleCache::Require(Metal::GraphicsPipelineKey const&, bool, std::__1::atomic<bool> const*)
+Metal::PipelineCache::Require(Metal::GraphicsPipelineKey const&, bool, std::__1::atomic<bool> const*)
+Metal::RasterizerMetal::State::Draw(Metal::(anonymous namespace)::GuestVertices const*, bool)
+Metal::RasterizerMetal::AccelerateDrawBatch(bool)
+Pipeline worker waiting for result:
+std::__1::__assoc_sub_state::__sub_wait(std::__1::unique_lock<std::__1::mutex>&)
+Metal::PipelineCompiler::State::Build(Metal::GraphicsPipelineKey const&, Metal::(anonymous namespace)::WorkScope const&, NSArray<id<MTL4Archive>>*, bool) const::'lambda'(MTL4LibraryFunctionDescriptor*, id<MTLComputePipelineState> __strong&)::operator()(MTL4LibraryFunctionDescriptor, id<MTLComputePipelineState>) const
+Metal::PipelineCompiler::State::Build(Metal::GraphicsPipelineKey const&, Metal::(anonymous namespace)::WorkScope const&, NSArray<id<MTL4Archive>>*, bool) const
+Common::UniqueFunction<void>::Callable<Metal::PipelineCompiler::Queue(Metal::GraphicsPipelineKey, NSArray<id<MTL4Archive>>*)::$_0>::operator()()
+1× control on M1, MetalFX off, default dual-LCD layout, asynchronous compilation and disk cache on:
+azahar-2026-11-28-013612.ips EXC_BAD_ACCESS SIGBUS
+com.apple.MTLCompilerConnectionQueue
+_platform_memmove
+MTLHashKey::getHashTools(MTLUINT256_t*, unsigned int*) const
+MTLCompilerFunctionRequest::serializedRequest(unsigned int, char**)
+invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int)
+
+async-1x
+[  11.908266] Config <Info> common/settings.cpp:operator():87: Renderer_AsyncShaders: true
+[  11.908271] Config <Info> common/settings.cpp:operator():87: Renderer_UseResolutionFactor: 1
+[  11.908271] Config <Info> common/settings.cpp:operator():87: Renderer_UseMetalFXSpatial: false
+[  11.908465] Config <Info> common/settings.cpp:operator():87: Layout_LayoutOption: 0
+[  11.908473] Config <Info> common/settings.cpp:operator():87: Utility_UseDiskShaderCache: true
+[  12.886855] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  13.006043] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+
+async-no-disk
+[  19.482165] Config <Info> common/settings.cpp:operator():87: Renderer_AsyncShaders: true
+[  19.482174] Config <Info> common/settings.cpp:operator():87: Renderer_UseResolutionFactor: 1
+[  19.482175] Config <Info> common/settings.cpp:operator():87: Renderer_UseMetalFXSpatial: false
+[  19.482486] Config <Info> common/settings.cpp:operator():87: Layout_LayoutOption: 0
+[  19.482568] Config <Info> common/settings.cpp:operator():87: Utility_UseDiskShaderCache: false
+[  20.085803] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  20.284833] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+
+sync-2x
+[  18.683334] Config <Info> common/settings.cpp:operator():87: Renderer_AsyncShaders: false
+[  18.683343] Config <Info> common/settings.cpp:operator():87: Renderer_UseResolutionFactor: 2
+[  18.683344] Config <Info> common/settings.cpp:operator():87: Renderer_UseMetalFXSpatial: true
+[  18.683598] Config <Info> common/settings.cpp:operator():87: Layout_LayoutOption: 4
+[  18.683659] Config <Info> common/settings.cpp:operator():87: Utility_UseDiskShaderCache: true
+[  19.218123] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  19.322177] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+
+The 1× async profile with disk cache off reached a sampled status of 30 FPS and exported a valid PNG. The synchronous 2×/Spatial/separate/anaglyph profile displayed its secondary game window. The cold and warm async generated compute/vertex cache fixture (062) passed on the same GPU.
+The title failure remains an open verification defect. Changing the disk-cache option is a diagnostic control.

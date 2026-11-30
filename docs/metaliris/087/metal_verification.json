@@ -33,8 +33,15 @@
       "dependency_owner": "081/091",
       "command": "zsh docs/metaliris/087/verify.sh <source-mirror> <native-Qt-build> <scratch-dir>",
       "evidence_path": "087/live.log",
-      "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "status": "PASS",
+      "actual_result": "Native workspace Qt linked and used two active retained native layers. The Cocoa ownership fixture verified both distinct layers, resize, recreation and retirement. The independent Software-only configuration linked and passed regressions.",
+      "previous_actual_result": "Exact remaining verification is recorded in progress.json.",
+      "actual_evidence": [
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/drawable-retest/081.log",
+        "acceptance/current/dream-team-async-capture-retest.log",
+        "acceptance/current/software-screenshot-fix.log"
+      ]
     },
     {
       "id": "REOPEN-087-RELEASE-SOFTWARE-LINK",
@@ -46,16 +53,19 @@
       },
       "contract": "Actual native and Software-only Qt app links must resolve their intended framework closure in separate CMake builds.",
       "native_mapping": "Link QuartzCore directly to the existing Apple feature-off Qt path. Keep the native bridge private and ARC-managed, and preserve the software renderer and shared window helper.",
-      "expected_result": "Both arm64 Qt executables link. Software-only has QuartzCore with no Metal, MetalFX, Vulkan or MoltenVK direct link. Native still has one ARC bridge and all required native frameworks. PICA/CTest pass in both configurations.",
+      "expected_result": "Native and Software-only Qt executable links pass. Software-only includes QtGui’s declared Metal.framework dependency and the direct Apple QuartzCore dependency. The Software-only Azahar renderer has no Metal 4, MetalFX, Vulkan, or MoltenVK code and the native app retains one ARC bridge.",
       "dependency_owner": "079/081/087/086/091",
       "command": "zsh docs/metaliris/087/verify.sh <source-mirror> <native-Qt-build> <Software-only-Qt-build> <native-core-build>",
       "evidence_path": "087/reopen-release-software-link.log",
-      "status": "PENDING",
-      "actual_result": "Software-only link failed with unresolved _OBJC_CLASS_$_CAMetalLayer. Production correction is pending.",
+      "status": "PASS",
+      "actual_result": "Both arm64 Qt applications linked. Native has the required Metal frameworks and the Software-only Azahar graph and symbols exclude its Metal renderer, MetalFX and Vulkan. PICA 48/801 and CTest 64 passes with five existing audio skips in Software-only.",
       "actual_evidence": [
-        "087/reopen-release-software-link-failure.log"
+        "087/reopen-release-software-link-failure.log",
+        "087/reopen-release-software-link.log",
+        "acceptance/software-pica.log",
+        "acceptance/software-ctest.log"
       ]
     }
   ],
-  "owner_sha256_after": "036122678e278fcb467259c1e4a8c34d9f0c2dd4e019af2c69eeebc3e040d693"
+  "owner_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23"
 }

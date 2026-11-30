@@ -1,0 +1,20 @@
+metal
+Slot 1 sha256 2db8b62144fb90057f6bdbd6d81b9996b41485ae1ee6ce6e2c186a57ff6c38bb
+[  30.249147] Config <Info> common/settings.cpp:operator():87: Renderer_GraphicsAPI: Metal
+[  30.758012] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  30.887511] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[ 323.093692] Config <Info> common/settings.cpp:operator():87: Renderer_GraphicsAPI: Metal
+[ 323.978768] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[ 324.063166] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[ 345.174121] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[ 345.906567] Core <Info> core/core.cpp:RunLoop:203: Load completed
+software
+Slot 1 sha256 2db8b62144fb90057f6bdbd6d81b9996b41485ae1ee6ce6e2c186a57ff6c38bb
+[  30.309967] Config <Info> common/settings.cpp:operator():87: Renderer_GraphicsAPI: Software
+[  33.554067] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[  49.978850] Core <Info> core/core.cpp:RunLoop:203: Load completed
+[ 106.015135] Core <Info> core/core.cpp:RunLoop:203: Load completed
+Both desktop apps report build revision 753f0cc, and both restored slot 1.
+The Metal 4 viewport showed large flat red areas with foreground objects still present. The Software reference showed the title artwork and a narrow red band. The observations establish a scene-level difference. They are not identical-frame PNG comparisons.
+The exact command, raster, or presentation stage causing the difference remains open.
+Software does not implement renderer screenshot export. The comparison used the visible frame.

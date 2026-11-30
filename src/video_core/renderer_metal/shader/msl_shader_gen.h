@@ -91,13 +91,37 @@ struct VertexBindings {
     static constexpr u32 GeometryResult = 11;
 };
 
+/// Local MSL declaration names. The generated source declares each function inside its own
+/// namespace; Metal exports the qualified symbol produced by each Export function.
 struct VertexEntryPoints {
+    static constexpr std::string_view Namespace = "MetalirisVertex";
     static constexpr std::string_view Vertex = "pica_vertex";
     static constexpr std::string_view ExpandedVertex = "pica_expanded_vertex";
     static constexpr std::string_view TransformVertices = "pica_transform_vertices";
+
+    [[nodiscard]] static std::string Export(std::string_view name) {
+        return ExportEntryPoint(Namespace, name);
+    }
+};
+
+struct FixedGeometryEntryPoints {
+    static constexpr std::string_view Namespace = "MetalirisFixedGeometry";
     static constexpr std::string_view Object = "pica_object";
     static constexpr std::string_view Mesh = "pica_mesh";
     static constexpr std::string_view Expand = "pica_expand";
+
+    [[nodiscard]] static std::string Export(std::string_view name) {
+        return ExportEntryPoint(Namespace, name);
+    }
+};
+
+struct ProgrammableGeometryEntryPoints {
+    static constexpr std::string_view Namespace = "MetalirisProgrammableGeometry";
+    static constexpr std::string_view Expand = "pica_expand";
+
+    [[nodiscard]] static std::string Export(std::string_view name) {
+        return ExportEntryPoint(Namespace, name);
+    }
 };
 
 struct VertexProfile {

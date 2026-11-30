@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 039
+2026-11-27 20:31:02.034 native-shader-test[77028:38346473] Metal API Validation Enabled
+PASS: independent direct 16-tap bicubic oracle and all four channel checks
+PASS: native bicubic pixels match the direct separable 16-tap oracle
+
+Exit status: 0

@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 075
+2026-11-27 20:31:06.889 metal-metalfx-spatial-tests[77138:38347474] Metal API Validation Enabled
+PASS physical Metal 4 Spatial odd resize, per-screen output and unchanged source
+
+Exit status: 0

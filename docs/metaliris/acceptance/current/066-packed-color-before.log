@@ -1,0 +1,10 @@
+Cocoa desktop phase fixture 068
+2026-11-30 11:41:12.891 metal-rasterizer-tests[65103:39329432] Metal API Validation Enabled
+Sprite alpha mismatch format=4 x=0 y=0 got=0,153,51,102
+Sprite alpha mismatch format=2 x=4 y=0 got=17,34,68,255
+Sprite alpha mismatch format=3 x=0 y=0 got=0,0,255,255
+Assertion failed: (passed), function VerifySpriteAlpha, file verify.mm, line 219.
+PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+
+Exit status: 6

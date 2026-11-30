@@ -1,0 +1,31 @@
+2026-11-30 America/Detroit, native Qt workspace build 753f0cc with packed color correction.
+Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k).
+Owned texture runtime SHA-256: fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad.
+Mario & Luigi: Dream Team (USA Rev 1), title ID 00040000000D5A00.
+Isolated portable profile, 1x, MetalFX Spatial off, native asynchronous compilation,
+disk cache enabled, initially cold, native Metal API Validation, 60 Hz screen.
+Both screens in a single 1920 x 987 presentation area. Loaded the title and entered a
+new file, then advanced by pressing the guest A button through the invitation, airship
+dialogue, boss reveal and entry to the playable opening battle.
+The previous Software-only scene comparison showed a red title platform and pillow.
+The corrected native title matches those colors visually. Earlier native samples had
+blue channels in those regions and colored square blocks on deck. The corrected deck
+and battle captures show the character sprites and normal-colored regions; the screenshots
+represent separate rendered frames. Exact-frame Software parity remains pending.
+
+Capture Screenshot menu exported four 400 x 480 PNGs (local timestamp and SHA-256):
+11.45.57.132 88345bbcd4c1341ec6c2861ea5561fa9f65687354ddacdcd49d015bb9c486cb5 Title screen: red platform and red pillow, Mario and Luigi visible.
+11.47.32.32 0253f1347119f9cf74647b9242a72a7c227215def3f28933c446901576f1eccf Invitation: yellow courier, red carpet, orange deck, and bottom LCD text.
+11.49.59.917 56da750728e246b9afa4ead65e6e80036b663dae08a999a1bd221876659f20b7 Airship dialogue: character sprites and shadows, yellow capsule, intact deck tiles.
+11.51.21.282 a54346c3b861b483623f2d08693945cc082951e25d119450ad0a929adf0ec124 Opening battle: Antasma and Mario visible over the deck, with the blue lower LCD.
+
+Exploratory on-screen Metal HUD observations (single samples, validation enabled):
+Airship dialogue: app 30 FPS / 100%, display 59.50 FPS, GPU 5.10 ms,
+frame interval 16.81 ms, displayed app footprint 2.30 GB and Metal 4 memory 98.34 MB.
+Boss reveal: app 20 FPS / 67%, display 40.00 FPS, GPU 23.25 ms, frame interval
+25.00 ms, app footprint 2.39 GB, Metal 4 memory 103.01 MB, nominal thermal state.
+The reveal sample showed 3 command buffers / 17.90 ms CPU, 151 render encoders /
+10.45 ms CPU, 146 compute encoders / 3.64 ms CPU, and 60.37 MB Metal 4 command size.
+Early battle dialogue recovered to app 30 FPS / 100%. Displays pass count and timing
+as reported by the HUD; measurement windows and concurrent desktop workload were uncontrolled.
+Matched warm and cold battles, traversal, sustained profiling and exact GPU timings remain pending.

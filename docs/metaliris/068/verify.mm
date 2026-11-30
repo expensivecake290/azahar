@@ -1,3 +1,4 @@
+#include "common/color.h"
 #include "core/core.h"
 #include "core/frontend/emu_window.h"
 #include "core/memory.h"
@@ -113,6 +114,112 @@ Pica::OutputVertex Vertex(f32 x, f32 y) {
   return vertex;
 }
 
+void VerifySpriteAlpha(Metal::RasterizerMetal& raster, Pica::PicaCore& pica,
+                       Memory::MemorySystem& memory, PAddr color_address) {
+  using Texturing = Pica::TexturingRegs;
+  using Source = Texturing::TevStageConfig::Source;
+  using Format = Texturing::TextureFormat;
+  using Output = Pica::FramebufferRegs;
+  constexpr PAddr texture_address = Memory::VRAM_PADDR + 0x7000;
+  auto& regs = pica.regs.internal;
+  auto& texture = regs.texturing;
+  auto& merger = regs.framebuffer.output_merger;
+  texture.main_config.texture0_enable.Assign(1);
+  texture.texture0.type.Assign(Texturing::TextureConfig::Texture2D);
+  texture.texture0.width.Assign(8);
+  texture.texture0.height.Assign(8);
+  texture.texture0.address.Assign(texture_address / 8);
+  texture.tev_stage0.color_source1.Assign(Source::Texture0);
+  texture.tev_stage0.alpha_source1.Assign(Source::Texture0);
+  for (auto* stage : {&texture.tev_stage1, &texture.tev_stage2, &texture.tev_stage3,
+                      &texture.tev_stage4, &texture.tev_stage5}) {
+    stage->color_source1.Assign(Source::Previous);
+    stage->alpha_source1.Assign(Source::Previous);
+  }
+  regs.rasterizer.cull_mode.Assign(Pica::RasterizerRegs::CullMode::KeepAll);
+  merger.alpha_test.enable.Assign(1);
+  merger.alpha_test.func.Assign(Output::CompareFunc::GreaterThan);
+  merger.alpha_test.ref.Assign(0);
+
+  auto* raw_texture = memory.GetPhysicalPointer(texture_address);
+  auto* raw_color = memory.GetPhysicalPointer(color_address);
+  constexpr Common::Vec4<u8> background{17, 34, 68, 255};
+  // Transparent texels have the same RGB as opaque texels.
+  struct Case {
+    Format format;
+    Common::Vec4<u8> foreground;
+    u16 packed_color;
+    u16 packed_alpha;
+  };
+  constexpr std::array inputs{
+      Case{Format::RGBA8, {102, 51, 153, 255}, 0, 0},
+      Case{Format::ETC1A4, {104, 53, 155, 255}, 0, 0},
+      Case{Format::RGBA4, {102, 51, 153, 255}, 0x6390, 0xf},
+      Case{Format::RGB5A1, {255, 0, 0, 255}, 0xf800, 1},
+      Case{Format::RGB565, {255, 0, 0, 255}, 0xf800, 0},
+  };
+  bool passed = true;
+  for (const auto& input : inputs) {
+    texture.texture0_format.Assign(input.format);
+    raster.ClearAll(false);
+    if (input.format == Format::RGBA8) {
+      for (u32 y = 0; y < 8; ++y) {
+        for (u32 x = 0; x < 8; ++x) {
+          auto texel = input.foreground;
+          texel.a() = x < 4 ? 0 : 255;
+          Common::Color::EncodeRGBA8(texel, raw_texture + VideoCore::GetMortonOffset(x, y, 4));
+        }
+      }
+    } else if (input.format == Format::ETC1A4) {
+      // Individual mode has two identical RGB444 colors and a +2 modifier with zero selectors.
+      constexpr u64 colors = (u64{0x66} << 56) | (u64{0x33} << 48) | (u64{0x99} << 40);
+      for (u32 block = 0; block < 4; ++block) {
+        const u64 alpha = block & 1 ? std::numeric_limits<u64>::max() : 0;
+        std::memcpy(raw_texture + block * 16, &alpha, sizeof(alpha));
+        std::memcpy(raw_texture + block * 16 + 8, &colors, sizeof(colors));
+      }
+    } else {
+      for (u32 y = 0; y < 8; ++y) {
+        for (u32 x = 0; x < 8; ++x) {
+          const u16 value = input.packed_color | (x < 4 ? 0 : input.packed_alpha);
+          std::memcpy(raw_texture + VideoCore::GetMortonOffset(x, y, 2), &value, sizeof(value));
+        }
+      }
+    }
+    for (u32 pixel = 0; pixel < 64; ++pixel) {
+      Common::Color::EncodeRGBA8(background, raw_color + pixel * 4);
+    }
+    pica.dirty_regs.SetAllDirty();
+    auto first = Vertex(-1, -1);
+    auto second = Vertex(3, -1);
+    auto third = Vertex(-1, 3);
+    second.tc0.x = Pica::f24::FromFloat32(2);
+    raster.AddTriangle(first, second, third);
+    raster.DrawTriangles();
+    raster.FlushRegion(color_address, 8 * 8 * 4);
+    bool matched = true;
+    for (u32 y = 0; y < 8 && matched; ++y) {
+      for (u32 x = 0; x < 8; ++x) {
+        const auto actual =
+            Common::Color::DecodeRGBA8(raw_color + VideoCore::GetMortonOffset(x, y, 4));
+        const auto& expected = x < 4 && input.format != Format::RGB565
+                                   ? background
+                                   : input.foreground;
+        if (actual != expected) {
+          std::fprintf(stderr, "Sprite alpha mismatch format=%u x=%u y=%u got=%u,%u,%u,%u\n",
+                       static_cast<unsigned>(input.format), x, y, actual.r(), actual.g(), actual.b(),
+                       actual.a());
+          matched = false;
+          break;
+        }
+      }
+    }
+    passed &= matched;
+  }
+  assert(passed);
+  std::puts("PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison");
+}
+
 #ifdef METALIRIS_USE_PRODUCTION_CACHE
 void VerifyCacheRanges(Metal::RasterizerMetal& raster, Memory::MemorySystem& memory) {
   constexpr PAddr address = Memory::VRAM_PADDR + 0x6000;
@@ -196,6 +303,36 @@ void VerifyDevice(bool async) {
       assert(std::memcmp(raw + offset, expected.data(), 4) == 0);
     }
   }
+
+  scissor.mode.Assign(Pica::RasterizerRegs::ScissorMode::Disabled);
+  // The PICA viewport transforms NDC y = -1 to guest row 0 and y = 0 to
+  // guest row 4. The framebuffer stores guest rows in reverse order.
+  const auto lower_guest_row = VideoCore::GetMortonOffset(1, 6, 4);
+  const auto upper_guest_row = VideoCore::GetMortonOffset(1, 1, 4);
+  using CullMode = Pica::RasterizerRegs::CullMode;
+  for (const auto mode :
+       {CullMode::KeepAll, CullMode::KeepCounterClockWise, CullMode::KeepClockWise}) {
+    raster.ClearAll(false);
+    regs.rasterizer.cull_mode.Assign(mode);
+    pica.dirty_regs.SetAllDirty();
+    for (u32 i = 0; i < 8 * 8; ++i) {
+      std::memcpy(raw + 4 * i, background.data(), 4);
+    }
+    raster.AddTriangle(Vertex(-1, -1), Vertex(3, -1), Vertex(-1, 0));
+    raster.DrawTriangles();
+    raster.FlushRegion(color_address, 8 * 8 * 4);
+    const auto& expected = mode == CullMode::KeepClockWise ? background : covered;
+    if (std::memcmp(raw + lower_guest_row, expected.data(), 4) != 0 ||
+        std::memcmp(raw + upper_guest_row, background.data(), 4) != 0) {
+      std::fprintf(stderr,
+                   "PICA framebuffer mismatch with cull mode %u: guest y=1 red=%u, y=6 red=%u\n",
+                   static_cast<unsigned>(mode), raw[lower_guest_row + 3], raw[upper_guest_row + 3]);
+    }
+    assert(std::memcmp(raw + lower_guest_row, expected.data(), 4) == 0);
+    assert(std::memcmp(raw + upper_guest_row, background.data(), 4) == 0);
+  }
+  std::puts("PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling");
+  VerifySpriteAlpha(raster, pica, memory, color_address);
 #ifdef METALIRIS_USE_PRODUCTION_CACHE
   VerifyCacheRanges(raster, memory);
 #endif

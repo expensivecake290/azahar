@@ -52,7 +52,29 @@
       "evidence_path": "017/runtime.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "REOPEN-017-BUFFER-PRESSURE",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_memory_util.mm",
+        "sha256": "b8497b6df6c82230611f06e93b6488f3d29b38bc2166347de54ca60401d39967",
+        "line": 153,
+        "symbol": "MemoryAllocator::BufferState::~BufferState()"
+      },
+      "contract": "Native allocations and pooled backing share the unified-memory budget. Live CPU/GPU leases protect backing. Reclaim retired transient backing when required by pressure.",
+      "native_mapping": "Bound the retained transient cache by physical allocated bytes. Release unused backing before the existing recovery retry. Keep reusable storage for transient buffers and keep stream, imported, and readback ownership lifetime exact.",
+      "expected_result": "A retired incompatible transient allocation does not block a replacement in the same budget, active leases prevent reclaim, and extent, import and used-byte oracles pass.",
+      "dependency_owner": "016/017/025/029/068",
+      "command": "zsh docs/metaliris/017/verify.sh <native-core> <scratch>",
+      "status": "PASS",
+      "actual_result": "Apple M1 validated budget exhaustion while the transient GPU lease was active, reclaimed the retired incompatible buffer on first Readback allocation retry, and released the budget after scope. Stream, external import, overlap and scope regressions passed.",
+      "evidence_path": "acceptance/current/017-memory-pressure-retest.log",
+      "actual_evidence": [
+        "acceptance/current/hardware/017.log",
+        "acceptance/current/017-memory-pressure-retest.log",
+        "acceptance/current/retest/025.log"
+      ]
     }
   ],
-  "owner_sha256_after": "831fe4e96775d44a875136a43db2d62cf07ab17b0197daae7daf9619749d0a88"
+  "owner_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
 }

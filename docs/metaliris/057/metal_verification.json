@@ -69,7 +69,31 @@
       "evidence_path": "057/reopen-062.log",
       "status": "PASS",
       "actual_result": "Add WaitForIdle interface with producer quiescence precondition and recompile the structural key/SDK consumer. Captured in 057/reopen-062.log."
+    },
+    {
+      "id": "REOPEN-057-NATIVE-VIEWPORT-CACHE-EPOCH",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_graphics_pipeline.h",
+        "sha256": "3c3501ca2ee2d7195a43b0156a9b095c040202c730c7a32ca8b1ca4e83e07cfa",
+        "line": 173,
+        "symbol": "GraphicsPipelineKey::Version"
+      },
+      "contract": "Persistent pipeline compatibility tracks guest-visible generated shader semantics and the structural key layout.",
+      "native_mapping": "Advance the native pipeline epoch for the corrected raster viewport. Existing native archive and recipe directories remain on disk and the corrected renderer uses a new epoch scope.",
+      "expected_result": "A pre-correction pipeline recipe or archive cannot populate the corrected title session, and its files remain intact. Current-epoch cold and warm native results both pass.",
+      "dependency_owner": "035/059/060/061/062",
+      "command": "Run the Phase 057 header fixture, Phase 060 codec and native archive fixture and Phase 062 title replay fixture.",
+      "evidence_path": "acceptance/current/057-viewport-cache-after.log",
+      "status": "PASS",
+      "actual_result": "The compiled native header uses epoch 2. The old epoch 1 record was rejected and left unchanged. Physical M1 passed current-epoch native archive creation, cold/warm replay, corrupted-archive recovery and deterministic readback. The scope digest includes the epoch.",
+      "actual_evidence": [
+        "acceptance/current/057-viewport-cache-before.log",
+        "acceptance/current/057-viewport-cache-after.log",
+        "acceptance/current/060-viewport-cache-after.log",
+        "acceptance/current/062-viewport-cache-after.log",
+        "acceptance/current/native-viewport-cache-after.log"
+      ]
     }
   ],
-  "owner_sha256_after": "721c92b69c6efb463c4a6c94cfcf7e6a0269d2676c94dd3a5a7d7f47319cdbb6"
+  "owner_sha256_after": "6461350e17c6c3600b2cd33af0d63e2b576b8ae16b41d7dce75d455a34daba9d"
 }

@@ -213,7 +213,7 @@ struct RasterizerMetal::State {
           pipelines(instance.GetContext(), profile, std::move(options)),
           runtime(instance, scheduler, render_manager, allocator, budget, 16),
           cache(owner.memory, custom_tex_manager, runtime, owner.regs, renderer),
-          uniforms(allocator, scheduler, 2 * 1024 * 1024) {}
+          uniforms(allocator, scheduler, 16 * 1024 * 1024) {}
 
     PipelineVertexLayout SoftwareLayout() const {
         constexpr std::array offsets{
@@ -514,8 +514,7 @@ struct RasterizerMetal::State {
         render_manager.EndRendering();
         scheduler.Record([pipeline, arguments = std::move(arguments), count, uses = std::move(uses),
                           uniform = std::move(uniform)](EncodingContext& encoding) mutable {
-            auto encoder = CheckResource([encoding.GetCommandBuffer() computeCommandEncoder],
-                                         "Encode PICA geometry in Metal 4");
+            auto encoder = encoding.RequireComputeEncoder();
             [encoder setComputePipelineState:pipeline];
             arguments.BindCompute(encoding, encoder);
             const auto width = std::max<NSUInteger>(
@@ -529,7 +528,6 @@ struct RasterizerMetal::State {
             for (auto& use : uses) {
                 encoding.Retain(std::move(use));
             }
-            encoding.EndPass(encoder);
         });
     }
 
@@ -606,18 +604,24 @@ struct RasterizerMetal::State {
         auto expanded = allocator.AllocateBuffer(std::size_t{expand.output_vertex_capacity} *
                                                      sizeof(MSL::ExpandedVertex),
                                                  MemoryPool::Transient, MTLStorageModePrivate);
+        auto expand_result = allocator.AllocateBuffer(sizeof(MSL::GeometryResult),
+                                                      MemoryPool::Transient,
+                                                      MTLStorageModePrivate);
         const auto expand_set =
-            descriptors.CreateSet({.buffers = MSL::VertexBindings::Parameters + 1});
+            descriptors.CreateSet({.buffers = MSL::VertexBindings::GeometryResult + 1});
         std::vector<BufferLease> expand_uses;
         expand_uses.push_back(Access(transformed));
         expand_uses.push_back(Access(expanded, BufferAccess::Write));
         expand_uses.push_back(Access(expand_params));
+        expand_uses.push_back(Access(expand_result, BufferAccess::Write));
         BindRange(expand_set, MSL::VertexBindings::InputVertices, expand_uses[0], 0,
                   transformed.Size());
         BindRange(expand_set, MSL::VertexBindings::OutputVertices, expand_uses[1], 0,
                   expanded.Size(), BufferAccess::Write);
         BindRange(expand_set, MSL::VertexBindings::Parameters, expand_uses[2], 0,
                   expand_params.Size());
+        BindRange(expand_set, MSL::VertexBindings::GeometryResult, expand_uses[3], 0,
+                  expand_result.Size(), BufferAccess::Write);
         RecordCompute(native.expand, descriptors.Capture(expand_set), primitives,
                       std::move(expand_uses));
         geometry.vertices = std::move(expanded);
@@ -801,13 +805,24 @@ struct RasterizerMetal::State {
             }
             throw std::runtime_error(selection.diagnostic);
         }
-        auto pipeline = pipelines.Require(selection.key, selection.cacheable);
-        auto native = pipeline.GetStates(instance.GetContext());
+        std::shared_ptr<PipelineBuild> pipeline;
+        if (selection.build_cache) {
+            std::scoped_lock lock(selection.build_cache->mutex);
+            if (!selection.build_cache->build) {
+                selection.build_cache->build = std::make_shared<PipelineBuild>(
+                    pipelines.Require(selection.key, selection.cacheable));
+            }
+            pipeline = selection.build_cache->build;
+        } else {
+            pipeline = std::make_shared<PipelineBuild>(
+                pipelines.Require(selection.key, selection.cacheable));
+        }
+        auto native = pipeline->GetStates(instance.GetContext());
         if (!native) {
             LOG_ERROR(Render, "Unable to compile Metal PICA pipeline: {}",
-                      pipeline.GetDiagnostic().message);
+                      pipeline->GetDiagnostic().message);
             if (guest &&
-                pipeline.GetStatus(instance.GetContext()) == PipelineBuildStatus::ShaderFailed) {
+                pipeline->GetStatus(instance.GetContext()) == PipelineBuildStatus::ShaderFailed) {
                 return false;
             }
             throw std::runtime_error("Native Metal PICA pipeline creation failed");
@@ -848,12 +863,12 @@ struct RasterizerMetal::State {
                     render_manager.CopyForFeedback(pass.color.target, feedback_target, *area);
                 }
                 render_manager.BeginRendering(pass);
-                RecordDraw(selection, pipeline, draw, geometry, textures, feedback, feedback_view,
+                RecordDraw(selection, *pipeline, draw, geometry, textures, feedback, feedback_view,
                            uniform, vertex, 3, pass.width, pass.height);
             }
         } else {
             render_manager.BeginRendering(pass);
-            RecordDraw(selection, pipeline, draw, geometry, textures, {}, nil, uniform, 0,
+            RecordDraw(selection, *pipeline, draw, geometry, textures, {}, nil, uniform, 0,
                        geometry.count, pass.width, pass.height);
         }
         if (textures.shadow_surface) {

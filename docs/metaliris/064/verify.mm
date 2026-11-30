@@ -248,7 +248,7 @@ void TestMSAA(Instance& instance, Scheduler& scheduler, RenderManager& passes, B
     scheduler.Record([=](EncodingContext& ctx) {
         const std::array uses{ResourceUse{color, BufferAccess::Read, MTLStageDispatch},
                               ResourceUse{values, BufferAccess::Write, MTLStageDispatch}};
-        auto enc = [ctx.GetCommandBuffer() computeCommandEncoder];
+        auto enc = ctx.RequireComputeEncoder();
         ctx.Synchronize(enc, uses);
         [enc setComputePipelineState:read];
         [enc setArgumentTable:table];

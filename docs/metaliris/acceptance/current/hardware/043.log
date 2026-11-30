@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 043
+2026-11-27 20:31:02.468 native-shader-test[77040:38346547] Metal API Validation Enabled
+PASS: independent triangle-strip corner, orientation and pixel-center oracle
+PASS: native normalized strip UV, full coverage and continuous interpolation
+
+Exit status: 0

@@ -192,6 +192,7 @@ struct EncodingContext::Impl {
     std::shared_ptr<SubmissionResources> retained;
     std::unordered_map<const void*, id<MTLResource>> residency;
     id<MTL4CommandEncoder> active = nil;
+    id<MTL4ComputeCommandEncoder> compute = nil;
     u64 pass{};
     u64 cross_queue_tick{};
     bool ended{};
@@ -229,8 +230,34 @@ void EncodingContext::MakeResident(id<MTLResource> resource) {
     impl->residency.try_emplace((__bridge const void*)resource, resource);
 }
 
+id<MTL4ComputeCommandEncoder> EncodingContext::RequireComputeEncoder() {
+    if (impl->compute) {
+        return impl->compute;
+    }
+    if (impl->active) {
+        throw std::logic_error("Metal compute requires the previous encoder to be closed");
+    }
+    impl->compute = CheckResource([GetCommandBuffer() computeCommandEncoder],
+                                  "Begin native Metal compute pass");
+    impl->active = impl->compute;
+    ++impl->pass;
+    return impl->compute;
+}
+
+void EncodingContext::EndComputePass() {
+    if (!impl->compute) {
+        return;
+    }
+    const auto encoder = impl->compute;
+    impl->compute = nil;
+    EndPass(encoder);
+}
+
 void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
                                   std::span<const ResourceUse> uses) {
+    if (impl->compute && encoder != (id<MTL4CommandEncoder>)impl->compute) {
+        EndComputePass();
+    }
     if (!encoder || encoder.commandBuffer != GetCommandBuffer() ||
         (impl->active && impl->active != encoder)) {
         throw std::logic_error("Metal synchronization requires the current submission encoder");
@@ -322,6 +349,9 @@ void EncodingContext::EndPass(id<MTL4CommandEncoder> encoder) {
         throw std::logic_error("Cannot end a foreign Metal pass");
     }
     [encoder endEncoding];
+    if (encoder == (id<MTL4CommandEncoder>)impl->compute) {
+        impl->compute = nil;
+    }
     impl->active = nil;
 }
 
@@ -350,6 +380,7 @@ void EncodingContext::Retain(std::shared_ptr<void> owner) {
 }
 
 void EncodingContext::Checkpoint(std::string_view label) {
+    EndComputePass();
     if (impl->active || label.empty() || !ToNSString(label)) {
         throw std::invalid_argument("Metal checkpoint requires a valid label between passes");
     }
@@ -506,6 +537,7 @@ struct Scheduler::State {
             cross_queue_tick = std::max(cross_queue_tick, options.wait_for_tick);
         }
         try {
+            active->EndComputePass();
             if (encoding.active) {
                 throw std::logic_error("A Metal encoder was left open at submission");
             }

@@ -205,7 +205,28 @@
       "evidence_path": "091/live.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "REOPEN-091-LANDSCAPE-UV",
+      "source": {
+        "path": "src/video_core/renderer_metal/renderer_metal.mm",
+        "sha256": "cc77698f00b004946fcd83ad6c224af86e7e6fdcf905678c6ae80bfcef38bef6",
+        "line": 238,
+        "symbol": "ScreenVertices"
+      },
+      "contract": "Landscape scanout preserves the existing four-corner PICA texture orientation and crop convention.",
+      "native_mapping": "Restore the horizontal assignment at all four corners of the Landscape strip. Retain all other orientations, stereo ordering and current compositor behavior.",
+      "expected_result": "Phase 091 deterministic layout, four orientations, scanout and screenshot guard checks pass. Physical game orientation remains subject to the native integration gate.",
+      "dependency_owner": "052/073/091",
+      "command": "zsh docs/metaliris/091/verify.sh <native-core> <native-Qt> <scratch>",
+      "status": "PASS",
+      "actual_result": "All four cached scanout orientations and independent screen layout/crop assertions passed after the Landscape correction. Native Qt and core link, 19 embedded MSL 4 assets, 50 video-core test cases and 66 CTest passes plus five firmware skips.",
+      "evidence_path": "acceptance/current/native-after-orientation-correction.log",
+      "actual_evidence": [
+        "acceptance/current/native-before-orientation-correction.log",
+        "acceptance/current/native-after-orientation-correction.log"
+      ]
     }
   ],
-  "owner_sha256_after": "6d9b7cd4dfbe2c28adba030d8d3d27caddc3e64158dff4b33d7c59625e7c7792"
+  "owner_sha256_after": "2ae36df45f78fea0864dbb70221d496907a6e96a5ce65b45a51a57d2c149d5f1"
 }

@@ -1,0 +1,12 @@
+[  20.172010] Config <Info> common/settings.cpp:operator():87: Renderer_Debug: true
+[  23.645881] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  24.373664] Render <Info> video_core/renderer_metal/renderer_metal.mm:BeginCapture:510: Recording the first Metal frame at /private/tmp/metaliris-r12.lKARZLkI/acceptance-current/capture-check/user/log/metal-1795847250697479.gputrace
+[  51.463687] Frontend <Info> citra_qt/bootmanager.cpp:operator():856: Screenshot saved to "/private/tmp/metaliris-r12.lKARZLkI/acceptance-current/capture-check/user/screenshots/Mario & Luigi_28.11.26_01.27.57.738.png"
+Portable default output created by the Qt Capture Screenshot action: 400x480 RGB PNG.
+PNG sha256 14d1d17112e17f7fd70336222b4a1394dfae59520b0f43100250be41049467ce
+Most common top LCD RGB values: [((255, 0, 0), 94675), ((16, 99, 140), 89), ((255, 255, 255), 32), ((82, 132, 173), 25)]
+Trace metadata validates as an Apple binary property list.
+The trace was captured with renderer validation enabled and Dream Team booted on the physical Apple M1.
+
+The second clean Metal 4 Cocoa profile used a nested custom directory without a trailing separator. The directory did not exist at launch.
+Tools > Capture Screenshot created the full tree and stored a readable 400x480 RGB PNG. SHA-256 3b44939c6b6645a3cc5667ff2940ccab716d3600eddf699e9e455b0a629a3c78

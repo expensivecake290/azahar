@@ -1,0 +1,7 @@
+Cocoa desktop phase fixture 053
+2026-11-27 20:36:22.116 native-shader-test[79145:38359432] Metal API Validation Enabled
+Anaglyph eyes (-1,2), channel 2: 1.23339844 vs 1.234
+Assertion failed: (std::abs(value - expected[lane]) < 0.0006), function GPU, file verify.mm, line 89.
+PASS: independent Dubois channel projection, signed range and left-alpha oracle
+
+Exit status: 6

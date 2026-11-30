@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 071
+2026-11-27 20:36:22.383 metal-swapchain-tests[79155:38359511] Metal API Validation Enabled
+Fourth drawable acquisition returned status 0
+Assertion failed: (exhausted.status == DrawableStatus::Backpressure), function VerifyDevice, file verify.mm, line 81.
+
+Exit status: 6

@@ -12,6 +12,7 @@
 #include <vector>
 #include "common/logging/log.h"
 #include "video_core/custom_textures/material.h"
+#include "video_core/rasterizer_cache/utils.h"
 #include "video_core/renderer_metal/mtl_descriptor_update_queue.h"
 #include "video_core/renderer_metal/mtl_shader_util.h"
 #include "video_core/renderer_metal/mtl_texture_runtime.h"
@@ -165,26 +166,6 @@ constexpr const char* Entry(TransferProgram program) {
     throw std::invalid_argument("Unknown Metal texture utility");
 }
 
-constexpr u16 RepackColor(u16 color, PixelFormat format) {
-    switch (format) {
-    case PixelFormat::RGB565:
-        return static_cast<u16>(((color & 0xf800) >> 11) | (color & 0x07e0) |
-                                ((color & 0x001f) << 11));
-    case PixelFormat::RGB5A1:
-        return static_cast<u16>(((color & 0xf800) >> 10) | (color & 0x07c1) |
-                                ((color & 0x003e) << 10));
-    case PixelFormat::RGBA4:
-        return static_cast<u16>(((color & 0xf000) >> 12) | ((color & 0x0f00) >> 4) |
-                                ((color & 0x00f0) << 4) | ((color & 0x000f) << 12));
-    default:
-        return color;
-    }
-}
-
-static_assert(RepackColor(0xf800, PixelFormat::RGB565) == 0x001f);
-static_assert(RepackColor(0xf801, PixelFormat::RGB5A1) == 0x003f);
-static_assert(RepackColor(0x1234, PixelFormat::RGBA4) == 0x4321);
-
 template <typename T>
 T ReadScalar(const void* bytes) {
     T value;
@@ -197,10 +178,19 @@ void WriteScalar(void* bytes, T value) {
     std::memcpy(bytes, &value, sizeof(value));
 }
 
-void RepackRow(std::byte* destination, const std::byte* source, std::size_t length,
-               PixelFormat format) {
+template <bool Upload>
+void TransferPackedColorRow(std::byte* destination, const std::byte* source, std::size_t length,
+                            PixelFormat format) {
+    // The guest word already matches Metal's B5G6R5 and ABGR4 layouts.
+    if (format != PixelFormat::RGB5A1) {
+        std::memcpy(destination, source, length);
+        return;
+    }
+
+    // PICA stores the alpha bit at bit 0. Metal BGR5A1 stores it at bit 15.
+    constexpr int rotation = Upload ? 1 : -1;
     for (std::size_t i = 0; i < length; i += sizeof(u16)) {
-        WriteScalar(destination + i, RepackColor(ReadScalar<u16>(source + i), format));
+        WriteScalar(destination + i, std::rotr(ReadScalar<u16>(source + i), rotation));
     }
 }
 
@@ -370,8 +360,7 @@ struct TextureRuntime::State {
                 ResourceUse{texture, upload ? BufferAccess::Write : BufferAccess::Read,
                             MTLStageBlit},
             };
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Begin native Metal texture transfer");
+            auto encoder = context.RequireComputeEncoder();
             context.Synchronize(encoder, uses);
             const auto origin = MTLOriginMake(area.x, area.y, 0);
             const auto extent = MTLSizeMake(area.width, area.height, 1);
@@ -402,7 +391,6 @@ struct TextureRuntime::State {
             }
             context.Retain(std::move(access));
             resource.Retain(context);
-            context.EndPass(encoder);
         });
     }
 
@@ -412,8 +400,7 @@ struct TextureRuntime::State {
         scheduler.Record([source, destination,
                           copies = std::vector<VideoCore::TextureCopy>{
                               copies.begin(), copies.end()}](EncodingContext& context) {
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Begin native Metal texture transfer");
+            auto encoder = context.RequireComputeEncoder();
             const std::array uses{
                 ResourceUse{source.Get(), BufferAccess::Read, MTLStageBlit},
                 ResourceUse{destination.Get(), BufferAccess::Write, MTLStageBlit}};
@@ -431,7 +418,6 @@ struct TextureRuntime::State {
             }
             source.Retain(context);
             destination.Retain(context);
-            context.EndPass(encoder);
         });
     }
 
@@ -666,8 +652,7 @@ struct TextureRuntime::State {
         passes.EndRendering();
         scheduler.Record([snapshot = descriptors.Capture(set), color, binding, pipeline, size,
                           use = std::move(use)](EncodingContext& context) mutable {
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Begin native Metal texture transfer");
+            auto encoder = context.RequireComputeEncoder();
             snapshot.BindCompute(context, encoder);
             [encoder setComputePipelineState:pipeline];
             const auto threads = MTLSizeMake(pipeline.threadExecutionWidth, 1, 1);
@@ -679,7 +664,6 @@ struct TextureRuntime::State {
             color.Retain(context);
             binding.image.Retain(context);
             context.Retain(pipeline);
-            context.EndPass(encoder);
         });
     }
 
@@ -765,6 +749,7 @@ bool TextureRuntime::NeedsConversion(const TextureSurface& surface) const {
     using enum TextureConversion;
     switch (surface.Format().conversion) {
     case GuestColorToRGBA8:
+    case DecodeGuestTexture:
     case Depth24ToFloat:
         return true;
     default:
@@ -908,14 +893,12 @@ void TextureRuntime::GenerateMipmaps(TextureSurface& surface) {
     if (surface.Aspect() == TextureAspect::Color) {
         state->passes.EndRendering();
         state->scheduler.Record([resource](EncodingContext& context) {
-            auto encoder = CheckResource([context.GetCommandBuffer() computeCommandEncoder],
-                                         "Begin native Metal texture transfer");
+            auto encoder = context.RequireComputeEncoder();
             const std::array uses{
                 ResourceUse{resource.Get(), BufferAccess::ReadWrite, MTLStageBlit}};
             context.Synchronize(encoder, uses);
             [encoder generateMipmapsForTexture:resource.Get()];
             resource.Retain(context);
-            context.EndPass(encoder);
         });
         return;
     }
@@ -1212,7 +1195,7 @@ void TextureSurface::Upload(const VideoCore::BufferTextureCopy& copy,
                     stencil[x] = static_cast<std::byte>(packed & 255);
                 }
             } else if (traits.conversion == TextureConversion::RepackGuestColor16) {
-                RepackRow(dst, src, decoded->row_bytes, pixel_format);
+                TransferPackedColorRow<true>(dst, src, decoded->row_bytes, pixel_format);
             } else {
                 std::memcpy(dst, src, decoded->row_bytes);
             }
@@ -1364,7 +1347,7 @@ void TextureSurface::Download(const VideoCore::BufferTextureCopy& copy,
         auto* dst = destination + y * tight->row_pitch;
         const auto* src = mapped.Bytes().data() + y * layout.row_pitch;
         if (Format().conversion == TextureConversion::RepackGuestColor16) {
-            RepackRow(dst, src, tight->row_bytes, pixel_format);
+            TransferPackedColorRow<false>(dst, src, tight->row_bytes, pixel_format);
         } else {
             std::memcpy(dst, src, tight->row_bytes);
         }

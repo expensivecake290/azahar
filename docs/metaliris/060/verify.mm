@@ -227,12 +227,19 @@ void VerifyScope(const FS::path& root, std::span<const u8> binary) {
     corrupt = bytes;
     corrupt[8] += 1;
     Write(shard / "future_version.mtlrecord", corrupt);
+    // The renderer must reject a recipe written before the native viewport correction.
+    constexpr std::size_t pipeline_version_offset = ShaderDiskCache::Magic.size() + sizeof(u32);
+    corrupt = bytes;
+    assert(corrupt[pipeline_version_offset] == GraphicsPipelineKey::Version);
+    corrupt[pipeline_version_offset] = 1;
+    Write(shard / "old_pipeline_epoch.mtlrecord", corrupt);
     const auto foreign = Files(root / "0000000000000080", ".mtlrecord").front();
     FS::copy_file(foreign, shard / "foreign_identity.mtlrecord");
-    assert_snapshot(cache.Load(stop), R::Recovered, 4);
+    assert_snapshot(cache.Load(stop), R::Recovered, 5);
+    assert(Read(shard / "old_pipeline_epoch.mtlrecord") == corrupt);
 
     Write(original_path, std::span(bytes).first(16));
-    assert(cache.Load(stop).rejected_records == 5);
+    assert(cache.Load(stop).rejected_records == 6);
     std::size_t recovered{};
     for (const auto& record : expected) {
         const auto stored = cache.Store(record);
@@ -240,7 +247,7 @@ void VerifyScope(const FS::path& root, std::span<const u8> binary) {
         recovered += stored == W::Saved;
     }
     assert(recovered == 1);
-    assert_snapshot(cache.Load(stop), R::Recovered, 4);
+    assert_snapshot(cache.Load(stop), R::Recovered, 5);
     assert(cache.Remove(other_stage) == W::Removed && cache.Remove(other_stage) == W::Missing);
 
     const auto exclusive = root / "foreign-only";

@@ -223,7 +223,9 @@ id<MTLRenderPipelineState> Pipeline(id<MTLDevice> device, const std::filesystem:
     vertex.name = @"fixture_vertex";
     auto fragment = [MTL4LibraryFunctionDescriptor new];
     fragment.library = library;
-    fragment.name = @"pica_fragment";
+    const auto fragment_entry =
+        FragmentEntryPoints::Export(FragmentEntryPoints::Fragment);
+    fragment.name = @(fragment_entry.c_str());
     auto descriptor = [MTL4RenderPipelineDescriptor new];
     descriptor.vertexFunctionDescriptor = vertex;
     descriptor.fragmentFunctionDescriptor = fragment;

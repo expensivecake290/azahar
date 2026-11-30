@@ -1,0 +1,8 @@
+Cocoa desktop phase fixture 069
+2026-11-27 20:31:06.158 metal-rasterizer-cache-tests[77120:38347328] Metal API Validation Enabled
+PASS shared native cache dirty fill, exact guard bytes and short transfer fallback
+PASS physical PICA color and scissor guest readback with synchronous compilation
+PASS shared native cache dirty fill, exact guard bytes and short transfer fallback
+PASS physical PICA color and scissor guest readback with asynchronous compilation
+
+Exit status: 0

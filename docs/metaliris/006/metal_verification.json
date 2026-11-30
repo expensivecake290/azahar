@@ -50,8 +50,14 @@
       "dependency_owner": "077",
       "command": "python3 docs/metaliris/007/verify.py <native-build-dir>",
       "evidence_path": "007/surface.log",
-      "status": "PENDING",
-      "actual_result": "Live drawable test awaits platform adapter and GPU."
+      "status": "PASS",
+      "actual_result": "Physical AppKit/Qt runtime published independently retained primary and secondary surfaces, and native drawable acquisition, presentation, resize, stale generation rejection and retirement passed.",
+      "previous_actual_result": "Live drawable test awaits platform adapter and GPU.",
+      "actual_evidence": [
+        "acceptance/current/retest/077.log",
+        "acceptance/current/drawable-retest/081.log",
+        "acceptance/current/drawable-retest/071.log"
+      ]
     },
     {
       "id": "AZ-006-REOPEN-081",

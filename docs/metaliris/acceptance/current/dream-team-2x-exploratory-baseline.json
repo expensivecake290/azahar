@@ -1,0 +1,34 @@
+{
+  "title": "Mario & Luigi: Dream Team USA Rev 1",
+  "gpu": "Apple M1",
+  "os": "27.2 (26B5086k)",
+  "resolution_factor": 2,
+  "spatial_enabled": true,
+  "async_compilation": true,
+  "layout": "separate windows",
+  "stereo": "anaglyph",
+  "units": "milliseconds of CPU system-frame processing, excluding limiter waits",
+  "coverage": "Two unequal startup and title-rendering runs. Without a fixed gameplay replay these measurements cannot establish a cache speedup or a GPU benchmark.",
+  "runs": [
+    {
+      "profile": "cold",
+      "samples": 259,
+      "mean_ms": 58.77487911196911,
+      "p50_ms": 3.34146,
+      "p95_ms": 26.958779999999997,
+      "p99_ms": 534.18778,
+      "max_ms": 6630.54,
+      "evidence": "acceptance/current/dream-team-2x-cold-system-frame-times-ms.csv"
+    },
+    {
+      "profile": "warm",
+      "samples": 858,
+      "mean_ms": 14.476595744755246,
+      "p50_ms": 4.2034400000000005,
+      "p95_ms": 86.462735,
+      "p99_ms": 101.54351999999999,
+      "max_ms": 628.946,
+      "evidence": "acceptance/current/dream-team-2x-warm-system-frame-times-ms.csv"
+    }
+  ]
+}

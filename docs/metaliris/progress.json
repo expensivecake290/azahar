@@ -2,12 +2,12 @@
   "specification_revision": 12,
   "source_revision": "c621eafbf316699c55f4c9c0c689d4e49498d360",
   "production_phases_started": 92,
-  "production_phases_verified": 4,
+  "production_phases_verified": 12,
   "phases": [
     {
       "id": "001",
       "owner": "CMakeLists.txt",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "001",
       "source_sha256_before": "b45008450cddbb5ddb9d96475aa3a24f62b8969b82b39eb2e1f8da1b9a60ac81",
       "ledgers_prepared": true,
@@ -19,22 +19,7 @@
         "002",
         "003"
       ],
-      "pending_tests": [
-        {
-          "id": "001-native-gpu-compute-mesh-spatial-capture",
-          "status": "PENDING",
-          "observed": "MTLCopyAllDevices=0 MTLCreateSystemDefaultDevice=nil",
-          "evidence": "001/native.log",
-          "tests": [
-            "validated Metal 4 command submission and shared readback 0x4d544c34",
-            "object/mesh draw RGBA (255,0,0,255) when supported by the GPU",
-            "validated Metal 4 MetalFX Spatial upscale and RGBA (255,0,0,255) readback",
-            "recorded and readable GPU capture"
-          ],
-          "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with process-visible Metal 4 GPU. Spatial requires native Spatial capability. GPU capture requires writable trace output."
-        }
-      ],
+      "pending_tests": [],
       "pica_regression": {
         "status": "PASS",
         "cases": 48,
@@ -116,6 +101,27 @@
             "087/ctest.log"
           ],
           "source_sha256_after": "f427d83fff7ffd252a3c0b18a2b4905b7501016b17cb4a116ecda1d47b437a04"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "001-native-gpu-compute-mesh-spatial-capture",
+          "status": "PASS",
+          "observed": "Physical Apple M1 exposed to desktop session. Metal API validation enabled. Compute result 0x4d544c34, mesh and Spatial RGBA (255,0,0,255), and readable binary plist trace metadata.",
+          "evidence": "001/native.log",
+          "tests": [
+            "validated Metal 4 command submission and shared readback 0x4d544c34",
+            "object/mesh draw RGBA (255,0,0,255) when supported by the GPU",
+            "validated Metal 4 MetalFX Spatial upscale and RGBA (255,0,0,255) readback",
+            "recorded and readable GPU capture"
+          ],
+          "command": "python3 docs/metaliris/001/verify.py native <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with process-visible Metal 4 GPU. Spatial requires native Spatial capability. GPU capture requires writable trace output.",
+          "previous_observed": "MTLCopyAllDevices=0 MTLCreateSystemDefaultDevice=nil",
+          "actual_evidence": [
+            "acceptance/current/001-desktop.log",
+            "acceptance/current/001-trace-metadata.log"
+          ]
         }
       ]
     },
@@ -540,7 +546,7 @@
     {
       "id": "003",
       "owner": "src/video_core/host_shaders/CMakeLists.txt",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "source_sha256_before": "fc428aaa497192db4c1b5790255b135968c43ad1ab3376c8af039a89b782ba4d",
       "evidence": "003",
       "ledgers_prepared": true,
@@ -557,20 +563,7 @@
         "assertions": 801,
         "evidence": "003/pica.log"
       },
-      "pending_tests": [
-        {
-          "id": "003-production-msl-registration",
-          "status": "PENDING",
-          "dependency_owners": [
-            "036"
-          ],
-          "reopen_when": "Run the individual 036\u2013054 native GPU fixtures on a host with an exposed Metal4 device. Reopen 003 if any compiled packed payload differs from the artifact its dependent pipeline loads.",
-          "command": "cmake --build <native-build-dir> --target host_shaders",
-          "expected_result": "Each explicitly registered MSL4 source produces its own tested Metal library and byte-identical generated header.",
-          "evidence": "091/link-audit.log",
-          "observed": "All 19 real MSL4 files register and package, with final core/native Qt link. Physical pipeline creation, shader execution and outputs require the individual shader-owner GPU fixtures."
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "trigger_owner": "036",
@@ -825,6 +818,66 @@
           "evidence": "091/link-audit.log",
           "result": "19 registered production MSL4 payloads compile and match their generated headers. Final renderer references the bundled presentation and utility shaders. Physical execution stays pending."
         }
+      ],
+      "resolved_tests": [
+        {
+          "id": "003-production-msl-registration",
+          "status": "PASS",
+          "dependency_owners": [
+            "036"
+          ],
+          "reopen_when": "Run the individual 036–054 native GPU fixtures on a host with an exposed Metal4 device. Reopen 003 if any compiled packed payload differs from the artifact its dependent pipeline loads.",
+          "command": "cmake --build <native-build-dir> --target host_shaders",
+          "expected_result": "Each explicitly registered MSL4 source produces its own tested Metal library and byte-identical generated header.",
+          "evidence": "091/link-audit.log",
+          "observed": "All 19 real MSL4 files register and package, with final core/native Qt link. Physical pipeline creation, shader execution and outputs require the individual shader-owner GPU fixtures.",
+          "previous_evidence": "091/link-audit.log",
+          "actual_result": "All 19 registered production MSL 4 files produced a byte-identical embedded library, passed the native Cocoa desktop phase GPU fixture, and linked into the final app.",
+          "actual_evidence": [
+            "acceptance/current/native-async-capture-retest.log",
+            "acceptance/current/hardware/036.log",
+            "acceptance/current/hardware/037.log",
+            "acceptance/current/hardware/038.log",
+            "acceptance/current/hardware/039.log",
+            "acceptance/current/hardware/040.log",
+            "acceptance/current/hardware/041.log",
+            "acceptance/current/pixel-retest/042.log",
+            "acceptance/current/hardware/043.log",
+            "acceptance/current/pixel-retest/044.log",
+            "acceptance/current/hardware/045.log",
+            "acceptance/current/pixel-retest/046.log",
+            "acceptance/current/hardware/047.log",
+            "acceptance/current/hardware/048.log",
+            "acceptance/current/hardware/049.log",
+            "acceptance/current/hardware/050.log",
+            "acceptance/current/hardware/051.log",
+            "acceptance/current/hardware/052.log",
+            "acceptance/current/pixel-retest/053.log",
+            "acceptance/current/hardware/054.log"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/hardware/036.log",
+        "acceptance/current/hardware/037.log",
+        "acceptance/current/hardware/038.log",
+        "acceptance/current/hardware/039.log",
+        "acceptance/current/hardware/040.log",
+        "acceptance/current/hardware/041.log",
+        "acceptance/current/pixel-retest/042.log",
+        "acceptance/current/hardware/043.log",
+        "acceptance/current/pixel-retest/044.log",
+        "acceptance/current/hardware/045.log",
+        "acceptance/current/pixel-retest/046.log",
+        "acceptance/current/hardware/047.log",
+        "acceptance/current/hardware/048.log",
+        "acceptance/current/hardware/049.log",
+        "acceptance/current/hardware/050.log",
+        "acceptance/current/hardware/051.log",
+        "acceptance/current/hardware/052.log",
+        "acceptance/current/pixel-retest/053.log",
+        "acceptance/current/hardware/054.log"
       ]
     },
     {
@@ -966,7 +1019,7 @@
     {
       "id": "006",
       "owner": "src/core/frontend/emu_window.h",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "source_sha256_before": "65c136feedc3263202b2aa86dd7fc86a75333db2c2210ce83065c742287dc31c",
       "evidence": "006",
       "ledgers_prepared": true,
@@ -976,19 +1029,7 @@
       "dependencies": [
         "007"
       ],
-      "pending_tests": [
-        {
-          "id": "006-native-layer-integration",
-          "status": "PENDING",
-          "dependency_owners": [
-            "077",
-            "081"
-          ],
-          "reopen_when": "Platform adapter and frontend publication are integrated and a GPU is visible.",
-          "command": "Run the Phase 077 and 081 native layer publication and drawable lifecycle fixtures.",
-          "evidence": "006/header.log"
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "trigger_owner": "007",
@@ -1030,12 +1071,37 @@
           ],
           "source_sha256_after": "9da668eb8752148faa4d87fab3aef939cd2f55fe9f6e7b7454a1dcc62afb48ff"
         }
+      ],
+      "resolved_tests": [
+        {
+          "id": "006-native-layer-integration",
+          "status": "PASS",
+          "dependency_owners": [
+            "077",
+            "081"
+          ],
+          "reopen_when": "Platform adapter and frontend publication are integrated and a GPU is visible.",
+          "command": "Run the Phase 077 and 081 native layer publication and drawable lifecycle fixtures.",
+          "evidence": "006/header.log",
+          "previous_evidence": "006/header.log",
+          "actual_result": "Physical AppKit/Qt runtime published independently retained primary and secondary surfaces, and native drawable acquisition, presentation, resize, stale generation rejection and retirement passed.",
+          "actual_evidence": [
+            "acceptance/current/retest/077.log",
+            "acceptance/current/drawable-retest/081.log",
+            "acceptance/current/drawable-retest/071.log"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "acceptance/current/retest/077.log",
+        "acceptance/current/drawable-retest/081.log",
+        "acceptance/current/drawable-retest/071.log"
       ]
     },
     {
       "id": "007",
       "owner": "src/core/frontend/emu_window.cpp",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "source_sha256_before": "324341eaff61a5a8e0ddc5363cf74fb0ed9aeb7354bc38d3c6ea1b31e8d7548a",
       "evidence": "007",
       "ledgers_prepared": true,
@@ -1051,19 +1117,7 @@
       "dependencies": [
         "006"
       ],
-      "pending_tests": [
-        {
-          "id": "007-live-metal-drawable-lifecycle",
-          "status": "PENDING",
-          "dependency_owners": [
-            "077",
-            "081"
-          ],
-          "reopen_when": "Native layer adapter and frontend transitive peers are linked and a GPU is visible.",
-          "command": "Run the Phase 077 and 081 layer acquisition and detach/resize integration fixture.",
-          "evidence": "007/surface.log"
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "trigger_owner": "081",
@@ -1078,6 +1132,31 @@
           ],
           "source_sha256_after": "2d80217b0f60be75e966bb2cae099bdeab186761ebf5651392536a802c052539"
         }
+      ],
+      "resolved_tests": [
+        {
+          "id": "007-live-metal-drawable-lifecycle",
+          "status": "PASS",
+          "dependency_owners": [
+            "077",
+            "081"
+          ],
+          "reopen_when": "Native layer adapter and frontend transitive peers are linked and a GPU is visible.",
+          "command": "Run the Phase 077 and 081 layer acquisition and detach/resize integration fixture.",
+          "evidence": "007/surface.log",
+          "previous_evidence": "007/surface.log",
+          "actual_result": "Physical Qt and AppKit exercised drawable acquisition, resize, surface replacement, detach and retirement through the exact shared EmuWindow contract.",
+          "actual_evidence": [
+            "acceptance/current/retest/077.log",
+            "acceptance/current/drawable-retest/081.log",
+            "acceptance/current/drawable-retest/071.log"
+          ]
+        }
+      ],
+      "evidence_files": [
+        "acceptance/current/retest/077.log",
+        "acceptance/current/drawable-retest/081.log",
+        "acceptance/current/drawable-retest/071.log"
       ]
     },
     {
@@ -1126,7 +1205,7 @@
     {
       "id": "009",
       "owner": "src/video_core/renderer_metal/mtl_common.h",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "009",
       "ledgers_prepared": true,
       "reference_sha256": "3eb6936a3b33071ed23c83cef256f6b3852fa81b86b9c7479ebe981f6214960f",
@@ -1136,21 +1215,7 @@
       "dependencies": [
         "010"
       ],
-      "pending_tests": [
-        {
-          "id": "010-real-device-lease-validation",
-          "status": "PENDING",
-          "command": "zsh docs/metaliris/010/verify.sh <scratch-dir>",
-          "reopen_when": "The process exposes an M-series Metal device.",
-          "tests": [
-            "cross-context rejection with the same physical device",
-            "generation advance and stale lease rejection",
-            "valid guarded submission and concurrent close ordering",
-            "closed context denies all further work"
-          ],
-          "evidence": "010/runtime.log"
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "trigger_owner": "010",
@@ -1163,12 +1228,31 @@
           ],
           "result": "CPU_PASS_GPU_PENDING"
         }
+      ],
+      "resolved_tests": [
+        {
+          "id": "010-real-device-lease-validation",
+          "status": "PASS",
+          "command": "zsh docs/metaliris/010/verify.sh <scratch-dir>",
+          "reopen_when": "The process exposes an M-series Metal device.",
+          "tests": [
+            "cross-context rejection with the same physical device",
+            "generation advance and stale lease rejection",
+            "valid guarded submission and concurrent close ordering",
+            "closed context denies all further work"
+          ],
+          "evidence": "010/runtime.log",
+          "actual_evidence": [
+            "acceptance/current/hardware/010.log"
+          ],
+          "actual_result": "Physical M1 exercised context identity, stale generation rejection, guarded submission and concurrent close through the actual Phase 010 consumer."
+        }
       ]
     },
     {
       "id": "010",
       "owner": "src/video_core/renderer_metal/mtl_common.mm",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "010",
       "ledgers_prepared": true,
       "reference_sha256": "8815646e75e49075ab2aed78ac68143f5f74cfa6d89f3ddb120931bc6d153bd9",
@@ -1178,10 +1262,18 @@
       "source_sha256_after": "d899878f2b6f538cb5c29814b5be183c6335423d95ebd1337031e1b2ac62bb93",
       "interface_version": 1,
       "owned_implementation_complete": true,
-      "pending_tests": [
+      "pending_tests": [],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/010.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "d899878f2b6f538cb5c29814b5be183c6335423d95ebd1337031e1b2ac62bb93"
+        }
+      ],
+      "resolved_tests": [
         {
           "id": "010-real-device-lease-validation",
-          "status": "PENDING",
+          "status": "PASS",
           "command": "zsh docs/metaliris/010/verify.sh <scratch-dir>",
           "reopen_when": "The process exposes an M-series Metal device.",
           "tests": [
@@ -1190,24 +1282,34 @@
             "valid guarded submission and concurrent close ordering",
             "closed context denies all further work"
           ],
-          "evidence": "010/runtime.log"
+          "evidence": "010/runtime.log",
+          "actual_evidence": [
+            "acceptance/current/hardware/010.log",
+            "acceptance/current/hardware/023.log"
+          ],
+          "actual_result": "Physical M1 context proves foreign and stale lease rejection, guarded native submission through completion, concurrent close and scheduler generation safety."
         },
         {
           "id": "010-scheduler-guard-integration",
-          "status": "PENDING",
+          "status": "PASS",
           "dependency_owners": [
             "023"
           ],
           "reopen_when": "The native scheduler submits actual Metal 4 queue work.",
           "command": "Run Phase 023 scheduler integration workload with an active device and controlled generation changes.",
-          "evidence": "010/runtime.log"
+          "evidence": "010/runtime.log",
+          "actual_evidence": [
+            "acceptance/current/hardware/010.log",
+            "acceptance/current/hardware/023.log"
+          ],
+          "actual_result": "Physical M1 context proves foreign and stale lease rejection, guarded native submission through completion, concurrent close and scheduler generation safety."
         }
       ]
     },
     {
       "id": "011",
       "owner": "src/video_core/renderer_metal/mtl_platform.h",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "011",
       "ledgers_prepared": true,
       "reference_sha256": "4795f853b0b98730fcd659945ef01de529dd34f05b184c2eed7eabc80949cbd8",
@@ -1219,20 +1321,7 @@
       "source_sha256_after": "71cbc1f2022b01300db7f96dd9c51915676b08ac0335875777664161eb488c8c",
       "interface_version": 1,
       "owned_implementation_complete": true,
-      "pending_tests": [
-        {
-          "id": "012-actual-device-capability-matrix",
-          "status": "PENDING",
-          "tests": [
-            "live device enumeration and deterministic device order",
-            "Metal 4 family and unified-memory checks",
-            "mesh/object and MetalFX Spatial capability on actual GPU"
-          ],
-          "reopen_when": "Process can see a physical Metal device on arm64 macOS 26 or later.",
-          "command": "zsh docs/metaliris/012/verify.sh <native-build-dir> <scratch-dir>",
-          "evidence": "012/runtime.log"
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "trigger_owner": "012",
@@ -1244,6 +1333,25 @@
             "012/runtime.log"
           ],
           "result": "CPU_PASS_GPU_PENDING"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "012-actual-device-capability-matrix",
+          "status": "PASS",
+          "tests": [
+            "live device enumeration and deterministic device order",
+            "Metal 4 family and unified-memory checks",
+            "mesh/object and MetalFX Spatial capability on actual GPU"
+          ],
+          "reopen_when": "Process can see a physical Metal device on arm64 macOS 26 or later.",
+          "command": "zsh docs/metaliris/012/verify.sh <native-build-dir> <scratch-dir>",
+          "evidence": "012/runtime.log",
+          "actual_evidence": [
+            "acceptance/current/hardware/012.log",
+            "acceptance/current/001-desktop.log"
+          ],
+          "actual_result": "Physical M1 enumeration and unified memory, Metal 4, mesh and Spatial capabilities exercised through Phase 012 and the native smoke fixture."
         }
       ]
     },
@@ -1262,18 +1370,6 @@
       "interface_version": 1,
       "owned_implementation_complete": true,
       "pending_tests": [
-        {
-          "id": "012-actual-device-capability-matrix",
-          "status": "PENDING",
-          "tests": [
-            "live device enumeration and deterministic device order",
-            "Metal 4 family and unified-memory checks",
-            "mesh/object and MetalFX Spatial capability on actual GPU"
-          ],
-          "reopen_when": "Process can see a physical Metal device on arm64 macOS 26 or later.",
-          "command": "zsh docs/metaliris/012/verify.sh <native-build-dir> <scratch-dir>",
-          "evidence": "012/runtime.log"
-        },
         {
           "id": "012-live-drawables",
           "status": "PENDING",
@@ -1295,6 +1391,31 @@
           "reopen_when": "Native submission and renderer recovery paths are integrated on real hardware.",
           "command": "Run the Phase 023 submission and Phase 091 recovery fixtures.",
           "evidence": "012/runtime.log"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/012.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "f26a4b892ca79bab4c39fe22ba532c8caf4c7e4ef496131f45c8367eee0056d4"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "012-actual-device-capability-matrix",
+          "status": "PASS",
+          "tests": [
+            "live device enumeration and deterministic device order",
+            "Metal 4 family and unified-memory checks",
+            "mesh/object and MetalFX Spatial capability on actual GPU"
+          ],
+          "reopen_when": "Process can see a physical Metal device on arm64 macOS 26 or later.",
+          "command": "zsh docs/metaliris/012/verify.sh <native-build-dir> <scratch-dir>",
+          "evidence": "012/runtime.log",
+          "actual_evidence": [
+            "acceptance/current/hardware/012.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS headless and native layer leases, suspension, invalid ownership and nil device PASS live device enumeration, Metal 4, unified memory, mesh and Spatial capability"
         }
       ]
     },
@@ -1358,18 +1479,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "014-metal-instance-live-device",
-          "status": "PENDING",
-          "evidence": "014/runtime.log",
-          "reopen_when": "A supported M-series GPU is visible from arm64 macOS 26+ with Metal API validation.",
-          "command": "zsh docs/metaliris/014/verify.sh <native-build-dir> <scratch-dir>",
-          "tests": [
-            "exact selected registry ID and context identity",
-            "native sample-count and memory limits",
-            "allocation for all supported guest, packed-color, depth/stencil and custom texture descriptors"
-          ]
-        },
-        {
           "id": "014-integrated-native-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -1380,6 +1489,31 @@
           "evidence": "014/runtime.log",
           "reopen_when": "Native allocator, scheduler and render manager supply real consumers.",
           "command": "Build and run the corresponding native allocation, submission and layer fixtures."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/014.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "7dc902471844752bd54a4dbe4f7e26f23a2eeb15bb8ac90be4c645fd48b5a9f0"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "014-metal-instance-live-device",
+          "status": "PASS",
+          "evidence": "014/runtime.log",
+          "reopen_when": "A supported M-series GPU is visible from arm64 macOS 26+ with Metal API validation.",
+          "command": "zsh docs/metaliris/014/verify.sh <native-build-dir> <scratch-dir>",
+          "tests": [
+            "exact selected registry ID and context identity",
+            "native sample-count and memory limits",
+            "allocation for all supported guest, packed-color, depth/stencil and custom texture descriptors"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/014.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS complete guest/custom/vertex traits and device-selection rejection matrix PASS live Metal 4 selection, limits and texture descriptors"
         }
       ]
     },
@@ -1484,24 +1618,10 @@
         "013",
         "016"
       ],
-      "source_sha256_after": "831fe4e96775d44a875136a43db2d62cf07ab17b0197daae7daf9619749d0a88",
+      "source_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608",
       "owned_implementation_complete": true,
-      "interface_version": 1,
+      "interface_version": 2,
       "pending_tests": [
-        {
-          "id": "017-native-buffer-mapping",
-          "status": "PENDING",
-          "evidence": "017/runtime.log",
-          "reopen_when": "A process-visible Apple Silicon Metal 4 device can allocate shared/private buffers.",
-          "command": "zsh docs/metaliris/017/verify.sh <native-build-dir> <scratch-dir>",
-          "tests": [
-            "live SDK allocation and accounted allocatedSize",
-            "pressure release and recovery",
-            "shared zero-copy pointer and native ARC lifetime",
-            "overlap rejection with retained GPU lease",
-            "private-storage CPU rejection"
-          ]
-        },
         {
           "id": "017-submission-retained-ranges",
           "status": "PENDING",
@@ -1512,6 +1632,50 @@
           "evidence": "017/runtime.log",
           "reopen_when": "Native scheduler and stream buffer consume retained range leases on an available Metal device.",
           "command": "Run Phase 023 and Phase 025 real Metal in-flight lifetime and data readback fixtures."
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-017-BUFFER-PRESSURE",
+          "trigger_owner": "release-acceptance",
+          "reason": "Released buffers held native budget indefinitely in an incompatible allocator-owned cache. Allocation retry did not trim this cache, and the original size guard underflows for some large buffers.",
+          "source_sha256_before": "b8497b6df6c82230611f06e93b6488f3d29b38bc2166347de54ca60401d39967",
+          "previous_owner_checkpoint": "831fe4e96775d44a875136a43db2d62cf07ab17b0197daae7daf9619749d0a88",
+          "status": "PASS",
+          "failure_evidence": "acceptance/current/hardware/017.log",
+          "targeted_retests": [
+            "acceptance/current/017-memory-pressure-retest.log",
+            "acceptance/current/hardware/025.log",
+            "acceptance/current/hardware/029.log"
+          ],
+          "source_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/retest/017.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "017-native-buffer-mapping",
+          "status": "PASS",
+          "evidence": "017/runtime.log",
+          "reopen_when": "A process-visible Apple Silicon Metal 4 device can allocate shared/private buffers.",
+          "command": "zsh docs/metaliris/017/verify.sh <native-build-dir> <scratch-dir>",
+          "tests": [
+            "live SDK allocation and accounted allocatedSize",
+            "pressure release and recovery",
+            "shared zero-copy pointer and native ARC lifetime",
+            "overlap rejection with retained GPU lease",
+            "private-storage CPU rejection"
+          ],
+          "actual_evidence": [
+            "acceptance/current/retest/017.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS unified budget concurrency, overflow, rollback and owned VM range validation PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime"
         }
       ]
     },
@@ -1598,18 +1762,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "id": "019-live-metal-feedback",
-          "status": "PENDING",
-          "evidence": "019/runtime.log",
-          "reopen_when": "A Metal 4 Apple Silicon GPU is visible to the Objective-C++ fixture with Metal API validation.",
-          "command": "zsh docs/metaliris/019/verify.sh <native-build-dir> <scratch-dir>",
-          "tests": [
-            "actual MTL4 commit feedback and resource lease release",
-            "two-queue MTLSharedEvent copy of 0x7412abce",
-            "faulted producer refuses dependent submission"
-          ]
-        },
-        {
           "id": "019-native-scheduler-consumer",
           "status": "PENDING",
           "dependency_owners": [
@@ -1638,7 +1790,32 @@
         "compile_link": "PASS",
         "runtime": "PENDING",
         "pending_test": "023-live-scheduler"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/019.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "fc81b02894e86d499dbab03b9b632e21281f90641558fc7dd3064429532bbb6e"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "019-live-metal-feedback",
+          "status": "PASS",
+          "evidence": "019/runtime.log",
+          "reopen_when": "A Metal 4 Apple Silicon GPU is visible to the Objective-C++ fixture with Metal API validation.",
+          "command": "zsh docs/metaliris/019/verify.sh <native-build-dir> <scratch-dir>",
+          "tests": [
+            "actual MTL4 commit feedback and resource lease release",
+            "two-queue MTLSharedEvent copy of 0x7412abce",
+            "faulted producer refuses dependent submission"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/019.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown PASS live native feedback, keepalive release and cross-queue ordering"
+        }
+      ]
     },
     {
       "id": "020",
@@ -1720,18 +1897,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "021-live-metal-pools",
-          "status": "PENDING",
-          "evidence": "021/runtime.log",
-          "command": "zsh docs/metaliris/021/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "A Metal 4 Apple Silicon GPU is visible with Metal API validation enabled.",
-          "tests": [
-            "Real command allocator reset only after commit feedback",
-            "Exact immutable argument table cache hit and cache trimming after resources retire",
-            "A capacity-one command pool denies reacquisition while native work is outstanding"
-          ]
-        },
-        {
           "id": "021-scheduler-and-argument-consumers",
           "status": "PENDING",
           "evidence": "021/runtime.log",
@@ -1752,7 +1917,32 @@
         "compile_link": "PASS",
         "runtime": "PENDING",
         "pending_test": "023-live-scheduler"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/021.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "1444f003f39868f78cf94b8a6de4878f18d51c936b9dd6075faff47853bf86ad"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "021-live-metal-pools",
+          "status": "PASS",
+          "evidence": "021/runtime.log",
+          "command": "zsh docs/metaliris/021/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "A Metal 4 Apple Silicon GPU is visible with Metal API validation enabled.",
+          "tests": [
+            "Real command allocator reset only after commit feedback",
+            "Exact immutable argument table cache hit and cache trimming after resources retire",
+            "A capacity-one command pool denies reacquisition while native work is outstanding"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/021.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS bounded slot exhaustion, retirement, fragmentation, stale generations PASS real Metal allocator retirement, argument reuse and trim"
+        }
+      ]
     },
     {
       "id": "022",
@@ -1864,23 +2054,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "id": "023-live-scheduler",
-          "status": "PENDING",
-          "evidence": "023/runtime.log",
-          "command": "zsh docs/metaliris/023/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with a process-visible Apple Silicon Metal 4 device and Metal API validation.",
-          "tests": [
-            "FIFO, producer callbacks, mid-batch dispatch and cached state reset",
-            "Capacity-one allocator pressure and capacity-two graphics and transfer submissions",
-            "64 bytes of 0xA9 across intra-pass, inter-pass and cross-queue buffer hazards",
-            "Shared range read rejection during outstanding writes and exact CPU readback after feedback",
-            "Native reached GPU timestamp and queue/ticket/generation provenance",
-            "Injected encoding and stale-generation failure, shutdown cancellation, and actual retirement",
-            "Repeat independent queue submissions with a Metal GPU trace to confirm overlap when resources are disjoint",
-            "On a device where a recoverable MTL4 commit failure can be induced, confirm the actual driver NSError domain and code with no dependent queue submission"
-          ]
-        },
-        {
           "id": "023-native-scheduler-consumers",
           "status": "PENDING",
           "evidence": "023/runtime.log",
@@ -1915,6 +2088,36 @@
             "023/reopen-026-build.log"
           ],
           "source_sha256_after": "bc005db6fbe2b972a12c5d3a08a41be31a8e23a11130394d24475063a08f7204"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/023.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "d80caee3591c2964df9ba22af257b6fd9e1bfceaa3ebfe481d73105c30bb79d8"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "023-live-scheduler",
+          "status": "PASS",
+          "evidence": "023/runtime.log",
+          "command": "zsh docs/metaliris/023/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with a process-visible Apple Silicon Metal 4 device and Metal API validation.",
+          "tests": [
+            "FIFO, producer callbacks, mid-batch dispatch and cached state reset",
+            "Capacity-one allocator pressure and capacity-two graphics and transfer submissions",
+            "64 bytes of 0xA9 across intra-pass, inter-pass and cross-queue buffer hazards",
+            "Shared range read rejection during outstanding writes and exact CPU readback after feedback",
+            "Native reached GPU timestamp and queue/ticket/generation provenance",
+            "Injected encoding and stale-generation failure, shutdown cancellation, and actual retirement",
+            "Repeat independent queue submissions with a Metal GPU trace to confirm overlap when resources are disjoint",
+            "On a device where a recoverable MTL4 commit failure can be induced, confirm the actual driver NSError domain and code with no dependent queue submission"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/023.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown"
         }
       ]
     },
@@ -2000,20 +2203,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "025-native-stream-visibility",
-          "status": "PENDING",
-          "evidence": "025/runtime.log",
-          "command": "zsh docs/metaliris/025/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
-          "tests": [
-            "CPU uploads 64 bytes of 0x4E, native transfer queue reads them, and download map sees every exact byte",
-            "Readback before an acquired GPU write and wrap over an unread slice are rejected",
-            "After native feedback release a readback generation, wrap safely and reject stale upload generation",
-            "Use a 32 KiB physical budget to force a smaller native stream allocation and verify the budget returns to zero",
-            "Map a wrapped range while the preceding GPU read is in flight to confirm the lease persists through completion"
-          ]
-        },
-        {
           "id": "025-native-stream-consumers",
           "status": "PENDING",
           "evidence": "025/runtime.log",
@@ -2026,6 +2215,33 @@
             "Texture GPU readback preserves reference guest bytes",
             "Native draw reads exactly the aligned active vertex/index buffers and cached uniform slices"
           ]
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/retest/025.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "cae6c57377d97817d87fdeef6caab3a4cf3a7dd2c74f53355be8722d6ec840f0"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "025-native-stream-visibility",
+          "status": "PASS",
+          "evidence": "025/runtime.log",
+          "command": "zsh docs/metaliris/025/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
+          "tests": [
+            "CPU uploads 64 bytes of 0x4E, native transfer queue reads them, and download map sees every exact byte",
+            "Readback before an acquired GPU write and wrap over an unread slice are rejected",
+            "After native feedback release a readback generation, wrap safely and reject stale upload generation",
+            "Use a 32 KiB physical budget to force a smaller native stream allocation and verify the budget returns to zero",
+            "Map a wrapped range while the preceding GPU read is in flight to confirm the lease persists through completion"
+          ],
+          "actual_evidence": [
+            "acceptance/current/retest/025.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits PASS native stream upload, pinned readback, wrap, visibility and budget fallback"
         }
       ]
     },
@@ -2130,20 +2346,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "027-live-argument-generation",
-          "status": "PENDING",
-          "evidence": "027/runtime.log",
-          "command": "zsh docs/metaliris/027/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
-          "tests": [
-            "Publish distinct buffer offsets, paired sampler at index 1, typed texel buffer and writable storage texture",
-            "Capacity-one table pool binds A and then transient B in a single native commit; exact output values 63 and 173",
-            "After post-submit nil mutation, native storage image contains four bytes of 173",
-            "Zero pending writes is inert, capacity-one write sealing keeps every binding, and invalid slots/ranges reject",
-            "Same physical device but foreign context and stale generation refuse binding"
-          ]
-        },
-        {
           "id": "027-native-binding-consumers",
           "status": "PENDING",
           "evidence": "027/runtime.log",
@@ -2159,6 +2361,33 @@
             "Depth utility storage output and texel/LUT reads match fixture",
             "Three per-screen native image/sampler entries retain lifetimes"
           ]
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/027.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "027-live-argument-generation",
+          "status": "PASS",
+          "evidence": "027/runtime.log",
+          "command": "zsh docs/metaliris/027/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
+          "tests": [
+            "Publish distinct buffer offsets, paired sampler at index 1, typed texel buffer and writable storage texture",
+            "Capacity-one table pool binds A and then transient B in a single native commit; exact output values 63 and 173",
+            "After post-submit nil mutation, native storage image contains four bytes of 173",
+            "Zero pending writes is inert, capacity-one write sealing keeps every binding, and invalid slots/ranges reject",
+            "Same physical device but foreign context and stale generation refuse binding"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/027.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS exact immutable descriptor generations, native table fallback and device identity"
         }
       ]
     },
@@ -2293,23 +2522,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "id": "029-live-render-pass",
-          "status": "PENDING",
-          "evidence": "029/runtime.log",
-          "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU, Metal API validation and supported MSAA. Ordered feedback requires raster order groups.",
-          "tests": [
-            "Full red clear and same-encoder continuation for compatible load",
-            "Feedback snapshot keeps every red pixel and destination preserves red outside exact green scissor",
-            "Two native ordered feedback draws yield red component 2",
-            "Stored MSAA color loads unchanged and resolves into a second texture",
-            "Memoryless attachment refuses store/load but resolves directly when requested",
-            "Distinct per-sample depth/stencil resolves sample 0 to depth 0.25 and stencil 0x55. A scissored depth clear changes only its rectangle to 0.5",
-            "Transient partial-clear allocation is retired through the shared physical budget",
-            "Inspect a native GPU trace for encoder merges and tile stores under repeated compatible rendering"
-          ]
-        },
-        {
           "id": "029-render-pipeline-consumers",
           "status": "PENDING",
           "evidence": "029/runtime.log",
@@ -2350,6 +2562,36 @@
             "029/reopen-033-build.log"
           ],
           "source_sha256_after": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/029.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "029-live-render-pass",
+          "status": "PASS",
+          "evidence": "029/runtime.log",
+          "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU, Metal API validation and supported MSAA. Ordered feedback requires raster order groups.",
+          "tests": [
+            "Full red clear and same-encoder continuation for compatible load",
+            "Feedback snapshot keeps every red pixel and destination preserves red outside exact green scissor",
+            "Two native ordered feedback draws yield red component 2",
+            "Stored MSAA color loads unchanged and resolves into a second texture",
+            "Memoryless attachment refuses store/load but resolves directly when requested",
+            "Distinct per-sample depth/stencil resolves sample 0 to depth 0.25 and stencil 0x55. A scissored depth clear changes only its rectangle to 0.5",
+            "Transient partial-clear allocation is retired through the shared physical budget",
+            "Inspect a native GPU trace for encoder merges and tile stores under repeated compatible rendering"
+          ],
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/029.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve"
         }
       ]
     },
@@ -2443,19 +2685,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "id": "031-live-interpreter-differential",
-          "status": "PENDING",
-          "evidence": "031/runtime.log",
-          "command": "zsh docs/metaliris/031/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
-          "tests": [
-            "Compare generated native arithmetic, NaN/0*Inf, masks, source inversion, uniform wrapping and condition flags with the CPU PICA interpreter",
-            "Compare nested conditional scopes, return ordering, implicit END, loop counter/address and BREAK behavior",
-            "Compare geometry register-bank alternation, vertex-slot contents, primitive emission and winding with the real GeometryEmitter",
-            "Invalid stage, exhausted emitter and runaway backward control return their distinct typed native statuses"
-          ]
-        },
-        {
           "id": "031-native-generated-stage-consumers",
           "status": "PENDING",
           "evidence": "031/runtime.log",
@@ -2487,6 +2716,32 @@
             "031/reopen-035-build.log"
           ],
           "source_sha256_after": "e02121ee5d9ae4edccb0dba416ad1c35b40edd0ca8f26b201d82a63da11e22cb"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/031.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "e02121ee5d9ae4edccb0dba416ad1c35b40edd0ca8f26b201d82a63da11e22cb"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "031-live-interpreter-differential",
+          "status": "PASS",
+          "evidence": "031/runtime.log",
+          "command": "zsh docs/metaliris/031/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "arm64 macOS 26 or later with a process-visible Metal 4 GPU and Metal API validation.",
+          "tests": [
+            "Compare generated native arithmetic, NaN/0*Inf, masks, source inversion, uniform wrapping and condition flags with the CPU PICA interpreter",
+            "Compare nested conditional scopes, return ordering, implicit END, loop counter/address and BREAK behavior",
+            "Compare geometry register-bank alternation, vertex-slot contents, primitive emission and winding with the real GeometryEmitter",
+            "Invalid stage, exhausted emitter and runaway backward control return their distinct typed native statuses"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/031.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS live PICA interpreter versus emitted Metal 4 functions"
         }
       ]
     },
@@ -2583,18 +2838,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "033-native-fragment",
-          "status": "PENDING",
-          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with MTL_DEBUG_LAYER=1; 4x MSAA, raster-order-group and storage-atomic support for their named variants",
-          "command": "zsh docs/metaliris/033/verify.sh <native-build-dir> <scratch-dir>",
-          "evidence": "033/runtime.log",
-          "reopen_when": "Physical Metal 4 device becomes available; rerun when fragment ABI, specialization key, output transfer or attachment feedback changes.",
-          "tests": [
-            "Constant TEV RGBA8 all pixels and Never discard preserving the clear color",
-            "8-bit component XOR using raster-order-group and snapshot read, with independent byte expectations"
-          ]
-        },
-        {
           "id": "033-integrated-fragment",
           "status": "PENDING",
           "dependency_owners": [
@@ -2617,6 +2860,31 @@
             "2D LOD, projection, cube directions, custom border, procedural filters/noise/clamps/mips and lighting LUT/barycentrics",
             "Shadow depth/S8 CAS under contention for R32Uint texture and linear buffer, six-face axis/tie semantics"
           ]
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/033.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "43de62ffef420d4cdeee2ac91de52e1b7964e65b252ea18e560d983518fce8ea"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "033-native-fragment",
+          "status": "PASS",
+          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with MTL_DEBUG_LAYER=1; 4x MSAA, raster-order-group and storage-atomic support for their named variants",
+          "command": "zsh docs/metaliris/033/verify.sh <native-build-dir> <scratch-dir>",
+          "evidence": "033/runtime.log",
+          "reopen_when": "Physical Metal 4 device becomes available; rerun when fragment ABI, specialization key, output transfer or attachment feedback changes.",
+          "tests": [
+            "Constant TEV RGBA8 all pixels and Never discard preserving the clear color",
+            "8-bit component XOR using raster-order-group and snapshot read, with independent byte expectations"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/033.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: available fragment pixel oracles with Metal API validation enabled."
         }
       ]
     },
@@ -2789,24 +3057,10 @@
         "033",
         "034"
       ],
-      "source_sha256_after": "57bb415ef88ccf3de0a60ef8229a88dd559294f719aba65e23bb1015ebb946a6",
+      "source_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
-        {
-          "id": "035-native-stage-and-geometry",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with MTL_DEBUG_LAYER=1; mesh shader support for its path",
-          "command": "zsh docs/metaliris/035/verify.sh <native-build-dir> <scratch-dir>",
-          "evidence": "035/runtime.log",
-          "reopen_when": "Physical Metal 4 device becomes visible or a vertex, object, mesh, geometry, or native shader uniform interface changes.",
-          "tests": [
-            "Typed floating, signed and unsigned inputs through the actual vertex descriptor, including ZeroW",
-            "Native position/depth and half-screen guest clipping, interpolated color and quaternion hemispheres on mesh and compute paths",
-            "Point, fixed and variable programmable geometry position bytes, out-of-order emits and winding",
-            "Ordered retry after overflow with unchanged continuation, zero published indirect count and later successful b15 mutation"
-          ]
-        },
         {
           "id": "035-integrated-stage-consumers",
           "status": "PENDING",
@@ -2835,7 +3089,72 @@
         "ctest_skipped": 5,
         "evidence": "002/reopen-035.log",
         "ctest_evidence": "035/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/035.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "3cf8635907317a3fbd824f69f00427662f011d85480c80a354f2a9e460cbe70e"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "035-native-stage-and-geometry",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with MTL_DEBUG_LAYER=1; mesh shader support for its path",
+          "command": "zsh docs/metaliris/035/verify.sh <native-build-dir> <scratch-dir>",
+          "evidence": "035/runtime.log",
+          "reopen_when": "Physical Metal 4 device becomes visible or a vertex, object, mesh, geometry, or native shader uniform interface changes.",
+          "tests": [
+            "Typed floating, signed and unsigned inputs through the actual vertex descriptor, including ZeroW",
+            "Native position/depth and half-screen guest clipping, interpolated color and quaternion hemispheres on mesh and compute paths",
+            "Point, fixed and variable programmable geometry position bytes, out-of-order emits and winding",
+            "Ordered retry after overflow with unchanged continuation, zero published indirect count and later successful b15 mutation"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/035.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: generated GPU vertex, fixed expansion and ordered geometry oracles"
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-035-PICA-VIEWPORT-Y",
+          "trigger_owner": "068",
+          "status": "PASS",
+          "reason": "Phase 068 asymmetric guest framebuffer fixture reproduced reversed native Y coverage. The shared viewport and tiled framebuffer layout use guest Y and MSL position emission omitted the final conversion into Metal NDC.",
+          "source_sha256_before": "3cf8635907317a3fbd824f69f00427662f011d85480c80a354f2a9e460cbe70e",
+          "failure_evidence": "acceptance/current/035-viewport-before.log",
+          "affected_dependents": [
+            "058",
+            "062",
+            "068",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Symmetric draw and generated source tests did not check logical PICA Y coverage."
+          ],
+          "targeted_retests": [
+            "acceptance/current/035-viewport-after.log",
+            "acceptance/current/058-viewport-after.log",
+            "acceptance/current/062-viewport-after.log",
+            "acceptance/current/068-viewport-after.log",
+            "acceptance/current/native-viewport-retest.log",
+            "acceptance/current/dream-team-viewport-retest.log"
+          ],
+          "source_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7",
+          "actual_result": "Physical M1 verified the asymmetric guest framebuffer pixels and both winding modes with synchronous and asynchronous compilation. Native SDK and dependent geometry, pipeline, archive and rasterizer fixtures passed. The broad red output was absent in the synchronous Dream Team checkpoint retest."
+        }
+      ],
+      "evidence_files": [
+        "acceptance/current/035-viewport-before.log",
+        "acceptance/current/035-viewport-after.log",
+        "acceptance/current/058-viewport-after.log",
+        "acceptance/current/062-viewport-after.log",
+        "acceptance/current/068-viewport-after.log",
+        "acceptance/current/native-viewport-retest.log",
+        "acceptance/current/dream-team-viewport-retest.log"
+      ]
     },
     {
       "id": "036",
@@ -2892,19 +3211,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "036-d24s8-native-copy",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation and X32_Stencil8 view support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 036 <native-build-dir> <scratch-dir>",
-          "evidence": "036/runtime.log",
-          "reopen_when": "First process-visible Metal 4 GPU, or on depth/stencil view, copy-region or host packaging change.",
-          "tests": [
-            "Run from actual Depth32Float_Stencil8 native attachment through its X32_Stencil8 view into RGBA8Unorm",
-            "Verify expected seven asymmetric byte/depth endpoints, 7x5 offset region, last-pixel 1x1, overdispatch and all untouched sentinels",
-            "Zero extent and origins near u32 maximum preserve destination"
-          ]
-        },
-        {
           "id": "036-d24s8-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -2931,7 +3237,33 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-036.log",
         "ctest_evidence": "036/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/036.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "5aed4978a7f9018247597f3ac173b11715e64aa9914a67dc9d0c8ca7f50e9e77"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "036-d24s8-native-copy",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation and X32_Stencil8 view support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 036 <native-build-dir> <scratch-dir>",
+          "evidence": "036/runtime.log",
+          "reopen_when": "First process-visible Metal 4 GPU, or on depth/stencil view, copy-region or host packaging change.",
+          "tests": [
+            "Run from actual Depth32Float_Stencil8 native attachment through its X32_Stencil8 view into RGBA8Unorm",
+            "Verify expected seven asymmetric byte/depth endpoints, 7x5 offset region, last-pixel 1x1, overdispatch and all untouched sentinels",
+            "Zero extent and origins near u32 maximum preserve destination"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/036.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent depth/stencil byte, endpoint and copy bounds oracles PASS: exact native D24S8 byte conversion, odd/edge copy and untouched destination"
+        }
+      ]
     },
     {
       "id": "037",
@@ -2983,18 +3315,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "037-d24s8-native-multisample",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with 4x MSAA, X32_Stencil8 multisample view, and Metal API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 037 <native-build-dir> <scratch-dir>",
-          "evidence": "037/runtime.log",
-          "reopen_when": "First compatible device, or on sample qualifiers, stencil view format, pipeline load/store or offset changes.",
-          "tests": [
-            "Render four known depth/stencil samples in each D32F/S8 pixel and verify exact distinct RGBA8 bytes at that same sample",
-            "Check resolved average {100,93,106,120}; verify 7x5 shifted subregion, 1x1 far-edge, invalid origins and every untouched neighbor"
-          ]
-        },
-        {
           "id": "037-d24s8-multisample-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -3019,7 +3339,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-037.log",
         "ctest_evidence": "037/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/037.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "c244e39a96ccc31da9be36e8b99367816c0e299cb3952e32a28f38b48a644047"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "037-d24s8-native-multisample",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with 4x MSAA, X32_Stencil8 multisample view, and Metal API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 037 <native-build-dir> <scratch-dir>",
+          "evidence": "037/runtime.log",
+          "reopen_when": "First compatible device, or on sample qualifiers, stencil view format, pipeline load/store or offset changes.",
+          "tests": [
+            "Render four known depth/stencil samples in each D32F/S8 pixel and verify exact distinct RGBA8 bytes at that same sample",
+            "Check resolved average {100,93,106,120}; verify 7x5 shifted subregion, 1x1 far-edge, invalid origins and every untouched neighbor"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/037.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent MSAA sample, resolve byte and rectangle oracle PASS: exact retained multisample byte identities, resolved values and guard pixels"
+        }
+      ]
     },
     {
       "id": "038",
@@ -3065,18 +3410,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "038-fullscreen-native-viewport",
-          "status": "PENDING",
-          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with MTL_DEBUG_LAYER=1 and shared RGBA16Float",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 038 <native-build-dir> <scratch-dir>",
-          "evidence": "038/runtime.log",
-          "reopen_when": "First Metal 4 device usable by this process; rerun on viewport convention, transform ABI or varying interface change.",
-          "tests": [
-            "Measure full coverage over a 7x5 viewport with nonzero origin and inset 4x3 scissor",
-            "Identity, reversed/scaled and zero scale transforms at every pixel including edges; exterior sentinels remain unchanged"
-          ]
-        },
-        {
           "id": "038-fullscreen-utility-clients",
           "status": "PENDING",
           "dependency_owners": [
@@ -3109,7 +3442,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-038.log",
         "ctest_evidence": "038/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/038.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "9460ae0544bdd423a38d925c657a1bf32278255d5c74104fcc0f3aafc6d6c3ef"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "038-fullscreen-native-viewport",
+          "status": "PASS",
+          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with MTL_DEBUG_LAYER=1 and shared RGBA16Float",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 038 <native-build-dir> <scratch-dir>",
+          "evidence": "038/runtime.log",
+          "reopen_when": "First Metal 4 device usable by this process; rerun on viewport convention, transform ABI or varying interface change.",
+          "tests": [
+            "Measure full coverage over a 7x5 viewport with nonzero origin and inset 4x3 scissor",
+            "Identity, reversed/scaled and zero scale transforms at every pixel including edges; exterior sentinels remain unchanged"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/038.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent full-screen triangle viewport and affine texture oracle PASS: native full viewport coverage, restricted scissor and top-left UV"
+        }
+      ]
     },
     {
       "id": "039",
@@ -3156,18 +3514,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "039-native-bicubic-pixels",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with Metal API validation and RGBA8Unorm",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 039 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "039/runtime.log",
-          "reopen_when": "First usable native device, or a filter input, sampler, varying, or output precision change.",
-          "tests": [
-            "Pair actual 038 and 039 stages and compare 9x7 RGBA pixel outputs to the independent 16-tap 5x3 B-spline reference",
-            "Reversed/cross-boundary UV and 1x1 clamp-to-edge; alpha and all color channels verified"
-          ]
-        },
-        {
           "id": "039-native-bicubic-consumer",
           "status": "PENDING",
           "dependency_owners": [
@@ -3193,7 +3539,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-039.log",
         "ctest_evidence": "039/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/039.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "19f16f0e8ed2311b57083b980735275c0415683d4920c8a4157ee7eb89173de7"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "039-native-bicubic-pixels",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with Metal API validation and RGBA8Unorm",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 039 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "039/runtime.log",
+          "reopen_when": "First usable native device, or a filter input, sampler, varying, or output precision change.",
+          "tests": [
+            "Pair actual 038 and 039 stages and compare 9x7 RGBA pixel outputs to the independent 16-tap 5x3 B-spline reference",
+            "Reversed/cross-boundary UV and 1x1 clamp-to-edge; alpha and all color channels verified"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/039.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent direct 16-tap bicubic oracle and all four channel checks PASS: native bicubic pixels match the direct separable 16-tap oracle"
+        }
+      ]
     },
     {
       "id": "040",
@@ -3240,18 +3611,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "040-native-mmpx-quadrants",
-          "status": "PENDING",
-          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 040 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "040/runtime.log",
-          "reopen_when": "First native Metal 4 device or any MMPX sampling, quadrant, alpha or varying change.",
-          "tests": [
-            "Four mirrored corner blends, ordered horizontal continuation and alpha-weighted luma for all RGBA components",
-            "Direct 7x7 palette texture and every central quadrant of its 2x output, plus 1x1 constant out-of-range clamped UV"
-          ]
-        },
-        {
           "id": "040-native-mmpx-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -3277,7 +3636,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-040.log",
         "ctest_evidence": "040/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/040.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "f0beb7e9634186f24363114ab1c25fab2a03ebe092ecf3d28386010f9006dda1"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "040-native-mmpx-quadrants",
+          "status": "PASS",
+          "environment": "Metal 4 Apple Silicon GPU on macOS 26+ with API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 040 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "040/runtime.log",
+          "reopen_when": "First native Metal 4 device or any MMPX sampling, quadrant, alpha or varying change.",
+          "tests": [
+            "Four mirrored corner blends, ordered horizontal continuation and alpha-weighted luma for all RGBA components",
+            "Direct 7x7 palette texture and every central quadrant of its 2x output, plus 1x1 constant out-of-range clamped UV"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/040.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: MMPX directional palette, ordered continuation and alpha-luma byte oracles PASS: native MMPX quadrants, exact palette blends and clamped edges"
+        }
+      ]
     },
     {
       "id": "041",
@@ -3324,18 +3708,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "041-native-refine-pixels",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with Metal API validation and R16Float filtering",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 041 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "041/runtime.log",
-          "reopen_when": "First usable native GPU or change to source offset, luma threshold, blending or phase stage interface.",
-          "tests": [
-            "Select each of eight directional kernels given independent RGBA8 and R16Float inputs of different sizes",
-            "Verify strict threshold immediately above/below, equal/overlapping direction priority and expected alpha/center fallback"
-          ]
-        },
-        {
           "id": "041-native-anime4k-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -3377,6 +3749,31 @@
             "041/reopen-044-source-notice.log"
           ],
           "source_sha256_after": "89c61868e5eebb8febaad755fa8e9b9a793da7542ea7dd63fcfe0a5ab2782b45"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/041.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "89c61868e5eebb8febaad755fa8e9b9a793da7542ea7dd63fcfe0a5ab2782b45"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "041-native-refine-pixels",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with Metal API validation and R16Float filtering",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 041 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "041/runtime.log",
+          "reopen_when": "First usable native GPU or change to source offset, luma threshold, blending or phase stage interface.",
+          "tests": [
+            "Select each of eight directional kernels given independent RGBA8 and R16Float inputs of different sizes",
+            "Verify strict threshold immediately above/below, equal/overlapping direction priority and expected alpha/center fallback"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/041.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent eight-direction refinement, RGBA weights and threshold oracle PASS: native refinement selects each direction and preserves threshold fallbacks"
         }
       ]
     },
@@ -3425,18 +3822,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "042-native-scaleforce-pixels",
-          "status": "PENDING",
-          "environment": "Process-visible Metal 4 Apple Silicon GPU on macOS 26+ with Metal API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 042 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "042/runtime.log",
-          "reopen_when": "First usable device or change to ScaleForce distance, signed fractional tap offsets, sampler or varying.",
-          "tests": [
-            "Compare all four channels for 5x3 asymmetric color and alpha edges upscaled to 9x7 against scalar double oracle",
-            "Transparent and flat center fallback, signed modf near first/last texel, reversed and unclamped UV guards"
-          ]
-        },
-        {
           "id": "042-native-scaleforce-runtime",
           "status": "PENDING",
           "dependency_owners": [
@@ -3475,6 +3860,31 @@
             "042/reopen-044-source-notice.log"
           ],
           "source_sha256_after": "3bc2224b03dcbccf28f565fc44ff787f81e3e27e4d8249863c48f112fca8e70f"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/042.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "3bc2224b03dcbccf28f565fc44ff787f81e3e27e4d8249863c48f112fca8e70f"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "042-native-scaleforce-pixels",
+          "status": "PASS",
+          "environment": "Process-visible Metal 4 Apple Silicon GPU on macOS 26+ with Metal API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 042 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "042/runtime.log",
+          "reopen_when": "First usable device or change to ScaleForce distance, signed fractional tap offsets, sampler or varying.",
+          "tests": [
+            "Compare all four channels for 5x3 asymmetric color and alpha edges upscaled to 9x7 against scalar double oracle",
+            "Transparent and flat center fallback, signed modf near first/last texel, reversed and unclamped UV guards"
+          ],
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/042.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent ScaleForce edge, alpha and signed cubic coordinate oracles PASS: native ScaleForce contrast and skip branches match RGBA output oracles"
         }
       ]
     },
@@ -3523,17 +3933,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "043-native-tex-coordinate-pixels",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with API validation and native half-float RGBA",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 043 <native-build-dir> <scratch-dir>",
-          "evidence": "043/runtime.log",
-          "reopen_when": "A usable Metal 4 device becomes available or after changing winding, primitive topology, sample-center or varying conventions.",
-          "tests": [
-            "Render unindexed four-corner strip into 9x7 and 1x1, checking every UV, no cracks, top-left orientation and exact full coverage"
-          ]
-        },
-        {
           "id": "043-native-tex-coordinate-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -3559,7 +3958,31 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-043.log",
         "ctest_evidence": "043/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/043.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "a205c24f3a61c57120387dded341743c39eca148222bd8c8428fa7dac42002f5"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "043-native-tex-coordinate-pixels",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 on macOS 26+ with API validation and native half-float RGBA",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 043 <native-build-dir> <scratch-dir>",
+          "evidence": "043/runtime.log",
+          "reopen_when": "A usable Metal 4 device becomes available or after changing winding, primitive topology, sample-center or varying conventions.",
+          "tests": [
+            "Render unindexed four-corner strip into 9x7 and 1x1, checking every UV, no cracks, top-left orientation and exact full coverage"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/043.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent triangle-strip corner, orientation and pixel-center oracle PASS: native normalized strip UV, full coverage and continuous interpolation"
+        }
+      ]
     },
     {
       "id": "044",
@@ -3616,22 +4039,10 @@
           "status": "PASS"
         }
       ],
-      "source_sha256_after": "3bd969c3005e7badf7b61fcb7d338832c6a989ca62541c9c8221a1b89db0d82f",
+      "source_sha256_after": "483936f28a75ef19d079dc5408da43126e3b2a6d3291cc3722a3e6939cde41b2",
       "owned_implementation_complete": true,
-      "interface_version": 1,
+      "interface_version": 2,
       "pending_tests": [
-        {
-          "id": "044-native-x-gradient",
-          "status": "PENDING",
-          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+ with API validation and RG16Float render/read support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 044 <native-build-dir> <scratch-dir> <tex-coord-native-library>",
-          "evidence": "044/runtime.log",
-          "reopen_when": "First usable GPU or on native offset, luma precision, texture format or shader binding changes.",
-          "tests": [
-            "Verify exact signed horizontal edge response and unsaturated smooth channel over odd 5x3 RGBA8 input",
-            "Check clamp-to-edge, alpha-independent white 1x1 output (0,4) and native strip interpolation"
-          ]
-        },
         {
           "id": "044-native-gradient-pass-integration",
           "status": "PENDING",
@@ -3657,7 +4068,48 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-044.log",
         "ctest_evidence": "044/ctest.log"
-      }
+      },
+      "reopenings": [
+        {
+          "id": "REOPEN-044-NEUTRAL-LUMA",
+          "trigger_owner": "release-acceptance",
+          "reason": "A physical Apple M1 returned G=3.99805 for a unit white 1x1 source, one RG16Float step below the required 4. The rounded sum of the RGB coefficients does not preserve a neutral value exactly.",
+          "status": "PASS",
+          "source_sha256_before": "3bd969c3005e7badf7b61fcb7d338832c6a989ca62541c9c8221a1b89db0d82f",
+          "failure_evidence": "acceptance/current/retest/044.log",
+          "targeted_retests": [
+            "acceptance/current/044-neutral-luma-retest.log",
+            "acceptance/current/pixel-retest/046.log",
+            "acceptance/current/pixel-retest/064.log"
+          ],
+          "source_sha256_after": "483936f28a75ef19d079dc5408da43126e3b2a6d3291cc3722a3e6939cde41b2"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/044.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "483936f28a75ef19d079dc5408da43126e3b2a6d3291cc3722a3e6939cde41b2"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "044-native-x-gradient",
+          "status": "PASS",
+          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+ with API validation and RG16Float render/read support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 044 <native-build-dir> <scratch-dir> <tex-coord-native-library>",
+          "evidence": "044/runtime.log",
+          "reopen_when": "First usable GPU or on native offset, luma precision, texture format or shader binding changes.",
+          "tests": [
+            "Verify exact signed horizontal edge response and unsaturated smooth channel over odd 5x3 RGBA8 input",
+            "Check clamp-to-edge, alpha-independent white 1x1 output (0,4) and native strip interpolation"
+          ],
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/044.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent X gradient signed, smooth and alpha-independent luma oracle PASS: native X gradient signed and unsaturated RG16Float pixels"
+        }
+      ]
     },
     {
       "id": "045",
@@ -3704,18 +4156,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "045-native-xbrz-pixels",
-          "status": "PENDING",
-          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+, MTL_DEBUG_LAYER=1 and RGBA8Unorm",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 045 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "045/runtime.log",
-          "reopen_when": "First native GPU or a change to texel-center, color comparison, scaling or branch conditions.",
-          "tests": [
-            "All four dominant and four normal rounded alpha-only corner patterns, 1x, 2x and 4x, matching independently computed smoothstep output",
-            "Constant 1x1 clamped border with reversed normalized UV, odd 9x7 and non-integral scale"
-          ]
-        },
-        {
           "id": "045-native-xbrz-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -3741,7 +4181,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-045.log",
         "ctest_evidence": "045/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/045.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "4800746131cb264ecd5187af43cc4962c4a61991b691c7cf464c7fa45d47103f"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "045-native-xbrz-pixels",
+          "status": "PASS",
+          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+, MTL_DEBUG_LAYER=1 and RGBA8Unorm",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 045 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "045/runtime.log",
+          "reopen_when": "First native GPU or a change to texel-center, color comparison, scaling or branch conditions.",
+          "tests": [
+            "All four dominant and four normal rounded alpha-only corner patterns, 1x, 2x and 4x, matching independently computed smoothstep output",
+            "Constant 1x1 clamped border with reversed normalized UV, odd 9x7 and non-integral scale"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/045.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent xBRZ diagonal, rounded mask and free-scale alpha oracles PASS: native xBRZ directional, rounded, scale and clamped-edge pixels"
+        }
+      ]
     },
     {
       "id": "046",
@@ -3790,19 +4255,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "046-native-y-gradient",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation, RG16Float filtering and R16Float render support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 046 <native-build-dir> <scratch-dir> <tex-coord-library> <x-gradient-library>",
-          "evidence": "046/runtime.log",
-          "reopen_when": "First usable Metal 4 hardware or changes to gradient channel order, slot, resource tracking and render format.",
-          "tests": [
-            "Compute signed scalar values from independent 5x3 RG16Float input, including edges and negative outputs",
-            "Read the actual X-gradient render output directly on the same scheduler and verify y output against the independently rounded X oracle",
-            "Verify 9x7 destination for the 1x1 constant input without normalization clamp"
-          ]
-        },
-        {
           "id": "046-native-gradient-refine-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -3827,7 +4279,33 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-046.log",
         "ctest_evidence": "046/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/046.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "ba140819b36bb26210b1d1d1c1b0def1db3b9ea738b801b8f4a36d3284e8384d"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "046-native-y-gradient",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation, RG16Float filtering and R16Float render support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 046 <native-build-dir> <scratch-dir> <tex-coord-library> <x-gradient-library>",
+          "evidence": "046/runtime.log",
+          "reopen_when": "First usable Metal 4 hardware or changes to gradient channel order, slot, resource tracking and render format.",
+          "tests": [
+            "Compute signed scalar values from independent 5x3 RG16Float input, including edges and negative outputs",
+            "Read the actual X-gradient render output directly on the same scheduler and verify y output against the independently rounded X oracle",
+            "Verify 9x7 destination for the 1x1 constant input without normalization clamp"
+          ],
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/046.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent vertical gradient norm, negative range and full X/Y oracle PASS: exact native X-to-Y intermediate and signed R16Float output checks"
+        }
+      ]
     },
     {
       "id": "047",
@@ -3876,18 +4354,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "047-native-aspect-blit",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with shader stencil reference and distinct unsigned X32_Stencil8 view support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 047 <native-build-dir> <scratch-dir> <full-screen-native-library>",
-          "evidence": "047/runtime.log",
-          "reopen_when": "A Metal 4 GPU becomes visible, or depth/stencil view, nearest coordinate or stage output changes.",
-          "tests": [
-            "5x3 native D32F/S8 input to 9x7 native D32F/S8 destination under partial scissor; verify exact depth bits and S8",
-            "Reversed and clamped UV, near/far stencil 0 and 255, pass retention and every untouched neighbor"
-          ]
-        },
-        {
           "id": "047-native-aspect-consumer",
           "status": "PENDING",
           "dependency_owners": [
@@ -3913,7 +4379,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-047.log",
         "ctest_evidence": "047/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/047.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "29722ac991739650c606e8b47862cce300484a8a3cb0562651e299264a8c8fe6"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "047-native-aspect-blit",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with shader stencil reference and distinct unsigned X32_Stencil8 view support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 047 <native-build-dir> <scratch-dir> <full-screen-native-library>",
+          "evidence": "047/runtime.log",
+          "reopen_when": "A Metal 4 GPU becomes visible, or depth/stencil view, nearest coordinate or stage output changes.",
+          "tests": [
+            "5x3 native D32F/S8 input to 9x7 native D32F/S8 destination under partial scissor; verify exact depth bits and S8",
+            "Reversed and clamped UV, near/far stencil 0 and 255, pass retention and every untouched neighbor"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/047.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent nearest depth/stencil offsets, clamped endpoints and scissor oracle PASS: native exact depth/stencil words and untouched scissor neighbors"
+        }
+      ]
     },
     {
       "id": "048",
@@ -3954,17 +4445,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "048-native-cursor-color",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 048 <native-build-dir> <scratch-dir>",
-          "evidence": "048/runtime.log",
-          "reopen_when": "First usable native GPU, or change to color blend or cursor pipeline.",
-          "tests": [
-            "Exact odd 11x7 RGBA8 RGB complement and opaque alpha, double overlap with restored RGB, untouched exterior"
-          ]
-        },
-        {
           "id": "048-native-cursor-pairing",
           "status": "PENDING",
           "dependency_owners": [
@@ -3988,7 +4468,31 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-048.log",
         "ctest_evidence": "048/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/048.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "c56afe648590ca6fda21fc1babc5a9b7c6ffe619948bafc6eaf87748c16f3ef3"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "048-native-cursor-color",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 048 <native-build-dir> <scratch-dir>",
+          "evidence": "048/runtime.log",
+          "reopen_when": "First usable native GPU, or change to color blend or cursor pipeline.",
+          "tests": [
+            "Exact odd 11x7 RGBA8 RGB complement and opaque alpha, double overlap with restored RGB, untouched exterior"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/048.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent cursor invert, overlap and untouched color oracle PASS: exact native cursor invert, overlap and exterior pixels"
+        }
+      ]
     },
     {
       "id": "049",
@@ -4032,18 +4536,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "049-native-cursor-vertex",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with Metal API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 049 <native-build-dir> <scratch-dir> <cursor-fragment-library>",
-          "evidence": "049/runtime.log",
-          "reopen_when": "First usable Apple GPU or a cursor stream format, vertex start, coordinate or blending change.",
-          "tests": [
-            "Run actual 048 fragment and 049 native float2 stream with first vertex 3 and all 12 vertices",
-            "Odd 11x7 coverage, correct top-left alignment, both bars, center overlap, exact colors/alpha and unchanged exterior"
-          ]
-        },
-        {
           "id": "049-native-cursor-renderer-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -4066,7 +4558,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-049.log",
         "ctest_evidence": "049/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/049.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "75e9823fa7f4eebd62d255817e23aee61459019a7f6f0409e76a0e06385f7eaf"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "049-native-cursor-vertex",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with Metal API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 049 <native-build-dir> <scratch-dir> <cursor-fragment-library>",
+          "evidence": "049/runtime.log",
+          "reopen_when": "First usable Apple GPU or a cursor stream format, vertex start, coordinate or blending change.",
+          "tests": [
+            "Run actual 048 fragment and 049 native float2 stream with first vertex 3 and all 12 vertices",
+            "Odd 11x7 coverage, correct top-left alignment, both bars, center overlap, exact colors/alpha and unchanged exterior"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/049.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent cursor position, packed float2 stream and order oracle PASS: exact native cursor vertex/blend at nonzero vertex start"
+        }
+      ]
     },
     {
       "id": "050",
@@ -4123,18 +4640,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "050-native-depth-readback",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+, Metal API validation and X32_Stencil8 read support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 050 <native-build-dir> <scratch-dir>",
-          "evidence": "050/runtime.log",
-          "reopen_when": "First usable native device or any packing, stride, aspect, staging range or retirement change.",
-          "tests": [
-            "Exact D24S8 packed words for seven endpoints and asymmetric stencil values, 7x5 odd copy and 1x1 edge",
-            "Nonzero GPU base offset, 11-word padded rows, shortened capacity, invalid stride, zero extent and overflowing origin preserve all guards"
-          ]
-        },
-        {
           "id": "050-native-depth-readback-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -4160,7 +4665,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-050.log",
         "ctest_evidence": "050/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/050.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "66a8cf48a3c20b92336fcf419789403f89860cd2d26ad86a925ac68a0263ae54"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "050-native-depth-readback",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+, Metal API validation and X32_Stencil8 read support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 050 <native-build-dir> <scratch-dir>",
+          "evidence": "050/runtime.log",
+          "reopen_when": "First usable native device or any packing, stride, aspect, staging range or retirement change.",
+          "tests": [
+            "Exact D24S8 packed words for seven endpoints and asymmetric stencil values, 7x5 odd copy and 1x1 edge",
+            "Nonzero GPU base offset, 11-word padded rows, shortened capacity, invalid stride, zero extent and overflowing origin preserve all guards"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/050.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent D24 truncation, stencil packing, row stride and capacity oracles PASS: exact native D24S8 packed words and guard regions"
+        }
+      ]
     },
     {
       "id": "051",
@@ -4207,18 +4737,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "051-native-screen-selection",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation and native texture binding",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 051 <native-build-dir> <scratch-dir>",
-          "evidence": "051/runtime.log",
-          "reopen_when": "First Metal 4 device usable by the process or any presentation argument ABI or UV changes.",
-          "tests": [
-            "Validate all three distinct 5x3 screen textures drawn into 9x7 with exact native RGBA",
-            "Reject negative/out-of-range indices without resource access and preserve left-eye selection for unrelated stereo fields"
-          ]
-        },
-        {
           "id": "051-native-present-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -4247,7 +4765,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-051.log",
         "ctest_evidence": "051/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/051.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "e970a003499db9d13fc0af64feea7f763c70ac6da3c097dd2d45dbb481818e3b"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "051-native-screen-selection",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with API validation and native texture binding",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 051 <native-build-dir> <scratch-dir>",
+          "evidence": "051/runtime.log",
+          "reopen_when": "First Metal 4 device usable by the process or any presentation argument ABI or UV changes.",
+          "tests": [
+            "Validate all three distinct 5x3 screen textures drawn into 9x7 with exact native RGBA",
+            "Reject negative/out-of-range indices without resource access and preserve left-eye selection for unrelated stereo fields"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/051.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent three-screen RGBA selection, bounds and odd-pixel oracle PASS: exact native RGB/alpha for all three screen views and invalid selectors"
+        }
+      ]
     },
     {
       "id": "052",
@@ -4295,18 +4838,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "052-native-vertex-pair",
-          "status": "PENDING",
-          "environment": "Process-visible Metal 4 Apple Silicon GPU on macOS 26+ with Metal API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 052 <native-build-dir> <scratch-dir> <present-fragment-library>",
-          "evidence": "052/runtime.log",
-          "reopen_when": "First usable native device or when present stage ABI, buffer selection or coordinate transform changes.",
-          "tests": [
-            "Actual vertex and plain fragment pair, nonzero first vertex and packed 16-byte stream with affine pixel-to-native clip transform",
-            "Odd 9x7 output edge coverage, reversed UV, alternate translation, matrix-generated z/w ignored and every exterior pixel preserved"
-          ]
-        },
-        {
           "id": "052-native-layout-consumers",
           "status": "PENDING",
           "dependency_owners": [
@@ -4332,7 +4863,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-052.log",
         "ctest_evidence": "052/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/052.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "f54eb9d4ad2685c35f477e632282c1bf802cf45178e89738230ab1cd56925807"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "052-native-vertex-pair",
+          "status": "PASS",
+          "environment": "Process-visible Metal 4 Apple Silicon GPU on macOS 26+ with Metal API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 052 <native-build-dir> <scratch-dir> <present-fragment-library>",
+          "evidence": "052/runtime.log",
+          "reopen_when": "First usable native device or when present stage ABI, buffer selection or coordinate transform changes.",
+          "tests": [
+            "Actual vertex and plain fragment pair, nonzero first vertex and packed 16-byte stream with affine pixel-to-native clip transform",
+            "Odd 9x7 output edge coverage, reversed UV, alternate translation, matrix-generated z/w ignored and every exterior pixel preserved"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/052.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent presentation transform, odd rectangle, UV and layout oracle PASS: native strided present vertex, orientation and transformed output pixels"
+        }
+      ]
     },
     {
       "id": "053",
@@ -4381,18 +4937,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "053-native-anaglyph-output",
-          "status": "PENDING",
-          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with MTL_DEBUG_LAYER=1 and RGBA16Float color target support",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 053 <native-build-dir> <scratch-dir> <present-vertex-library>",
-          "evidence": "053/runtime.log",
-          "reopen_when": "First usable native GPU or an anaglyph matrix, shader layout, target conversion or eye-selection change.",
-          "tests": [
-            "Native 7x5 stereo draws for seven eye pairs including invalid and repeated selectors",
-            "Exact left alpha and signed/above-normalized output against independent double projection; normalized target clamps by format"
-          ]
-        },
-        {
           "id": "053-native-anaglyph-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -4416,7 +4960,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-053.log",
         "ctest_evidence": "053/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/053.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "908bf1760b5238d5b1322e3e98cc8ef6f653e7c9cab1af6842697449038a8be4"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "053-native-anaglyph-output",
+          "status": "PASS",
+          "environment": "Process-visible Apple Silicon Metal 4 GPU on macOS 26+ with MTL_DEBUG_LAYER=1 and RGBA16Float color target support",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 053 <native-build-dir> <scratch-dir> <present-vertex-library>",
+          "evidence": "053/runtime.log",
+          "reopen_when": "First usable native GPU or an anaglyph matrix, shader layout, target conversion or eye-selection change.",
+          "tests": [
+            "Native 7x5 stereo draws for seven eye pairs including invalid and repeated selectors",
+            "Exact left alpha and signed/above-normalized output against independent double projection; normalized target clamps by format"
+          ],
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/053.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent Dubois channel projection, signed range and left-alpha oracle PASS: native normalized and signed half-float anaglyph pixel outputs"
+        }
+      ]
     },
     {
       "id": "054",
@@ -4465,18 +5034,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "id": "054-native-interlaced-output",
-          "status": "PENDING",
-          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+ with API validation",
-          "command": "zsh docs/metaliris/verify_host_shader.sh 054 <native-build-dir> <scratch-dir> <present-vertex-library>",
-          "evidence": "054/runtime.log",
-          "reopen_when": "First usable Apple GPU or a change to eye parity, UV axis, texture selection or uniform layout.",
-          "tests": [
-            "Actual 052/054 pair on odd 9x7, rotated and nonrotated UV, every left/right/parity combination, negative coordinates and invalid selected eye",
-            "Check all four channels, normal/reversed interlacing and exact signed selector behavior"
-          ]
-        },
-        {
           "id": "054-native-interlaced-integration",
           "status": "PENDING",
           "dependency_owners": [
@@ -4500,7 +5057,32 @@
         "ctest_skipped": 5,
         "evidence": "003/reopen-054.log",
         "ctest_evidence": "054/ctest.log"
-      }
+      },
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/054.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "bdf8265375f027b6a8c5da738b2c305375d7f42ff315864a1d8b8e0d10a08a33"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "id": "054-native-interlaced-output",
+          "status": "PASS",
+          "environment": "Process-visible Metal 4 Apple Silicon on macOS 26+ with API validation",
+          "command": "zsh docs/metaliris/verify_host_shader.sh 054 <native-build-dir> <scratch-dir> <present-vertex-library>",
+          "evidence": "054/runtime.log",
+          "reopen_when": "First usable Apple GPU or a change to eye parity, UV axis, texture selection or uniform layout.",
+          "tests": [
+            "Actual 052/054 pair on odd 9x7, rotated and nonrotated UV, every left/right/parity combination, negative coordinates and invalid selected eye",
+            "Check all four channels, normal/reversed interlacing and exact signed selector behavior"
+          ],
+          "actual_evidence": [
+            "acceptance/current/hardware/054.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS: independent signed interlace parity, rotation and eye selection oracle PASS: native normal/reverse parity with rotated and signed UV and exact RGBA"
+        }
+      ]
     },
     {
       "id": "055",
@@ -4645,16 +5227,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "environment": "Physical Apple Silicon Metal 4 device visible to this macOS 26+ process (MTLCreateSystemDefaultDevice() nonnil), with Metal API validation enabled",
-          "tests": [
-            "Compile MSL4 at runtime using both synchronous and callback-based native MTL4Compiler paths",
-            "Load the actual offline MetalLib from bytes and check its entry point",
-            "Dispatch each of the three resulting pipelines and read back exact 0x4d534c34 through an untracked shared buffer",
-            "Verify actual native SDK compile error diagnostics for invalid MSL, clean validation and canceled late callbacks"
-          ],
-          "reopen_when": "A physical Metal 4 GPU becomes visible or a compiler, device or lifetime change alters the native fixture"
-        },
-        {
           "dependency": "058, 060, 062, 091",
           "tests": [
             "Native downstream pipeline publication, cache rehydration and title switching in the integrated renderer"
@@ -4686,6 +5258,30 @@
           ],
           "source_sha256_after": "0ea1ee66fa567fa5d4b9d40c804374a123dd65310cef84cb8157fd165c066fdd",
           "interface_version_after": 2
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/056.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "0ea1ee66fa567fa5d4b9d40c804374a123dd65310cef84cb8157fd165c066fdd"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple Silicon Metal 4 device visible to this macOS 26+ process (MTLCreateSystemDefaultDevice() nonnil), with Metal API validation enabled",
+          "tests": [
+            "Compile MSL4 at runtime using both synchronous and callback-based native MTL4Compiler paths",
+            "Load the actual offline MetalLib from bytes and check its entry point",
+            "Dispatch each of the three resulting pipelines and read back exact 0x4d534c34 through an untracked shared buffer",
+            "Verify actual native SDK compile error diagnostics for invalid MSL, clean validation and canceled late callbacks"
+          ],
+          "reopen_when": "A physical Metal 4 GPU becomes visible or a compiler, device or lifetime change alters the native fixture",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/hardware/056.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS native compiler descriptor serializer attachment and default ABI PASS isolated host queue and SDK contracts using test-only completion controls PASS live native shader compiler and embedded binary execution"
         }
       ]
     },
@@ -4757,7 +5353,7 @@
         "055",
         "056"
       ],
-      "source_sha256_after": "721c92b69c6efb463c4a6c94cfcf7e6a0269d2676c94dd3a5a7d7f47319cdbb6",
+      "source_sha256_after": "6461350e17c6c3600b2cd33af0d63e2b576b8ae16b41d7dce75d455a34daba9d",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
@@ -4787,7 +5383,11 @@
         "057/header.log",
         "057/dependency.log",
         "057/pica.log",
-        "057/ctest.log"
+        "057/ctest.log",
+        "acceptance/current/057-viewport-cache-after.log",
+        "acceptance/current/060-viewport-cache-after.log",
+        "acceptance/current/062-viewport-cache-after.log",
+        "acceptance/current/native-viewport-cache-after.log"
       ],
       "reopenings": [
         {
@@ -4807,6 +5407,28 @@
           ],
           "source_sha256_after": "721c92b69c6efb463c4a6c94cfcf7e6a0269d2676c94dd3a5a7d7f47319cdbb6",
           "interface_version_after": 2
+        },
+        {
+          "id": "REOPEN-057-NATIVE-VIEWPORT-CACHE-EPOCH",
+          "trigger_owner": "035",
+          "reason": "Phase 035 changed the guest-to-Metal raster-position contract. The same-revision corrected and uncorrected builds shared a native disk-cache scope.",
+          "source_sha256_before": "3c3501ca2ee2d7195a43b0156a9b095c040202c730c7a32ca8b1ca4e83e07cfa",
+          "status": "PASS",
+          "affected_dependents": [
+            "059",
+            "060",
+            "061",
+            "062"
+          ],
+          "failure_evidence": "acceptance/current/057-viewport-cache-before.log",
+          "targeted_retests": [
+            "acceptance/current/057-viewport-cache-after.log",
+            "acceptance/current/060-viewport-cache-after.log",
+            "acceptance/current/062-viewport-cache-after.log",
+            "acceptance/current/native-viewport-cache-after.log"
+          ],
+          "source_sha256_after": "6461350e17c6c3600b2cd33af0d63e2b576b8ae16b41d7dce75d455a34daba9d",
+          "actual_result": "The compiled native header uses epoch 2. The old epoch 1 record was rejected and left unchanged. Physical M1 passed current-epoch native archive creation, cold/warm replay, corrupted-archive recovery and deterministic readback. The scope digest includes the epoch."
         }
       ]
     },
@@ -4877,22 +5499,10 @@
         "056",
         "057"
       ],
-      "source_sha256_after": "666d3ddba321c4012480661ba3d1077ed2687f00fe766dd222cd51b678ab345d",
+      "source_sha256_after": "79b75e84bbb381dd661dde57f9fc5aa37adf9a78dde34658eb36a84b4bfba247",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
-        {
-          "environment": "Physical Apple Silicon Metal 4 GPU visible to a macOS 26+ process, Metal API validation enabled, 4x multisample and mesh support for the complete matrix",
-          "tests": [
-            "Run docs/metaliris/058/verify.sh with a visible Metal 4 device",
-            "Compare 4x4 render readback from synchronous vertex, asynchronously compiled compute-expanded render bundle and 4x mesh/object render to independent per-channel RGBA expectations",
-            "Prove the two-pass masked stencil transition from 0x30 to 0x3a, exact depth replay and clipped scissor with color output",
-            "Dispatch the native renderless kernel and both compiled expansion stages with the stage-scoped barrier, then read back the exact value 42",
-            "Verify masked feedback variants, both PICA cull modes under both orientations and depth/stencil logic against the associated Phase 033/035 fixtures",
-            "Construct a real MTL4 pipeline archive then test hot load, invalid archive recovery and stale shader/title/device callbacks"
-          ],
-          "reopen_when": "A Metal 4 device becomes visible, or depth/stencil render semantics, mesh requirements, compiler paths or hardware change"
-        },
         {
           "dependency": "060, 062, 068, 091",
           "tests": [
@@ -4907,7 +5517,16 @@
         "058/runtime.log",
         "058/dependency.log",
         "002/reopen-058.log",
-        "058/ctest.log"
+        "058/ctest.log",
+        "acceptance/current/dream-team-async-crash.log",
+        "acceptance/current/062-async-cache-combination.log",
+        "acceptance/current/056-async-capture-after.log",
+        "acceptance/current/058-async-capture-after.log",
+        "acceptance/current/060-async-capture-after.log",
+        "acceptance/current/062-async-capture-after.log",
+        "acceptance/current/068-async-capture-after.log",
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/dream-team-async-capture-retest.log"
       ],
       "reopenings": [
         {
@@ -4927,6 +5546,61 @@
           ],
           "source_sha256_after": "666d3ddba321c4012480661ba3d1077ed2687f00fe766dd222cd51b678ab345d",
           "interface_version_after": 2
+        },
+        {
+          "id": "REOPEN-058-ASYNC-ARCHIVE-CAPTURE",
+          "trigger_owner": "062/091",
+          "status": "PASS",
+          "reason": "The real title crashes inside Metal compiler callback serialization when a native binary dataset is captured. Both compute and render requests reproduce the failure. Safe native pipeline creation on the bounded worker is verified as a diagnostic path.",
+          "source_sha256_before": "810d01efb7e3b2ff630c5881fb3054f6b346ee5eb7e1cf8c5f609e04e235c018",
+          "failure_evidence": "acceptance/current/058-async-capture-before.log",
+          "affected_dependents": [
+            "056",
+            "060",
+            "062",
+            "068",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Synthetic and replay fixtures alone did not reproduce the Cocoa title callback capture failure."
+          ],
+          "targeted_retests": [
+            "acceptance/current/056-async-capture-after.log",
+            "acceptance/current/058-async-capture-after.log",
+            "acceptance/current/060-async-capture-after.log",
+            "acceptance/current/062-async-capture-after.log",
+            "acceptance/current/068-async-capture-after.log",
+            "acceptance/current/native-async-capture-retest.log",
+            "acceptance/current/dream-team-async-capture-retest.log"
+          ],
+          "source_sha256_after": "79b75e84bbb381dd661dde57f9fc5aa37adf9a78dde34658eb36a84b4bfba247",
+          "actual_result": "Cold and warm Dream Team title sessions rendered and shut down on Apple M1 with the 2× Spatial/split/anaglyph profile, async and disk caching enabled. A native pipeline archive was persisted and the warm session exported an 800×960 PNG. Native fixtures verified archive rehydration, asynchronous noncapturing compilation and deterministic GPU readback."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/058.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "810d01efb7e3b2ff630c5881fb3054f6b346ee5eb7e1cf8c5f609e04e235c018"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple Silicon Metal 4 GPU visible to a macOS 26+ process, Metal API validation enabled, 4x multisample and mesh support for the complete matrix",
+          "tests": [
+            "Run docs/metaliris/058/verify.sh with a visible Metal 4 device",
+            "Compare 4x4 render readback from synchronous vertex, asynchronously compiled compute-expanded render bundle and 4x mesh/object render to independent per-channel RGBA expectations",
+            "Prove the two-pass masked stencil transition from 0x30 to 0x3a, exact depth replay and clipped scissor with color output",
+            "Dispatch the native renderless kernel and both compiled expansion stages with the stage-scoped barrier, then read back the exact value 42",
+            "Verify masked feedback variants, both PICA cull modes under both orientations and depth/stencil logic against the associated Phase 033/035 fixtures",
+            "Construct a real MTL4 pipeline archive then test hot load, invalid archive recovery and stale shader/title/device callbacks"
+          ],
+          "reopen_when": "A Metal 4 device becomes visible, or depth/stencil render semantics, mesh requirements, compiler paths or hardware change",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/hardware/058.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS native pipeline worker idle boundary with an in-flight SDK callback PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping PASS native graphics and compute pipeline fixture readback"
         }
       ]
     },
@@ -5070,16 +5744,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "environment": "Physical Apple Silicon GPU visible to a macOS 26+ process with Metal 4 and Metal API Validation",
-          "tests": [
-            "Run docs/metaliris/060/verify.sh and capture a native Metal 4 compute pipeline using MTL4PipelineDataSetSerializer",
-            "Persist the real binary archive with native save API, reopen it through MTL4Archive and read exact cold and warm output 0x4d495249",
-            "Insert a malformed native binary, reject it under API validation, rebuild entirely via the current Metal 4 compiler and compare readback",
-            "Check multiple native archive captures, device/OS isolation, and archive reuse by the integrated title pipeline cache"
-          ],
-          "reopen_when": "A Metal 4 device becomes visible, or SDK serializer, architecture or cache format changes"
-        },
-        {
           "dependency": "062, 091",
           "tests": [
             "Warm up exact title recipes and capture native serializer on the active compiler, check invalid-native fallback and live title/device switching"
@@ -5092,6 +5756,30 @@
         "060/dependency.log",
         "002/reopen-060.log",
         "060/ctest.log"
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/060.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "0ca5d3724b6aae158a18ba908cda0aef8bc10bafdc0dec688e20d00d8192d061"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple Silicon GPU visible to a macOS 26+ process with Metal 4 and Metal API Validation",
+          "tests": [
+            "Run docs/metaliris/060/verify.sh and capture a native Metal 4 compute pipeline using MTL4PipelineDataSetSerializer",
+            "Persist the real binary archive with native save API, reopen it through MTL4Archive and read exact cold and warm output 0x4d495249",
+            "Insert a malformed native binary, reject it under API validation, rebuild entirely via the current Metal 4 compiler and compare readback",
+            "Check multiple native archive captures, device/OS isolation, and archive reuse by the integrated title pipeline cache"
+          ],
+          "reopen_when": "A Metal 4 device becomes visible, or SDK serializer, architecture or cache format changes",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/hardware/060.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS exact native key round trips, version/scope mismatch, recovery, checksum, truncated writes, disabled/unwritable paths and exact completion count PASS eight independent writer handles with simultaneous duplicate and unique commits PASS actual Metal 4 cold/warm pipeline bytes, native archive rejection and rebuild"
+        }
       ]
     },
     {
@@ -5272,16 +5960,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "environment": "Physical Apple Silicon Metal 4 GPU exposed to macOS 26+, Metal API Validation enabled",
-          "tests": [
-            "Run real SDK empty/title-warm cache path and cache-aware scheduler binding with sync and async compilers, then compare every fixture pixel to (191,64,128,128) within one channel rounding byte",
-            "Capture actual MTL4PipelineDataSetSerializer binary during the cacheable title compile, reload native archive, retry native compile after invalid archive and confirm uninterrupted output",
-            "Run same-sample ROG and immutable feedback textures under actual shader pipeline winding, both index widths and real guest ordered mesh-versus-compute cases",
-            "Validate descriptor slot ranges, residency, native cache lifetime on rapid title/device switches and clean API validation"
-          ],
-          "reopen_when": "A physical GPU is visible or shader, argument or cache identity changes"
-        },
-        {
           "dependency": "068, 091",
           "tests": [
             "Integrate resolved cache pipeline with full PICA draw path and verify title loader callbacks, fallback for unsupported guest program and descriptor lifetime through actual rasterization",
@@ -5298,13 +5976,39 @@
         "055/reopen-062.log",
         "056/reopen-062.log",
         "057/reopen-062.log",
-        "058/reopen-062.log"
+        "058/reopen-062.log",
+        "acceptance/current/dream-team-async-crash.log",
+        "acceptance/current/062-async-cache-combination.log"
       ],
       "controlled_reopening_owners": [
         "055",
         "056",
         "057",
         "058"
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/062.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "3e0d85defe900074b7ff12fc132d8240574588fddf907de412c8f4d9847ee164"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple Silicon Metal 4 GPU exposed to macOS 26+, Metal API Validation enabled",
+          "tests": [
+            "Run real SDK empty/title-warm cache path and cache-aware scheduler binding with sync and async compilers, then compare every fixture pixel to (191,64,128,128) within one channel rounding byte",
+            "Capture actual MTL4PipelineDataSetSerializer binary during the cacheable title compile, reload native archive, retry native compile after invalid archive and confirm uninterrupted output",
+            "Run same-sample ROG and immutable feedback textures under actual shader pipeline winding, both index widths and real guest ordered mesh-versus-compute cases",
+            "Validate descriptor slot ranges, residency, native cache lifetime on rapid title/device switches and clean API validation"
+          ],
+          "reopen_when": "A physical GPU is visible or shader, argument or cache identity changes",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/hardware/062.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures PASS live native synchronous and asynchronous title pipeline plus cached draw readback PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload"
+        }
       ]
     },
     {
@@ -5473,16 +6177,6 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "environment": "Physical Apple Silicon Metal 4 GPU visible to macOS 26+ under Metal API Validation, 4x MSAA for complete sample coverage",
-          "tests": [
-            "Run docs/metaliris/064/verify.sh on physical hardware; exercise Anime4K X/Y/refine and Bicubic/ScaleForce/xBRZ/MMPX on a 5x3 mirrored crop into a 9x7 target, compare guard and drawn pixels",
-            "Scale combined D24S8 with nearest sampling, verify exact packed RGBA at a distinct nonzero offset, and read back 5x3 depth/stencil with a 9-word odd pitch and guard words",
-            "Write four unequal per-sample depth/stencil values and verify exact individual RGBA channels, the explicit and integrated color resolve equivalence and native depth/stencil sample-zero resolve",
-            "Validate separate and aliased texture allocation lifetime, argument table residency, scoped barriers and clean API Validation"
-          ],
-          "reopen_when": "Physical Metal 4 device appears or relevant utility shader, texture ABI, attachment or lifetime state changes"
-        },
-        {
           "dependency": "066, 068",
           "tests": [
             "Integrate actual PICA surface uploads, downscaling, aliasing, mip-chain filtering, packed depth readback and sample resolve into the runtime and rasterizer"
@@ -5495,6 +6189,30 @@
         "064/dependency.log",
         "002/reopen-064.log",
         "064/ctest.log"
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/064.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "9e60aa2abea0523c3a9bcdab698be55fdf5952e691ef8bf1175eda174d896821"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple Silicon Metal 4 GPU visible to macOS 26+ under Metal API Validation, 4x MSAA for complete sample coverage",
+          "tests": [
+            "Run docs/metaliris/064/verify.sh on physical hardware; exercise Anime4K X/Y/refine and Bicubic/ScaleForce/xBRZ/MMPX on a 5x3 mirrored crop into a 9x7 target, compare guard and drawn pixels",
+            "Scale combined D24S8 with nearest sampling, verify exact packed RGBA at a distinct nonzero offset, and read back 5x3 depth/stencil with a 9-word odd pitch and guard words",
+            "Write four unequal per-sample depth/stencil values and verify exact individual RGBA channels, the explicit and integrated color resolve equivalence and native depth/stencil sample-zero resolve",
+            "Validate separate and aliased texture allocation lifetime, argument table residency, scoped barriers and clean API Validation"
+          ],
+          "reopen_when": "Physical Metal 4 device appears or relevant utility shader, texture ABI, attachment or lifetime state changes",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/064.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS live Metal 4 utility known-answer output"
+        }
       ]
     },
     {
@@ -5669,16 +6387,10 @@
         "064",
         "065"
       ],
-      "source_sha256_after": "62bde2a5aaa333572877412ecb96292844e3ab7ab666bdbbad67e3fa8fdf2514",
+      "source_sha256_after": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
-        {
-          "environment": "Physical Apple GPU exposed to arm64 macOS 26+ process, Metal 4 family, Metal API Validation; product currently returns no MTLDevice.",
-          "fixture": "066/verify.sh and 066/verify.mm",
-          "test": "Odd pitched RGBA8, RGB8, 565, 5A1, 4444, IA8, RG8, I8, D16, D24 and D24S8 roundtrips, preserved guard pixels after partial clear, overlap source snapshot, both mips, custom 7x5 BC1 (or native RGBA capability fallback) and normal allocation, sample-preserving 4x attachment, live scale change, R32 texture/atomic buffer shadow representation.",
-          "reopen_when": "Exposure of physical Metal 4 device, or targeted mismatch after a transfer, view, residency or scheduling interface change."
-        },
         {
           "environment": "Completed native rasterizer and cache consumers with a physical Metal 4 GPU, Metal API Validation enabled.",
           "fixture": "068/069 draw and guest surface integration continued from 065/066 runtime fixture",
@@ -5705,6 +6417,53 @@
           ],
           "source_sha256_after": "62bde2a5aaa333572877412ecb96292844e3ab7ab666bdbbad67e3fa8fdf2514",
           "interface_version_after": 2
+        },
+        {
+          "id": "REOPEN-066-PACKED-COLOR-LAYOUT",
+          "trigger_owner": "068/091",
+          "status": "PASS",
+          "reason": "M1 sampling with PICA alpha test returns rotated channels for RGBA4, missing opaque RGB5A1 pixels and blue instead of red for RGB565. The existing raw readback roundtrip could not reveal the mismatches because upload and download applied the same reversal.",
+          "source_sha256_before": "2a16ae3f2bab658c582e9fd8e2c1334cd19ca93d8e907ac76af72f097c3e6835",
+          "failure_evidence": "acceptance/current/066-packed-color-before.log",
+          "affected_dependents": [
+            "068",
+            "069",
+            "091"
+          ],
+          "targeted_retests": [
+            "acceptance/current/066-packed-color-after.log",
+            "acceptance/current/068-packed-color-after.log",
+            "acceptance/current/069-packed-color-after.log",
+            "acceptance/current/native-packed-color-retest.log",
+            "acceptance/current/dream-team-packed-color-retest.log"
+          ],
+          "source_sha256_after": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad",
+          "actual_result": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/pixel-retest/066.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "2a16ae3f2bab658c582e9fd8e2c1334cd19ca93d8e907ac76af72f097c3e6835"
+        },
+        {
+          "evidence": "acceptance/current/066-packed-color-after.log",
+          "source_sha256": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad",
+          "result": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria."
+        }
+      ],
+      "resolved_tests": [
+        {
+          "environment": "Physical Apple GPU exposed to arm64 macOS 26+ process, Metal 4 family, Metal API Validation; product currently returns no MTLDevice.",
+          "fixture": "066/verify.sh and 066/verify.mm",
+          "test": "Odd pitched RGBA8, RGB8, 565, 5A1, 4444, IA8, RG8, I8, D16, D24 and D24S8 roundtrips, preserved guard pixels after partial clear, overlap source snapshot, both mips, custom 7x5 BC1 (or native RGBA capability fallback) and normal allocation, sample-preserving 4x attachment, live scale change, R32 texture/atomic buffer shadow representation.",
+          "reopen_when": "Exposure of physical Metal 4 device, or targeted mismatch after a transfer, view, residency or scheduling interface change.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/pixel-retest/066.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS physical Metal texture roundtrip with odd pitches for color/depth/stencil formats PASS native alias copy, feedback view, all mips, multisample seeding, frame scale, shadow roundtrip and partial clear PASS actual custom color and normal allocation, padded native block upload and sample"
         }
       ]
     },
@@ -5914,6 +6673,13 @@
           "test": "Real guest frame handoff through stack, top/bottom sampling and retained image over cache eviction, title switch while previous draw is pending, exact shader cache callback phases and interruption recovery.",
           "reopen_when": "091 renderer integration or stale title/presentation resource failure."
         }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/068.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "6fe8599d1b4812a10ddbdd8590f41024ab1330c13e16c8c6e6746d65e598b12d"
+        }
       ]
     },
     {
@@ -5973,6 +6739,13 @@
           "fixture": "069/verify.sh uses 068/verify.mm against the real CMake native archive",
           "test": "Scissored color through the actual linked templated guest cache in synchronous and asynchronous modes. Dirty 24-bit fill across 32-byte region with sentinels, exact short copy rejection and invalidation. Overlapping cache aliases with exact source bytes, scaled dirty readback/endpoints, re-upload and reuse while an earlier draw retires.",
           "reopen_when": "Visible Metal 4 device, or display/render integration observes missing dirty bytes, stale texture reuse, unexpected fallback or inconsistent page ownership."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/069.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "1b0233ac4e2cb74887b8084a8ff2e81223a3ef9a70b4edfb91c6478c7bfdd566"
         }
       ]
     },
@@ -6049,6 +6822,13 @@
           "source_sha256_after": "09e41e79a301b194247659250e56b7c8f760a7c6e883561ef91249d72261c3be",
           "interface_version_after": 2
         }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/070.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "09e41e79a301b194247659250e56b7c8f760a7c6e883561ef91249d72261c3be"
+        }
       ]
     },
     {
@@ -6099,17 +6879,10 @@
         "023",
         "070"
       ],
-      "source_sha256_after": "35d626209c97f6a4b533eb4db2972f17e300b949cae94902fcc86242b24601b6",
+      "source_sha256_after": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d",
       "owned_implementation_complete": true,
-      "interface_version": 2,
+      "interface_version": 3,
       "pending_tests": [
-        {
-          "owner": "071",
-          "environment": "Real macOS arm64 26+ WindowServer/display session with an exposed Apple Metal 4 device and Metal API Validation. Current process returns nil MTLDevice.",
-          "fixture": "071/verify.sh and 071/verify.mm using real CAMetalLayer in a window",
-          "test": "Acquire all three drawables, observe bounded nil/backpressure, resize to 96x80 with scale 2 and 120 Hz while old drawable remains retained, reject old lease before encoding, present real clear with nonzero completion ticket then close during pending native work. Repeat immediate pacing, occlusion/uncover, headless and generation changes.",
-          "reopen_when": "Physical Metal 4 window becomes available or layer/queue/lease contract changes."
-        },
         {
           "owner": "073/077/091",
           "environment": "Production primary/secondary Metaliris frontends with live macOS display, Metal API Validation and restore-capable window manager.",
@@ -6137,6 +6910,41 @@
           ],
           "source_sha256_after": "35d626209c97f6a4b533eb4db2972f17e300b949cae94902fcc86242b24601b6",
           "interface_version_after": 2
+        },
+        {
+          "id": "REOPEN-071-DRAWABLE-LIMIT",
+          "trigger_owner": "release-acceptance",
+          "reason": "CAMetalLayer returned Ready for an extra acquisition on the Apple M1 after all three configured drawable leases were retained. The Metaliris swapchain did not enforce its own per-generation capacity.",
+          "status": "PASS",
+          "source_sha256_before": "35d626209c97f6a4b533eb4db2972f17e300b949cae94902fcc86242b24601b6",
+          "failure_evidence": "acceptance/current/retest/071.log",
+          "targeted_retests": [
+            "acceptance/current/071-drawable-lease-retest.log",
+            "acceptance/current/drawable-retest/073.log",
+            "acceptance/current/drawable-retest/081.log"
+          ],
+          "source_sha256_after": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d"
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/drawable-retest/071.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "071",
+          "environment": "Real macOS arm64 26+ WindowServer/display session with an exposed Apple Metal 4 device and Metal API Validation. Current process returns nil MTLDevice.",
+          "fixture": "071/verify.sh and 071/verify.mm using real CAMetalLayer in a window",
+          "test": "Acquire all three drawables, observe bounded nil/backpressure, resize to 96x80 with scale 2 and 120 Hz while old drawable remains retained, reject old lease before encoding, present real clear with nonzero completion ticket then close during pending native work. Repeat immediate pacing, occlusion/uncover, headless and generation changes.",
+          "reopen_when": "Physical Metal 4 window becomes available or layer/queue/lease contract changes.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/drawable-retest/071.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS physical native drawable pressure, resize, stale lease, encode, present and close"
         }
       ]
     },
@@ -6294,18 +7102,32 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "owner": "073",
-          "environment": "Physical Metal 4 Apple device exposed to macOS arm64 26+ with Metal API Validation; live WindowServer for visible presentation. Current process returns nil device.",
-          "fixture": "073/verify.mm and 073/verify.sh",
-          "test": "Three independently backed checkouts, fourth timeout, invalid extent and sample count, abandoned lease, rejected unissued source ticket, true 4x color clear resolving to odd 9x7 BGRA sentinel readback, exact and 9x7 to 17x11 scaled native acquire/present, both synchronous and asynchronous worker modes, surface suspension and close with submitted frame.",
-          "reopen_when": "Native Metal 4 GPU and WindowServer become available, or any ownership, timeout, synchronization, format or state mismatch."
-        },
-        {
           "owner": "077/091",
           "environment": "Native macOS frontend with independent live primary and secondary surfaces, 30/60/120 Hz modes and actual GPU validation.",
           "fixture": "091 renderer and 071/073 native presentation fixtures",
           "test": "Two independent frame queues, verify exact nearest/linear pixel values and four distinct resolved samples, burst FIFO vs mailbox, pacing with a fractional speed, fullscreen/resize during queued production, no lost layout-only updates, headless screenshot, frame scopes and orderly shutdown.",
           "reopen_when": "Surface adapters and renderer connect or hardware tests reveal a deviation."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/drawable-retest/073.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "c32b261278df875ae27057be2d297aab3e45dae4b41433c04271a70287d352c5"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "073",
+          "environment": "Physical Metal 4 Apple device exposed to macOS arm64 26+ with Metal API Validation; live WindowServer for visible presentation. Current process returns nil device.",
+          "fixture": "073/verify.mm and 073/verify.sh",
+          "test": "Three independently backed checkouts, fourth timeout, invalid extent and sample count, abandoned lease, rejected unissued source ticket, true 4x color clear resolving to odd 9x7 BGRA sentinel readback, exact and 9x7 to 17x11 scaled native acquire/present, both synchronous and asynchronous worker modes, surface suspension and close with submitted frame.",
+          "reopen_when": "Native Metal 4 GPU and WindowServer become available, or any ownership, timeout, synchronization, format or state mismatch.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/drawable-retest/073.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS physical frame pool, resolve, headless, scaled and matched surface with synchronous worker mode PASS physical frame pool, resolve, headless, scaled and matched surface with asynchronous worker mode"
         }
       ]
     },
@@ -6379,6 +7201,13 @@
           "test": "Native odd 400x240 to 721x433 and subsequent resize, BGRA/RGBA perceptual and float linear formats, disabled and noncapable bypass, invalid usage, work lease validation and actual wait before consumer reads, preserve guest source and separate top/left/right inputs.",
           "reopen_when": "Real 075/091 consumers are integrated or the required GPU or a format/lifetime error is observed."
         }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/074.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "caeba072500926753d302a38439ae0fd3612b57d9fbea6d15c2d69d84f717331"
+        }
       ]
     },
     {
@@ -6448,18 +7277,32 @@
       "interface_version": 1,
       "pending_tests": [
         {
-          "owner": "075",
-          "environment": "Physical Metal 4 Apple GPU with MTLFXSpatialScalerDescriptor supportsMetal4FX, visible to arm64 macOS 26+ with Metal API Validation. Current process receives nil default device.",
-          "fixture": "075/verify.sh and 075/verify.mm",
-          "test": "Native RGBA three separate constant sources and explicit issued source ticket; odd 400x240 to 721x433 and 733x439 outputs, exact native readback and unchanged source, color/format and disabled/unsupported outcomes, foreign work lease, native Metal 4 ordering and old output retention after resize.",
-          "reopen_when": "A Spatial-capable Metal 4 device is accessible or dependency/native output/readback validation fails."
-        },
-        {
           "owner": "091",
           "environment": "Live Metaliris primary/secondary windows, Metal 4 and native Spatial capability on macOS arm64 26+.",
           "fixture": "091 renderer integration and 075 native fixture",
           "test": "PICA side-by-side, full stereo, anaglyph and interlaced input separation with independent Spatial outputs, detached/headless/resize and both settings states, original guest framebuffer and screenshot bytes preserved, compatible and unsupported color spaces, measured real output and pacing.",
           "reopen_when": "Effect is consumed by complete renderer or physical tests reveal a mismatch."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/hardware/075.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "220e30459a2cbf2a16368c5677e24a3cd4a8fe7d92dbbfad745a4d2bc06cff66"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "075",
+          "environment": "Physical Metal 4 Apple GPU with MTLFXSpatialScalerDescriptor supportsMetal4FX, visible to arm64 macOS 26+ with Metal API Validation. Current process receives nil default device.",
+          "fixture": "075/verify.sh and 075/verify.mm",
+          "test": "Native RGBA three separate constant sources and explicit issued source ticket; odd 400x240 to 721x433 and 733x439 outputs, exact native readback and unchanged source, color/format and disabled/unsupported outcomes, foreign work lease, native Metal 4 ordering and old output retention after resize.",
+          "reopen_when": "A Spatial-capable Metal 4 device is accessible or dependency/native output/readback validation fails.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/hardware/075.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS physical Metal 4 Spatial odd resize, per-screen output and unchanged source"
         }
       ]
     },
@@ -6578,6 +7421,13 @@
           "fixture": "077/verify.sh and Qt frontend/swapchain integration",
           "test": "Live window backing size and CG display refresh after screen moves, 1x and 2x Retina, 30/60/120 Hz, suspend/minimize/order-out and resume, native fullscreen transitions, host view replacement during committed Metal presentation, solid old layer retirement and separate-window layouts.",
           "reopen_when": "The live native display session is available, the Qt adapter is connected or actual geometry/lifetime/native rendering regression occurs."
+        }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/retest/077.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "2e24df5e082d98166a1e90a022804a6628fa6147667dbcd013a4995f6a0c259a"
         }
       ]
     },
@@ -6698,6 +7548,13 @@
           "environment": "Apple Silicon with an exposed Metal4 GPU, macOS 26+ with a real Cocoa display, Qt and Xcode Metal validation/capture.",
           "reopen_trigger": "Once Phase 081/091 links or a live Metal4 device is available, rerun. Reopen on invalid ownership, WId device/capture capability mismatch or draw failure."
         }
+      ],
+      "verification_updates": [
+        {
+          "evidence": "acceptance/current/retest/079.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "013592956db3ee1c389d9560ba0925467d4b55f5964187ceabb677b6d1f6765e"
+        }
       ]
     },
     {
@@ -6769,13 +7626,6 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "owner": "Cocoa display",
-          "fixture": "081 real Qt Cocoa GRenderWindow host fixture",
-          "test": "Construct Qt primary and secondary render targets with actual QWindows, verify separate retained layers, hide/show, resize, destroy/recreate a platform surface, and release without invalidating retained prior handles.",
-          "environment": "Qt Cocoa on arm64 macOS 26+ with a real WindowServer display or a usable remote GUI session. No GPU is needed for the Qt ownership fixture.",
-          "reopen_trigger": "Run the linked Qt ownership fixture when QApplication::screens() is nonempty. Reopen for lost layer, wrong headless flag, abnormal recreation, or failed resize/scale state."
-        },
-        {
           "owner": "091 + physical GPU",
           "fixture": "Live Qt separate windows, backing scale and drawable retirement",
           "test": "On a 1x and 2x display, resize/move each window independently with in-flight drawables, enter/exit fullscreen, minimize/restore and suspend/resume. Check framebuffer/touch rectangles, output and no accessed retired NSViews or stale generation from Metal validation.",
@@ -6788,6 +7638,11 @@
           "checks": "Native Qt and meta CMake builds linked successfully with matched Qt 6.11.1. Real Qt linked ownership fixture passed non-Cocoa rejection, Cocoa started but reported zero screens.",
           "evidence": "081/runtime.log",
           "link": "081/qt-matched-link.log"
+        },
+        {
+          "evidence": "acceptance/current/drawable-retest/081.log",
+          "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
+          "source_sha256": "d14695724e1a6af2be87cea59776587485a7b48e387c8181f95345e05c62bd7e"
         }
       ],
       "reopenings": [
@@ -6805,6 +7660,20 @@
             "091/ctest.log"
           ],
           "source_sha256_after": "d14695724e1a6af2be87cea59776587485a7b48e387c8181f95345e05c62bd7e"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "Cocoa display",
+          "fixture": "081 real Qt Cocoa GRenderWindow host fixture",
+          "test": "Construct Qt primary and secondary render targets with actual QWindows, verify separate retained layers, hide/show, resize, destroy/recreate a platform surface, and release without invalidating retained prior handles.",
+          "environment": "Qt Cocoa on arm64 macOS 26+ with a real WindowServer display or a usable remote GUI session. No GPU is needed for the Qt ownership fixture.",
+          "reopen_trigger": "Run the linked Qt ownership fixture when QApplication::screens() is nonempty. Reopen for lost layer, wrong headless flag, abnormal recreation, or failed resize/scale state.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/drawable-retest/081.log"
+          ],
+          "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS real Cocoa Qt render targets, independent layers, resize, surface recreation and retirement"
         }
       ]
     },
@@ -6872,7 +7741,7 @@
       "reopenings": [
         {
           "trigger_owner": "088",
-          "reason": "The current UI disables the enabled Spatial checkbox when changing to a Metal device without Spatial support, preventing the opt-out required by Phase 086\u2019s startup gate.",
+          "reason": "The current UI disables the enabled Spatial checkbox when changing to a Metal device without Spatial support, preventing the opt-out required by Phase 086’s startup gate.",
           "source_sha256_before": "56160892dbd05c66bc493942b618525c586a7c74e6efb7fc11c6f11762e1242a",
           "status": "PASS",
           "invalidated_evidence": [
@@ -7021,17 +7890,10 @@
         "090",
         "091"
       ],
-      "source_sha256_after": "75f297bc618598e8435eacb947d21ac601e6abe04c9324d1114b80c6ca26bffa",
+      "source_sha256_after": "62b6a38250d8b74ff52117c38f9aba91b5fc9ce0aef28acaf7f78049d4d1a0e4",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
-        {
-          "owner": "Qt runtime environment",
-          "fixture": "086 real Qt GMainWindow startup/status/ROM gate fixture",
-          "test": "After the existing CemuhookUDP input setup succeeds, confirm Metal 4 status label and cycling, that the no-device ROM dialog appears before Core startup, and that failed startup leaves no active emulation or old surface.",
-          "environment": "arm64 macOS 26+ with Qt Base and Multimedia at matching versions, offscreen Qt sufficient, process permits binding a local UDP socket to 0.0.0.0 port 0.",
-          "reopen_trigger": "Rerun when the host allows the existing input UDP bind. Reopen for wrong API label/order or unexpected boot and stale targets."
-        },
         {
           "owner": "FFmpeg 7 dependency",
           "fixture": "086 GUI and queued startup video dump rejection",
@@ -7046,12 +7908,50 @@
           "environment": "Live Cocoa Qt macOS 26+ on Apple Silicon, Metal4 and native MetalFX Spatial hardware, usable UDP bind, Xcode validation and trace support.",
           "reopen_trigger": "When 091 links and required environment is ready, execute on actual client hardware. Reopen for any Metal startup, selection, cleanup, capability or trace mismatch."
         }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "Qt runtime environment",
+          "fixture": "086 real Qt GMainWindow startup/status/ROM gate fixture",
+          "test": "After the existing CemuhookUDP input setup succeeds, confirm Metal 4 status label and cycling, that the no-device ROM dialog appears before Core startup, and that failed startup leaves no active emulation or old surface.",
+          "environment": "arm64 macOS 26+ with Qt Base and Multimedia at matching versions, offscreen Qt sufficient, process permits binding a local UDP socket to 0.0.0.0 port 0.",
+          "reopen_trigger": "Rerun when the host allows the existing input UDP bind. Reopen for wrong API label/order or unexpected boot and stale targets.",
+          "status": "PASS",
+          "actual_evidence": [
+            "acceptance/current/qt-offscreen.log"
+          ],
+          "actual_result": "Both Qt startup configurations successfully bound the input socket, applied launch diagnostics, reported METAL 4, and rejected a title before Core startup when zero devices left both render targets headless."
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-086-SCREENSHOT-PATH",
+          "trigger_owner": "release-acceptance",
+          "reason": "CreateFullPath(\"\") returns true without creating a directory. The Qt action then appends a slash and filename, targeting the filesystem root. CreateFullPath() also creates only components followed by separators, leaving a custom directory leaf missing when the configured path has no trailing separator.",
+          "status": "PASS",
+          "source_sha256_before": "dbdd8eaba96559703e9d33405d26cc08417e10f19255bc226806187e12699a53",
+          "failure_evidence": "acceptance/current/086-screenshot-path-before.log",
+          "targeted_retests": [
+            "acceptance/current/086-screenshot-path-after.log",
+            "acceptance/current/086-qt-retest.log",
+            "acceptance/current/native-screenshot-fix.log",
+            "acceptance/current/software-screenshot-fix.log"
+          ],
+          "source_sha256_after": "62b6a38250d8b74ff52117c38f9aba91b5fc9ce0aef28acaf7f78049d4d1a0e4",
+          "actual_result": "On physical M1, two fresh native Qt profiles exported readable 400×480 PNGs to the portable default and to a newly created nested custom directory specified without a trailing separator. The native and Software-only Qt builds and existing Phase 086 host fixture passed."
+        }
+      ],
+      "evidence_files": [
+        "acceptance/current/086-screenshot-path-after.log",
+        "acceptance/current/086-qt-retest.log",
+        "acceptance/current/native-screenshot-fix.log",
+        "acceptance/current/software-screenshot-fix.log"
       ]
     },
     {
       "id": "087",
       "owner": "src/citra_qt/CMakeLists.txt",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "087",
       "ledgers_prepared": true,
       "reference_sha256": "a88c33d05ffec209c6f13ad64ddfb473c0294b1d247690fa9507927bf3496e6a",
@@ -7065,25 +7965,17 @@
         "090",
         "091"
       ],
-      "source_sha256_after": "036122678e278fcb467259c1e4a8c34d9f0c2dd4e019af2c69eeebc3e040d693",
+      "source_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23",
       "owned_implementation_complete": true,
-      "interface_version": 1,
-      "pending_tests": [
-        {
-          "owner": "081/091 + visible Cocoa/Metal4",
-          "fixture": "Actual privately linked Qt Cocoa bridge with native renderer",
-          "test": "Run Phase 081's Cocoa lifecycle fixture with screens available and link the final native renderer dispatcher. Verify a real Metal4 device presents both retained primary and secondary layers after rebuild.",
-          "environment": "Matching Qt6 Base and Multimedia on arm64 macOS 26+, configured native SDK, available Cocoa display and accessible Metal4 GPU with API validation.",
-          "reopen_trigger": "On Phase 091 final link and on a host exposing an active display/GPU, repeat the fixture. Reopen for any framework closure, duplicate symbol, runtime resource/layer or independently owned frontend graph failure."
-        }
-      ],
+      "interface_version": 2,
+      "pending_tests": [],
       "reopenings": [
         {
           "id": "REOPEN-087-RELEASE-SOFTWARE-LINK",
           "trigger_owner": "release-acceptance",
           "reason": "Apple Software-only Qt link fails on the existing CAMetalLayer helper when neither renderer supplies QuartzCore transitively.",
           "source_sha256_before": "036122678e278fcb467259c1e4a8c34d9f0c2dd4e019af2c69eeebc3e040d693",
-          "status": "IN_PROGRESS",
+          "status": "PASS",
           "invalidated_evidence": [
             "Phase 087 feature-off graph check did not link the final Software-only Qt application."
           ],
@@ -7094,8 +7986,32 @@
             "acceptance/software-ctest.log",
             "acceptance/sweep/081.log",
             "acceptance/native.log"
+          ],
+          "source_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23"
+        }
+      ],
+      "resolved_tests": [
+        {
+          "owner": "081/091 + visible Cocoa/Metal4",
+          "fixture": "Actual privately linked Qt Cocoa bridge with native renderer",
+          "test": "Run Phase 081's Cocoa lifecycle fixture with screens available and link the final native renderer dispatcher. Verify a real Metal4 device presents both retained primary and secondary layers after rebuild.",
+          "environment": "Matching Qt6 Base and Multimedia on arm64 macOS 26+, configured native SDK, available Cocoa display and accessible Metal4 GPU with API validation.",
+          "reopen_trigger": "On Phase 091 final link and on a host exposing an active display/GPU, repeat the fixture. Reopen for any framework closure, duplicate symbol, runtime resource/layer or independently owned frontend graph failure.",
+          "status": "PASS",
+          "actual_result": "Native workspace Qt linked and used two active retained native layers. The Cocoa ownership fixture verified both distinct layers, resize, recreation and retirement. The independent Software-only configuration linked and passed regressions.",
+          "actual_evidence": [
+            "acceptance/current/native-async-capture-retest.log",
+            "acceptance/current/drawable-retest/081.log",
+            "acceptance/current/dream-team-async-capture-retest.log",
+            "acceptance/current/software-screenshot-fix.log"
           ]
         }
+      ],
+      "evidence_files": [
+        "acceptance/current/native-async-capture-retest.log",
+        "acceptance/current/drawable-retest/081.log",
+        "acceptance/current/dream-team-async-capture-retest.log",
+        "acceptance/current/software-screenshot-fix.log"
       ]
     },
     {
@@ -7262,15 +8178,15 @@
         "089",
         "090"
       ],
-      "source_sha256_after": "6d9b7cd4dfbe2c28adba030d8d3d27caddc3e64158dff4b33d7c59625e7c7792",
+      "source_sha256_after": "2ae36df45f78fea0864dbb70221d496907a6e96a5ce65b45a51a57d2c149d5f1",
       "owned_implementation_complete": true,
-      "interface_version": 1,
+      "interface_version": 2,
       "pending_tests": [
         {
           "id": "091-native-compositor-readback",
           "status": "PENDING",
-          "owner": "043\u2013048/066\u2013073/091 + physical GPU",
-          "fixture": "Linked RendererMetal, scanout CPU reference in 091/verify.mm, native pass/readback harnesses in 043\u2013048 and 073",
+          "owner": "043–048/066–073/091 + physical GPU",
+          "fixture": "Linked RendererMetal, scanout CPU reference in 091/verify.mm, native pass/readback harnesses in 043–048 and 073",
           "test": "Submit known RGB/packed PICA formats, padded and cropped scanout, color fill prior to framebuffer availability, active left/right switch and missing right eye. Verify exact output at opaque and fractional alpha, top and bottom, mono left/right, side-by-side half/full, Cardboard, anaglyph, interlaced/reverse, four orientation UVs, and inverted clipped cursor. Request a 337x11 capture and compare BGRA bytes, row padding, untouched guard bytes and repeated Qt/RPC requests. Test a genuine MSAA resolve and a forced device-generation change.",
           "environment": "An Apple Silicon macOS 26+ process exposing a Metal4 GPU. Native Metal API Validation enabled; use matching Qt Base/Multimedia and a visible Cocoa display for presentation.",
           "reopen_trigger": "Run when a Metal4 GPU is visible. Reopen for a color, orientation, stereo, crop, screenshot, callback or resource-generation discrepancy."
@@ -7287,7 +8203,7 @@
         {
           "id": "091-native-pacing-residency-and-recovery",
           "status": "PENDING",
-          "owner": "014/018\u2013027/061/062/068\u2013077/081/091 + physical GPU",
+          "owner": "014/018–027/061/062/068–077/081/091 + physical GPU",
           "fixture": "Final native Qt app, Phase 073 presentation, 075 scaling and Phase 068 rasterizer fixtures",
           "test": "Exercise headless screenshot/frame work, visible primary/secondary layers, repeated hide/minimize/restore, Cocoa reparent and window recreation, display migration at 1x/2x, fullscreen, refresh 30/60/120 Hz, vsync, duplicate suppression, frame limits, synchronous and async presentation and bounded GPU-ahead policy. Stress repeated boot/shutdown and GPU generation retirement with in-flight work and inspect validation errors, scoped stage synchronization and resident resource balance. Rebuild dirty and clean shader caches in both compiler modes and verify per-title warmup/cancellation and preserved draws.",
           "environment": "An Apple Silicon macOS 26+ process exposing a Metal4 GPU. Native Metal API Validation enabled; use matching Qt Base/Multimedia and a visible Cocoa display for presentation. Multiple display modes and local bind permission are required for the full Qt app.",
@@ -7310,6 +8226,23 @@
             "091/runtime.log"
           ],
           "result": "Actual final native and Qt link, deterministic core cases and genuine zero-device construction rejection complete. Successful GPU construction, lifetime and output remain pending."
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-091-LANDSCAPE-UV",
+          "trigger_owner": "release-acceptance",
+          "reason": "Current Landscape scanout corners use the opposite horizontal texture ordering from the established orientation oracle, leaving the CPU compositor integration fixture failing.",
+          "source_sha256_before": "cc77698f00b004946fcd83ad6c224af86e7e6fdcf905678c6ae80bfcef38bef6",
+          "previous_owner_checkpoint": "6d9b7cd4dfbe2c28adba030d8d3d27caddc3e64158dff4b33d7c59625e7c7792",
+          "status": "PASS",
+          "failure_evidence": "acceptance/current/native-before-orientation-correction.log",
+          "targeted_retests": [
+            "acceptance/current/native-after-orientation-correction.log",
+            "acceptance/current/pica-current.log",
+            "acceptance/current/ctest-current.log"
+          ],
+          "source_sha256_after": "2ae36df45f78fea0864dbb70221d496907a6e96a5ce65b45a51a57d2c149d5f1"
         }
       ]
     }
@@ -7391,14 +8324,278 @@
     "evidence": [
       "091/link-audit.log",
       "091/qt-ownership.log",
-      "086/feature-conditions.log"
+      "086/feature-conditions.log",
+      "acceptance/current/desktop-results.json",
+      "acceptance/current/001-desktop.log",
+      "acceptance/current/dream-team-1x-desktop.log",
+      "acceptance/current/dream-team-1x-baseline.json",
+      "acceptance/current/native-with-drawable-limit.log",
+      "acceptance/current/software-ctest.log",
+      "acceptance/current/source-hashes-screenshot-fix.json",
+      "acceptance/current/dream-team-async-crash.log",
+      "acceptance/current/dream-team-scanout-diagnostic.log",
+      "acceptance/current/062-async-cache-combination.log",
+      "acceptance/current/035-viewport-before.log",
+      "acceptance/current/035-viewport-after.log",
+      "acceptance/current/058-viewport-after.log",
+      "acceptance/current/062-viewport-after.log",
+      "acceptance/current/068-viewport-after.log",
+      "acceptance/current/native-viewport-retest.log",
+      "acceptance/current/dream-team-viewport-retest.log",
+      "acceptance/current/source-hashes-viewport-fix.json",
+      "acceptance/current/056-async-capture-after.log",
+      "acceptance/current/058-async-capture-after.log",
+      "acceptance/current/060-async-capture-after.log",
+      "acceptance/current/062-async-capture-after.log",
+      "acceptance/current/068-async-capture-after.log",
+      "acceptance/current/native-async-capture-retest.log",
+      "acceptance/current/dream-team-async-capture-retest.log",
+      "acceptance/current/source-hashes-async-capture-fix.json",
+      "acceptance/current/057-viewport-cache-after.log",
+      "acceptance/current/060-viewport-cache-after.log",
+      "acceptance/current/062-viewport-cache-after.log",
+      "acceptance/current/native-viewport-cache-after.log",
+      "acceptance/current/source-hashes-cache-epoch.json",
+      "acceptance/current/dream-team-2x-exploratory-baseline.json",
+      "acceptance/current/dream-team-2x-cold-system-frame-times-ms.csv",
+      "acceptance/current/dream-team-2x-warm-system-frame-times-ms.csv",
+      "acceptance/current/066-packed-color-before.log",
+      "acceptance/current/066-packed-color-after.log",
+      "acceptance/current/068-packed-color-after.log",
+      "acceptance/current/069-packed-color-after.log",
+      "acceptance/current/native-packed-color-retest.log",
+      "acceptance/current/dream-team-packed-color-retest.log",
+      "acceptance/current/source-hashes-packed-color.json"
     ],
     "observed": {
+      "shell_metal_devices": 0,
+      "desktop_metal_devices": 1,
+      "desktop_default_metal_device": "Apple M1",
+      "desktop_gpu_family_metal4": true,
+      "desktop_unified_memory": true,
+      "desktop_mesh_object": true,
+      "desktop_metal4fx_spatial": true,
+      "visible_cocoa_display": true,
+      "local_udp_bind": "Allowed in the current session",
+      "qt": "Qt Base and Multimedia 6.12.0",
+      "ffmpeg": "Optional FFmpeg build requires 7.x libavutil 59. Only major 61 was found.",
+      "gameplay": "Dream Team boot and opening rendered on Metal 4. Solid red areas observed. Same-version matched game/Software comparison and full metrics are pending."
+    },
+    "acceptance_condition": "Run all unresolved phase-local tests in their recorded environment and meet each oracle, API validation, native measurement and final acceptance requirement.",
+    "previous_observed": {
       "metal_devices": 0,
       "visible_cocoa_screens": 0,
       "local_udp_bind": "EPERM",
       "ffmpeg": "Installed 9.x; optional Azahar variant requires 7.x."
     },
-    "acceptance_condition": "Run all unresolved phase-local tests in their recorded environment and meet each oracle, API validation, native measurement and final acceptance requirement."
+    "working_tree_revision": "753f0cc06c4582df699754af6c0a7892175bfac7",
+    "working_tree_source_fingerprints": "acceptance/current/source-hashes-final.json",
+    "unreviewed_owner_overlays": [
+      {
+        "phase": "016",
+        "owner": "src/video_core/renderer_metal/mtl_memory_util.h",
+        "recorded_checkpoint": "909f728e61d457777aae531ee72bf0a41464e201160e86a609eacfd8ce406531",
+        "tested_fingerprint": "1c5848a09956a318656d0c0fdfe2d9c498c4f89aee31b89108d5fc355ba5fd03"
+      },
+      {
+        "phase": "022",
+        "owner": "src/video_core/renderer_metal/mtl_scheduler.h",
+        "recorded_checkpoint": "d9ebf7424af2d76c6a0ebec3ac79d58fc2a22da93084c19e054fccd9e52d1bba",
+        "tested_fingerprint": "1db8d6b9a969e9e63c5834ca5a5cf570eceea880862ade95dcca6d3e1823cf1e"
+      },
+      {
+        "phase": "023",
+        "owner": "src/video_core/renderer_metal/mtl_scheduler.mm",
+        "recorded_checkpoint": "bc005db6fbe2b972a12c5d3a08a41be31a8e23a11130394d24475063a08f7204",
+        "tested_fingerprint": "d80caee3591c2964df9ba22af257b6fd9e1bfceaa3ebfe481d73105c30bb79d8"
+      },
+      {
+        "phase": "029",
+        "owner": "src/video_core/renderer_metal/mtl_render_manager.mm",
+        "recorded_checkpoint": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72",
+        "tested_fingerprint": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9"
+      },
+      {
+        "phase": "030",
+        "owner": "src/video_core/renderer_metal/shader/msl_shader_decompiler.h",
+        "recorded_checkpoint": "83de5e2c0d6b06562000ef5da080cb20dd51d5b9df2920a26b57679046e682d3",
+        "tested_fingerprint": "34a04e333ca75fb3ece4b91632c554ba04716f7fb438d789889332dda1153180"
+      },
+      {
+        "phase": "032",
+        "owner": "src/video_core/renderer_metal/shader/msl_fs_shader_gen.h",
+        "recorded_checkpoint": "d5ba248cbb0bd805add44f8e5cee1c8da4044389b120934a9a5933cca9854398",
+        "tested_fingerprint": "d9556d00b37c279be801f94fe27c79be3052635c85e3883be5ad60fe7a39b8de"
+      },
+      {
+        "phase": "033",
+        "owner": "src/video_core/renderer_metal/shader/msl_fs_shader_gen.mm",
+        "recorded_checkpoint": "5075c3b02cca31033a6bc3af15b37cb0ea6c9ba88586bfe32a0ee00a34faecb2",
+        "tested_fingerprint": "43de62ffef420d4cdeee2ac91de52e1b7964e65b252ea18e560d983518fce8ea"
+      },
+      {
+        "phase": "034",
+        "owner": "src/video_core/renderer_metal/shader/msl_shader_gen.h",
+        "recorded_checkpoint": "876af4b9f60f0c87293945f2026e261209a7b3b4c4060014aa8226567027f330",
+        "tested_fingerprint": "4be8f4bce4649bf6f19368e8a47adf1c7bf38b770def6881af0479f832468566"
+      },
+      {
+        "phase": "035",
+        "owner": "src/video_core/renderer_metal/shader/msl_shader_gen.mm",
+        "recorded_checkpoint": "57bb415ef88ccf3de0a60ef8229a88dd559294f719aba65e23bb1015ebb946a6",
+        "tested_fingerprint": "3cf8635907317a3fbd824f69f00427662f011d85480c80a354f2a9e460cbe70e"
+      },
+      {
+        "phase": "055",
+        "owner": "src/video_core/renderer_metal/mtl_shader_util.h",
+        "recorded_checkpoint": "304b953ddae95fca46077123166c2268e922bce603f1765669a7aea38767c987",
+        "tested_fingerprint": "08c80d142e8f3098b1d9d43ea368444c2cd78be2311cacc6f73899a27800ed06"
+      },
+      {
+        "phase": "057",
+        "owner": "src/video_core/renderer_metal/mtl_graphics_pipeline.h",
+        "recorded_checkpoint": "721c92b69c6efb463c4a6c94cfcf7e6a0269d2676c94dd3a5a7d7f47319cdbb6",
+        "tested_fingerprint": "3c3501ca2ee2d7195a43b0156a9b095c040202c730c7a32ca8b1ca4e83e07cfa"
+      },
+      {
+        "phase": "058",
+        "owner": "src/video_core/renderer_metal/mtl_graphics_pipeline.mm",
+        "recorded_checkpoint": "666d3ddba321c4012480661ba3d1077ed2687f00fe766dd222cd51b678ab345d",
+        "tested_fingerprint": "810d01efb7e3b2ff630c5881fb3054f6b346ee5eb7e1cf8c5f609e04e235c018"
+      },
+      {
+        "phase": "060",
+        "owner": "src/video_core/renderer_metal/mtl_shader_disk_cache.mm",
+        "recorded_checkpoint": "5e20a597ece105f39676a7d0367c0f87886c549d5a3102a6e71a77e311144afd",
+        "tested_fingerprint": "0ca5d3724b6aae158a18ba908cda0aef8bc10bafdc0dec688e20d00d8192d061"
+      },
+      {
+        "phase": "061",
+        "owner": "src/video_core/renderer_metal/mtl_pipeline_cache.h",
+        "recorded_checkpoint": "e5daa2eb9a96e28045885db7702d156f2f114f1a1b0f197c047d09ba629ca4c9",
+        "tested_fingerprint": "e1fa4d4ad4e293ede668133d4d833c7a97434c2f001f984b0e00bacd38bd7d97"
+      },
+      {
+        "phase": "062",
+        "owner": "src/video_core/renderer_metal/mtl_pipeline_cache.mm",
+        "recorded_checkpoint": "5f140c493814299c4e62e4c70cd5ca30195845621e384e7b89e9b326b9072e09",
+        "tested_fingerprint": "3e0d85defe900074b7ff12fc132d8240574588fddf907de412c8f4d9847ee164"
+      },
+      {
+        "phase": "064",
+        "owner": "src/video_core/renderer_metal/mtl_blit_helper.mm",
+        "recorded_checkpoint": "27dd44fd05dc4b06ad7bded285f082e4d8c7fb477d80dc73f917ecb99c38cf1f",
+        "tested_fingerprint": "9e60aa2abea0523c3a9bcdab698be55fdf5952e691ef8bf1175eda174d896821"
+      },
+      {
+        "phase": "066",
+        "owner": "src/video_core/renderer_metal/mtl_texture_runtime.mm",
+        "recorded_checkpoint": "62bde2a5aaa333572877412ecb96292844e3ab7ab666bdbbad67e3fa8fdf2514",
+        "tested_fingerprint": "2a16ae3f2bab658c582e9fd8e2c1334cd19ca93d8e907ac76af72f097c3e6835"
+      },
+      {
+        "phase": "068",
+        "owner": "src/video_core/renderer_metal/mtl_rasterizer.mm",
+        "recorded_checkpoint": "e6d859e35d5bba877ff91d44d5fae8f9ea1c2eaa89fb6edde9359f8b48e60644",
+        "tested_fingerprint": "6fe8599d1b4812a10ddbdd8590f41024ab1330c13e16c8c6e6746d65e598b12d"
+      },
+      {
+        "phase": "073",
+        "owner": "src/video_core/renderer_metal/mtl_present_window.mm",
+        "recorded_checkpoint": "86d6571b77185af5b2f5c38427f98f29cfee1c30dc858c5cd87157d0d5566662",
+        "tested_fingerprint": "c32b261278df875ae27057be2d297aab3e45dae4b41433c04271a70287d352c5"
+      },
+      {
+        "phase": "077",
+        "owner": "src/video_core/renderer_metal/mtl_surface_adapter.mm",
+        "recorded_checkpoint": "ea0419370c8a61f21041e18d13369c1fc45627a03f639e62bd377d9a3f438919",
+        "tested_fingerprint": "2e24df5e082d98166a1e90a022804a6628fa6147667dbcd013a4995f6a0c259a"
+      },
+      {
+        "phase": "086",
+        "owner": "src/citra_qt/citra_qt.cpp",
+        "recorded_checkpoint": "75f297bc618598e8435eacb947d21ac601e6abe04c9324d1114b80c6ca26bffa",
+        "tested_fingerprint": "dbdd8eaba96559703e9d33405d26cc08417e10f19255bc226806187e12699a53"
+      }
+    ],
+    "regressions": {
+      "original_pica_cases": 48,
+      "original_pica_assertions": 801,
+      "original_ctest_passes": 64,
+      "current_pica_cases": 50,
+      "current_pica_assertions": 809,
+      "current_ctest_passes": 66,
+      "audio_skips": 5
+    },
+    "open_defects": [
+      {
+        "id": "DREAM-TEAM-ASYNC-CACHE",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "candidate_owners": [
+          "056",
+          "058",
+          "060",
+          "062"
+        ],
+        "evidence": [
+          "acceptance/current/dream-team-async-crash.log",
+          "acceptance/current/062-async-cache-combination.log",
+          "acceptance/current/058-async-capture-before.log",
+          "acceptance/current/056-async-capture-after.log",
+          "acceptance/current/058-async-capture-after.log",
+          "acceptance/current/060-async-capture-after.log",
+          "acceptance/current/062-async-capture-after.log",
+          "acceptance/current/068-async-capture-after.log",
+          "acceptance/current/native-async-capture-retest.log",
+          "acceptance/current/dream-team-async-capture-retest.log"
+        ],
+        "retest": "Cold and warm startup/render/shutdown and phase-local replay passed. Extended gameplay, exact in-game cache hit counters and additional macOS builds remain pending.",
+        "owner": "058",
+        "reopening": "REOPEN-058-ASYNC-ARCHIVE-CAPTURE"
+      },
+      {
+        "id": "DREAM-TEAM-RED-FRAMEBUFFER",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "candidate_owners": [
+          "029",
+          "033",
+          "064",
+          "066",
+          "068",
+          "091"
+        ],
+        "evidence": [
+          "acceptance/current/dream-team-matched-scene.log",
+          "acceptance/current/dream-team-scanout-diagnostic.log",
+          "acceptance/current/035-viewport-before.log",
+          "acceptance/current/035-viewport-after.log",
+          "acceptance/current/058-viewport-after.log",
+          "acceptance/current/062-viewport-after.log",
+          "acceptance/current/068-viewport-after.log",
+          "acceptance/current/native-viewport-retest.log",
+          "acceptance/current/dream-team-viewport-retest.log"
+        ],
+        "retest": "Asymmetric guest framebuffer Y and culling passed. Red output absent in two synchronous 1× checkpoint samples. Exact-frame Software parity, exploration, battle and layout permutations remain pending.",
+        "owner": "035",
+        "reopening": "REOPEN-035-PICA-VIEWPORT-Y"
+      },
+      {
+        "id": "DREAM-TEAM-PACKED-SPRITES",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "owner": "066",
+        "reopening": "REOPEN-066-PACKED-COLOR-LAYOUT",
+        "evidence": [
+          "acceptance/current/066-packed-color-before.log",
+          "acceptance/current/066-packed-color-after.log",
+          "acceptance/current/068-packed-color-after.log",
+          "acceptance/current/069-packed-color-after.log",
+          "acceptance/current/native-packed-color-retest.log",
+          "acceptance/current/dream-team-packed-color-retest.log"
+        ],
+        "retest": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria."
+      }
+    ],
+    "full_phase_acceptance": 12,
+    "pending_entries": 111
   }
 }

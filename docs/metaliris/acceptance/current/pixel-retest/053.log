@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 053
+2026-11-27 20:39:52.341 native-shader-test[80294:38367599] Metal API Validation Enabled
+PASS: independent Dubois channel projection, signed range and left-alpha oracle
+PASS: native normalized and signed half-float anaglyph pixel outputs
+
+Exit status: 0

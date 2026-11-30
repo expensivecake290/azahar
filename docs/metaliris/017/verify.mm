@@ -126,6 +126,8 @@ void CheckDevice(id<MTLDevice> device) {
         Reject<std::logic_error>([&] { (void)buffer.MapRead({0, page}); });
         Reject<std::logic_error>([&] { (void)buffer.MapWrite({0, page}); });
     }
+    const auto cached_bytes = budget.GetUsage().physical_used;
+    assert(cached_bytes > 0);
     std::weak_ptr<void> imported_memory;
     @autoreleasepool {
         void* data = mmap(nullptr, page, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
@@ -143,9 +145,29 @@ void CheckDevice(id<MTLDevice> device) {
         }();
         assert(!imported_memory.expired());
         assert(gpu.GetBuffer().contents == data);
-        assert(budget.GetUsage().physical_used == 0 && budget.GetUsage().logical_used[2] == page);
+        assert(budget.GetUsage().physical_used == cached_bytes &&
+               budget.GetUsage().logical_used[2] == page);
     }
     assert(imported_memory.expired() && budget.GetUsage().logical_used[2] == 0);
+
+    MemoryBudget tight_budget(cached_bytes);
+    {
+        MemoryAllocator tight(device, tight_budget);
+        {
+            auto cached =
+                tight.AllocateBuffer(page, MemoryPool::Transient, MTLStorageModePrivate);
+            auto active = cached.AcquireGPUAccess({0, page}, BufferAccess::Read);
+            Reject<std::bad_alloc>([&] {
+                (void)tight.AllocateBuffer(page, MemoryPool::Readback);
+            });
+            assert(active.GetBuffer() && tight_budget.GetUsage().physical_used == cached_bytes);
+        }
+        assert(tight_budget.GetUsage().physical_used == cached_bytes);
+        const auto readback = tight.AllocateBuffer(page, MemoryPool::Readback);
+        assert(readback.Size() == page &&
+               tight_budget.GetUsage().logical_used[static_cast<size_t>(MemoryPool::Transient)] == 0);
+    }
+    assert(tight_budget.GetUsage().physical_used == 0);
 }
 
 } // namespace

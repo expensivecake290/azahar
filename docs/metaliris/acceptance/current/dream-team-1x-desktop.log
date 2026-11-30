@@ -1,0 +1,18 @@
+Corrected workspace Metaliris QA bundle. Qt 6.12.0, macOS 27.2 build 26B5086k, Apple M1.
+[  18.471183] Frontend <Info> citra_qt/citra_qt.cpp:BootGame:1676: Azahar starting...
+[  18.475508] Frontend <Info> citra_qt/citra_qt.cpp:BootGame:1700: Loading per application config file for title 00040000000D5A00
+[  18.479469] Config <Info> common/settings.cpp:operator():87: Renderer_GraphicsAPI: Metal
+[  18.479470] Config <Info> common/settings.cpp:operator():87: Renderer_AsyncShaders: false
+[  18.479483] Config <Info> common/settings.cpp:operator():87: Renderer_UseResolutionFactor: 1
+[  18.479484] Config <Info> common/settings.cpp:operator():87: Renderer_UseMetalFXSpatial: false
+[  18.997980] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969049), Version 27.2 (Build 26B5086k)
+[  19.118909] Loader <Info> core/loader/ncch.cpp:Load:345: Program ID: 00040000000D5A00
+[  21.215095] Service.LDR <Info> core/hle/service/ldr_ro/ldr_ro.cpp:LoadCRO:331: CRO "Title" loaded at 0x0072D000, fixed_end=0x0076A000
+[ 137.617685] Core <Info> core/core.cpp:RunLoop:215: Begin save to slot 1
+[ 139.104050] Core <Info> core/core.cpp:RunLoop:218: Save completed
+[ 144.255763] Audio.Sink <Info> audio_core/cubeb_sink.cpp:StateCallback:146: Cubeb Audio Stream Stopped
+[ 144.303849] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+[ 144.303849] Kernel <Info> core/hle/kernel/process.cpp:~Process:692: Cleaning up process 11
+Desktop inspection showed both scanout areas and visible 3D content. Solid red regions were observed during the opening. Matched Software comparison pending.
+Instantaneous UI examples: emulation 100%, 30 guest FPS; later 62%, 19 guest FPS; later 97%, 29 guest FPS.
+One compositor HUD sample: 60.00 FPS, 16.67 ms interval, 1.21 ms GPU, 47.28 MB Metal 4, 1.68 GB app. These are a single point, not run averages.

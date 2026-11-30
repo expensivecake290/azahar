@@ -73,7 +73,16 @@ void VerifyDevice() {
         assert(value.drawable->Texture().width == 64);
         held.push_back(std::move(*value.drawable));
     }
-    assert(chain.AcquireNextImage().status == DrawableStatus::Backpressure);
+    const auto exhausted = chain.AcquireNextImage();
+    if (exhausted.status != DrawableStatus::Backpressure) {
+        std::fprintf(stderr, "Fourth drawable acquisition returned status %u\n",
+                     unsigned(exhausted.status));
+    }
+    assert(exhausted.status == DrawableStatus::Backpressure);
+    held.pop_back();
+    auto replacement = chain.AcquireNextImage();
+    assert(replacement.status == DrawableStatus::Ready && replacement.drawable);
+    held.push_back(std::move(*replacement.drawable));
     auto stale = snapshot;
     snapshot.surface.width = 96;
     snapshot.surface.height = 80;

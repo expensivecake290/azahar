@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 077
+2026-11-27 20:31:07.013 metal-surface-adapter-tests[77140:38347487] Metal API Validation Enabled
+Assertion failed: (native_layer != former && [native_layer isKindOfClass:CAMetalLayer.class]), function VerifyLayers, file verify.mm, line 28.
+
+Exit status: 6

@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 012
+2026-11-27 20:30:59.461 metal-platform-tests[76983:38346001] Metal API Validation Enabled
+PASS headless and native layer leases, suspension, invalid ownership and nil device
+PASS live device enumeration, Metal 4, unified memory, mesh and Spatial capability
+
+Exit status: 0

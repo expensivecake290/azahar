@@ -69,7 +69,32 @@
       "evidence_path": "066/reopen-068.log",
       "status": "PENDING",
       "actual_result": "Actual arm64 native SDK compilation and applicable host tests passed. Physical R32 sampling and read/write storage lifetime require Metal 4 device output."
+    },
+    {
+      "id": "REOPEN-066-PACKED-COLOR-LAYOUT",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_texture_runtime.mm",
+        "sha256": "2a16ae3f2bab658c582e9fd8e2c1334cd19ca93d8e907ac76af72f097c3e6835",
+        "line": 169,
+        "symbol": "RepackColor / TextureSurface::Upload / TextureSurface::Download"
+      },
+      "contract": "PICA native packed colors preserve logical RGBA for texture sampling and framebuffer stores, and recover exact guest word layout on readback.",
+      "native_mapping": "Copy B5G6R5 and ABGR4 packed words in guest byte order. Move the RGB5A1 least-significant alpha bit to the most-significant BGR5A1 bit on upload, then apply the inverse on download.",
+      "expected_result": "Actual native samples match independent PICA RGB565, RGBA4 and RGB5A1 colors and alpha. Native packed framebuffer clears/downloads recover expected words. Existing RGBA8 and ETC1A4 outputs still pass.",
+      "dependency_owner": "014/064/066/068/069/091",
+      "command": "Run Phase 066 and 068 desktop fixtures with API Validation, then compare Dream Team opening and title colors against Software.",
+      "status": "PASS",
+      "actual_result": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria.",
+      "actual_evidence": [
+        "acceptance/current/066-packed-color-before.log",
+        "acceptance/current/066-packed-color-after.log",
+        "acceptance/current/068-packed-color-after.log",
+        "acceptance/current/069-packed-color-after.log",
+        "acceptance/current/native-packed-color-retest.log",
+        "acceptance/current/dream-team-packed-color-retest.log"
+      ],
+      "evidence_path": "acceptance/current/066-packed-color-after.log"
     }
   ],
-  "owner_sha256_after": "62bde2a5aaa333572877412ecb96292844e3ab7ab666bdbbad67e3fa8fdf2514"
+  "owner_sha256_after": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad"
 }
