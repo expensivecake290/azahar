@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
@@ -820,33 +819,6 @@ struct RasterizerMetal::State {
                 return false;
             }
             throw std::runtime_error(selection.diagnostic);
-        }
-        if (selection.key.route != PipelineRoute::Vertex) {
-            static FILE* probe = [] {
-                FILE* file = std::fopen("/tmp/azahar-other-probe.log", "a");
-                if (file) {
-                    std::setvbuf(file, nullptr, _IOLBF, 0);
-                }
-                return file;
-            }();
-            static u64 probe_draw = 0;
-            if (probe) {
-                const auto& fb = regs.framebuffer.framebuffer;
-                std::fprintf(
-                    probe,
-                    "COMPUTE n=%llu route=%u topo=%u idx=%u prim=%u count=%u guest=%d indexed=%d "
-                    "feedback=%u vs=%08x fs=%08x gs=%08x color=%08x depth=%08x rect=%d,%d %dx%d "
-                    "scissor=%d,%d %dx%d\n",
-                    static_cast<unsigned long long>(probe_draw++),
-                    static_cast<unsigned>(selection.key.route),
-                    static_cast<unsigned>(selection.key.raster.guest_topology),
-                    static_cast<unsigned>(selection.key.raster.index_type),
-                    static_cast<unsigned>(selection.key.raster.primitive), count, guest ? 1 : 0,
-                    indexed ? 1 : 0, static_cast<unsigned>(selection.fragment.feedback),
-                    regs.vs.main_offset, regs.fs.main_offset, regs.gs.main_offset,
-                    fb.GetColorBufferPhysicalAddress(), fb.GetDepthBufferPhysicalAddress(),
-                    area->x, area->y, area->width, area->height, sx1, sy1, sx2 - sx1, sy2 - sy1);
-            }
         }
         std::shared_ptr<PipelineBuild> pipeline;
         if (selection.build_cache) {
