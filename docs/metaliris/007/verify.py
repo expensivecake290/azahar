@@ -12,6 +12,19 @@ SPEC = importlib.util.spec_from_file_location("phase006", Path(__file__).resolve
 phase006 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(phase006)
 
+
+def without_cmake_pch(command):
+    """Remove CMake's forced PCH when a fixture changes the preprocessor definitions."""
+    command = command.copy()
+    for option in ("-include-pch", "-include"):
+        include = next((index for index in range(1, len(command) - 2)
+                        if command[index - 1:index + 2] == ["-Xclang", option, "-Xclang"]
+                        and Path(command[index + 2]).name.startswith("cmake_pch.")), None)
+        if include is not None:
+            del command[include - 1:include + 3]
+    return command
+
+
 FIXTURE = r"""
 #include <atomic>
 #include <cassert>

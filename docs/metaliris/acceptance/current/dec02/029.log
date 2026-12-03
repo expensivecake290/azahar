@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 029
+2026-12-02 10:42:17.727 metal-render-tests[3322:1699690] Metal API Validation Enabled
+PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve
+
+Exit status: 0

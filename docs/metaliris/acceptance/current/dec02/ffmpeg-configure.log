@@ -1,0 +1,15 @@
+CMake Error at CMakeModules/FindFFmpeg.cmake:169 (message):
+  AVUTIL: 61.1.101 != 59
+
+  AVUTIL version 59.x *exactly* is required.
+
+  Check your FFmpeg version, and be sure to clean the build directory before
+  retrying.
+
+  If building with FFmpeg is impractical, you can disable it by setting
+  ENABLE_FFMPEG to OFF.
+Call Stack (most recent call first):
+  CMakeLists.txt:498 (find_package)
+
+
+-- Configuring incomplete, errors occurred!

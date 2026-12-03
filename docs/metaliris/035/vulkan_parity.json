@@ -249,7 +249,25 @@
       ],
       "evidence_path": "acceptance/current/035-viewport-after.log",
       "capture_criteria": "Asymmetric pixel readback with clockwise, counterclockwise and disabled culling. Dream Team scene-level retest."
+    },
+    {
+      "id": "VK-035-PARALLEL-FIXED-EXPANSION",
+      "source": {
+        "path": "src/video_core/shader/generator/glsl_shader_gen.cpp",
+        "sha256": "cf131fdc743d745acefd96596d88265bf68edba80644adee318b1f2eb71f4bd6",
+        "line": 416,
+        "symbol": "EmitPrim"
+      },
+      "contract": "Preserve ordered geometry output and quaternion sign correction while allowing the fixed expansion workgroup to process independent triangles concurrently.",
+      "native_mapping": "Use the first native compute workgroup for fixed expansion. Cooperatively find the earliest invalid input before writing the exact ordered prefix. Preserve programmable geometry continuation and the result ABI.",
+      "expected_result": "Byte-exact ordered list, strip and fan vertices with corrected quaternions; exact first error and untouched suffix; measured improvement in the corrected Kirby map workload.",
+      "dependency_owner": "035",
+      "command": "zsh docs/metaliris/035/verify.sh <native-build-dir> <scratch-dir>",
+      "evidence_path": "acceptance/current/dec02/parallel-expansion-035.log",
+      "status": "PASS",
+      "actual_result": "Physical Apple M1 Metal 4 passed multi-lane ordered list, strip and fan outputs, quaternion hemispheres, earliest invalid input, intact unwritten suffix, overflow and invalid range. The dependent graphics, cache and rasterizer fixtures passed in the same desktop process launch. The rebuilt 4× asynchronous app maintained one sampled platform color across 32 frames and reached 60 app FPS on the map. Heavier Stage 1 workloads retain a separate encoder-count performance defect.",
+      "reopening": "REOPEN-035-PARALLEL-FIXED-EXPANSION"
     }
   ],
-  "owner_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7"
+  "owner_sha256_after": "49193580403438972ce1f8fdc1a2acc64dbee7c181c64c7cb0e0a496f422d0a9"
 }

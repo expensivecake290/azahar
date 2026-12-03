@@ -1,0 +1,5 @@
+PASS native: 26 unique native source compile entries with Vulkan excluded
+PASS native: 26 unique native source compile entries with Vulkan excluded
+PASS all 19 production MSL4 libraries match the exact generated headers
+PASS final arm64 Qt link contains actual native renderer and frameworks, without Vulkan runtime symbols
+PASS native archive references Metal4 queue creation and allocator-bound encoding without audited legacy selectors

@@ -31,7 +31,8 @@ def compile_flags(build, source):
 
 
 def compile_unit(base, source, obj, build, flags=()):
-    command = base.copy()
+    overrides_macros = any(flag.startswith(("-D", "-U")) for flag in flags)
+    command = CORE.without_cmake_pch(base) if overrides_macros else base.copy()
     command[command.index("-c")+1] = str(source)
     command[command.index("-o")+1] = str(obj)
     dependency = obj.with_suffix(".d")

@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 023
+2026-12-02 11:02:01.056 metal-scheduler-tests[9628:1737251] Metal API Validation Enabled
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+
+Exit status: 0

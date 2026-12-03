@@ -1,0 +1,33 @@
+{
+  "title": "Mario & Luigi: Dream Team (USA, Rev 1)",
+  "program_id": "00040000000D5A00",
+  "checkpoint": {
+    "slot": 5,
+    "compatible_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+    "sha256": "80866ad6d2cbed310b7d20dc5fd058de19b6fa82433092de0fe62338c053eaba"
+  },
+  "configuration": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "renderer": "Metal 4",
+    "internal_resolution": 1,
+    "metalfx_spatial": false,
+    "async_shader_compilation": false,
+    "metal_api_validation": true
+  },
+  "observed": "Both screens presented the plaza after state load. A held left and up input moved Mario through the plaza, with the camera and NPCs responding. The isolated Qt application shut down gracefully.",
+  "single_hud_sample": {
+    "app_fps": 13,
+    "emulation_speed_percent": 42,
+    "last_system_frame_ms": 40.1,
+    "present_fps": 25.65,
+    "gpu_frame_ms": 5.38,
+    "frame_interval_ms": 38.99,
+    "metal_reported_memory_mb": 71.61,
+    "app_reported_memory_gb": 2.41
+  },
+  "limitation": "Single exploratory HUD observation during play under validation, with no matched Dream Team performance control.",
+  "captured_frame_count": 32,
+  "first_frame_sha256": "d725ca9160b1f4b115e6563205e7fa1e5b67f4a272020b2872b48f9f76c31287",
+  "last_frame_sha256": "43792dd8ccb44134ecc3cf7505cf511bb1ec6cf8937e957b048ff6d32ab1f53d"
+}

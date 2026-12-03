@@ -1,0 +1,5 @@
+Cocoa desktop phase fixture 071
+2026-12-02 10:42:19.173 metal-swapchain-tests[3330:1699778] Metal API Validation Enabled
+PASS physical native drawable pressure, resize, stale lease, encode, present and close
+
+Exit status: 0

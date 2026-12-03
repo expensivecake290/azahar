@@ -1,0 +1,8 @@
+2026-12-02 19:39:02.102 metal-rasterizer-tests[44398:2094719] Metal API Validation Enabled
+PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison
+PASS physical PICA color and scissor guest readback with synchronous compilation
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison
+PASS physical PICA color and scissor guest readback with asynchronous compilation

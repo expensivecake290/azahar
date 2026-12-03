@@ -1,0 +1,11 @@
+phase: lifecycle
+PASS SDK worker and callback fixture for duplicate required draws, queue-full sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery
+phase: selection
+PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures
+2026-12-02 19:20:49.084 metal-pipeline-cache-tests[39610:2061690] Metal API Validation Enabled
+phase: native cache
+PASS live native synchronous and asynchronous title pipeline plus cached draw readback
+phase: generated entries
+PASS device lighting profile selects quaternion correction and preserves the unlit native fan
+PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload
+PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-02",
+  "configuration": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "internal_resolution": 1,
+    "metalfx_spatial": false,
+    "async_shader_compilation": false,
+    "metal_api_validation": true,
+    "title": "Kirby: Planet Robobot Patched Plains map",
+    "checkpoint_sha256": "73429b0b59cf0622e46e1b07fb3e8725c6e1f1615d183b285f2a826f3d081344",
+    "input": "Idle after loading the same save, no frame readback during timing"
+  },
+  "method": "Core PerfStats CPU system-frame samples. Use the same 500 zero-based CSV samples at indices 100 through 599 on both native Metal 4 runs. GUI FPS and speed are individual observations rather than averages.",
+  "before": {
+    "frame_samples": "kirby-quaternion-before-1x-frame-ms.csv",
+    "available_samples": 4064,
+    "distribution_ms": {
+      "p50": 8.38242,
+      "p95": 9.55352,
+      "p99": 12.31887
+    },
+    "sampled_status": {
+      "speed_percent": 100,
+      "app_fps": 60,
+      "status_frame_ms": 8.47
+    }
+  },
+  "corrected": {
+    "frame_samples": "kirby-quaternion-fixed-1x-frame-ms.csv",
+    "available_samples": 659,
+    "distribution_ms": {
+      "p50": 32.00385,
+      "p95": 42.19514,
+      "p99": 50.6469
+    },
+    "sampled_status": {
+      "speed_percent": 54,
+      "app_fps": 32,
+      "status_frame_ms": 31.07
+    }
+  },
+  "disposition": "REPRODUCED_PERFORMANCE_REGRESSION",
+  "prototype": {
+    "frame_samples": "kirby-quaternion-parallel-1x-frame-ms.csv",
+    "available_samples": 1139,
+    "distribution_ms": {
+      "p50": 11.8078,
+      "p95": 15.65407,
+      "p99": 22.03207
+    },
+    "sampled_status": {
+      "speed_percent": 100,
+      "app_fps": 60,
+      "status_frame_ms": 13.15
+    },
+    "scope": "Scratch relink changed only the fixed compute expansion shader generator. Production adoption requires exact native result and dependency retests."
+  }
+}

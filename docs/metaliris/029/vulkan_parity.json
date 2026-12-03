@@ -254,8 +254,12 @@
       "dependency_owner": "033",
       "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "029/reopen-033.log",
-      "status": "PENDING",
-      "actual_result": "Native same-sample copy and readback compiled as MSL4, linked and passed PICA regression. GPU samples remain unverified."
+      "status": "PASS",
+      "actual_result": "Physical Apple M1 with API Validation passed CheckSampleFeedback. The fixture rendered sample-index-specific values, copied the equal-sample native texture and asserted every shader-read value equals its sample index plus one.",
+      "previous_actual_result": "Native same-sample copy and readback compiled as MSL4, linked and passed PICA regression. GPU samples remain unverified.",
+      "actual_evidence": [
+        "acceptance/current/dec02/029.log"
+      ]
     }
   ],
   "owner_sha256_after": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72"

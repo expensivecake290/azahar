@@ -141,6 +141,7 @@ struct PipelineSelectionKey {
     bool has_vertex_setup{};
     bool order_independent{};
     bool force_vertex_expansion{};
+    bool native_fan_indices{};
 
     bool operator==(const PipelineSelectionKey&) const = default;
 };
@@ -155,6 +156,7 @@ u64 SelectionHash(const PipelineSelectionKey& key) {
     hash = Common::HashCombine(hash, key.has_vertex_setup);
     hash = Common::HashCombine(hash, key.order_independent);
     hash = Common::HashCombine(hash, key.force_vertex_expansion);
+    hash = Common::HashCombine(hash, key.native_fan_indices);
     return hash;
 }
 
@@ -178,6 +180,7 @@ std::optional<PipelineSelectionKey> MakeSelectionKey(const PipelineShaderRequest
     key.vertex_count = request.vertex_count;
     key.order_independent = request.order_independent;
     key.force_vertex_expansion = request.force_vertex_expansion;
+    key.native_fan_indices = request.native_fan_indices;
     return key;
 }
 
@@ -600,8 +603,20 @@ PipelineDeviceProfile PipelineDeviceProfile::Detect(const DeviceContext& context
     const auto device = context.GetDevice();
     const bool apple_metal4 =
         [device supportsFamily:MTLGPUFamilyMetal4] && [device supportsFamily:MTLGPUFamilyApple7];
+    const auto os_version = NSProcessInfo.processInfo.operatingSystemVersion;
+    // Metal 4 vertex_value reads return incorrect quaternions on this configuration.
+    // Use the native geometry path to correct their signs before perspective interpolation.
+    const bool affected_barycentrics = device.supportsShaderBarycentricCoordinates &&
+                                      [device.name isEqualToString:@"Apple M1"] &&
+                                      os_version.majorVersion == 27 &&
+                                      os_version.minorVersion == 2;
+    if (affected_barycentrics) {
+        LOG_WARNING(Render, "Using native geometry for quaternion correction on Apple M1 with "
+                            "macOS 27.2 because fragment vertex values are unreliable");
+    }
     return {.raster_order_groups = static_cast<bool>(device.areRasterOrderGroupsSupported),
-            .fragment_barycentrics = static_cast<bool>(device.supportsShaderBarycentricCoordinates),
+            .fragment_barycentrics =
+                device.supportsShaderBarycentricCoordinates && !affected_barycentrics,
             .mesh_shaders = apple_metal4,
             .texture_atomics =
                 apple_metal4 && device.readWriteTextureSupport != MTLReadWriteTextureTierNone};
@@ -669,11 +684,12 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     key.mesh = {};
     const bool lighting = !request.regs.lighting.disable;
     const bool correct_lighting = lighting && !profile.fragment_barycentrics;
+    const bool native_fan_indices = request.native_fan_indices && !correct_lighting;
     const auto geometry =
         SelectPipelineGeometry(key.raster, profile, request.vertex_count, use_geometry, lighting,
                                fragment.requirements.feedback == M::FragmentFeedback::TextureCopy,
                                request.order_independent, request.force_vertex_expansion,
-                               request.native_fan_indices);
+                               native_fan_indices);
 
     using enum M::GeometryPath;
     if (!request.vertex_setup) {

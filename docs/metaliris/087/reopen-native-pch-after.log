@@ -1,0 +1,10 @@
+2026-12-02 · workspace cb72723b1a76f22681afded4795a4471f7e3eea0
+Owned CMake file SHA-256: 885de7afd9e67796345a143fcb291a1947a59667721167a58212098804785aaa
+Ran the existing phase 087 verify.sh on separate native and Software-only arm64 CMake trees.
+Both used the default Qt Objective-C++ precompiled header configuration.
+PASS native bridge: ARC once, no inherited PCH. Qt swizzle still consumes PCH.
+PASS Software-only bridge and Qt swizzle consume the existing non-ARC PCH.
+PASS one Qt ARC bridge, original native-off registration and neutral renderer framework closure
+PASS native and Software-only Qt app links and framework closure
+PASS current build launches in Cocoa and presents native Metal 4 Kirby gameplay on Apple M1.
+Both default-PCH arm64 Qt builds and the existing link audit passed. The native build has a single ARC bridge without the incompatible PCH. The Qt swizzle retains its PCH and the Software-only bridge retains its original PCH and compile mode. Native and Software-only both passed 50 PICA200 cases / 809 assertions and 66 CTest cases, with five DSP firmware skips.

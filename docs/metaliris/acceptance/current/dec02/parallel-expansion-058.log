@@ -1,0 +1,4 @@
+2026-12-02 19:39:01.112 metal-graphics-tests[44390:2094600] Metal API Validation Enabled
+PASS native pipeline worker idle boundary with an in-flight SDK callback
+PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping
+PASS native graphics and compute pipeline fixture readback

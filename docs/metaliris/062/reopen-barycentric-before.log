@@ -1,0 +1,10 @@
+2026-12-02 19:08:32.305 primitive-oracle[36247:2039204] Metal API Validation Enabled
+Device: Apple M1
+quaternion_reference: sample_mismatches=0 changed_buffers=0 max_oracle_error=0 oracle_components_gt_1=0
+Non-extreme oracle components: 507904
+Tile 0,0 gave 0,0,0
+Tile 1,0 gave 0,0,0
+Tile 2,0 gave 0,0,0
+Tile 3,0 gave 0,0,0
+raw_vertex_values: sample_mismatches=2048 changed_buffers=7 max_oracle_error=0 oracle_components_gt_1=0
+corrected_quaternion: sample_mismatches=0 changed_buffers=7 max_oracle_error=237 oracle_components_gt_1=4060825

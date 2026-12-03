@@ -19,6 +19,15 @@
         "PASS live device enumeration, Metal 4, unified memory, mesh and Spatial capability"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/012.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS headless and native layer leases, suspension, invalid ownership and nil device",
+        "PASS live device enumeration, Metal 4, unified memory, mesh and Spatial capability"
+      ],
+      "explicit_pending": []
     }
   ],
   "014": [
@@ -49,11 +58,29 @@
         "PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/017.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS unified budget concurrency, overflow, rollback and owned VM range validation",
+        "PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime"
+      ],
+      "explicit_pending": []
     }
   ],
   "019": [
     {
       "evidence": "acceptance/current/hardware/019.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown",
+        "PASS live native feedback, keepalive release and cross-queue ordering"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/019.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown",
@@ -71,11 +98,28 @@
         "PASS real Metal allocator retirement, argument reuse and trim"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/021.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS bounded slot exhaustion, retirement, fragmentation, stale generations",
+        "PASS real Metal allocator retirement, argument reuse and trim"
+      ],
+      "explicit_pending": []
     }
   ],
   "023": [
     {
       "evidence": "acceptance/current/hardware/023.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/023.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown"
@@ -94,6 +138,15 @@
     },
     {
       "evidence": "acceptance/current/retest/025.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits",
+        "PASS native stream upload, pinned readback, wrap, visibility and budget fallback"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/025.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS 20,000 watches, repeated overlap, stale generation, pins, partial and zero commits",
@@ -127,6 +180,14 @@
     },
     {
       "evidence": "acceptance/current/pixel-retest/029.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/029.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve"
@@ -167,6 +228,15 @@
       "evidence": "acceptance/current/035-viewport-after.log",
       "exit_status": 0,
       "assertions_output": [
+        "PASS: generated GPU vertex, fixed expansion and ordered geometry oracles"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/parallel-expansion-035.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS parallel list/strip/fan order, quaternion signs, earliest failure and untouched suffix",
         "PASS: generated GPU vertex, fixed expansion and ordered geometry oracles"
       ],
       "explicit_pending": []
@@ -490,6 +560,16 @@
         "PASS native graphics and compute pipeline fixture readback"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/parallel-expansion-058.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS native pipeline worker idle boundary with an in-flight SDK callback",
+        "PASS real descriptors and test-only callbacks for archive hit/miss, independent sync, async worker deduplication, bounded work, title/device cancellation, complete mesh/compute bundle, typed failures, draw controls and independent RGB/stencil mapping",
+        "PASS native graphics and compute pipeline fixture readback"
+      ],
+      "explicit_pending": []
     }
   ],
   "060": [
@@ -583,6 +663,19 @@
         "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/parallel-expansion-062.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS SDK worker and callback fixture for duplicate required draws, queue-full sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery",
+        "PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures",
+        "PASS live native synchronous and asynchronous title pipeline plus cached draw readback",
+        "PASS device lighting profile selects quaternion correction and preserves the unlit native fan",
+        "PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload",
+        "PASS cold async generated compute and vertex compilation with native archive, followed by warm cache reuse"
+      ],
+      "explicit_pending": []
     }
   ],
   "064": [
@@ -642,6 +735,17 @@
         "PASS actual custom color and normal allocation, padded native block upload and sample"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/066.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical Metal texture roundtrip with odd pitches for color/depth/stencil formats",
+        "PASS packed native framebuffer clears recover exact PICA RGB and alpha words",
+        "PASS native alias copy, feedback view, all mips, multisample seeding, frame scale, shadow roundtrip and partial clear",
+        "PASS actual custom color and normal allocation, padded native block upload and sample"
+      ],
+      "explicit_pending": []
     }
   ],
   "068": [
@@ -692,6 +796,34 @@
         "PASS physical PICA color and scissor guest readback with asynchronous compilation"
       ],
       "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/068.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/parallel-expansion-068.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS packed and fixed vertex inputs, exact PICA blend/mask/stencil state, depth write gating and topology selection",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
     }
   ],
   "069": [
@@ -708,6 +840,21 @@
     },
     {
       "evidence": "acceptance/current/069-packed-color-after.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with synchronous compilation",
+        "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
+        "PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison",
+        "PASS shared native cache dirty fill, exact guard bytes and short transfer fallback",
+        "PASS physical PICA color and scissor guest readback with asynchronous compilation"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/069.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling",
@@ -747,6 +894,14 @@
     },
     {
       "evidence": "acceptance/current/drawable-retest/071.log",
+      "exit_status": 0,
+      "assertions_output": [
+        "PASS physical native drawable pressure, resize, stale lease, encode, present and close"
+      ],
+      "explicit_pending": []
+    },
+    {
+      "evidence": "acceptance/current/dec02/071.log",
       "exit_status": 0,
       "assertions_output": [
         "PASS physical native drawable pressure, resize, stale lease, encode, present and close"

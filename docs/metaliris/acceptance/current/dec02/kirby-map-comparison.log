@@ -1,0 +1,76 @@
+2026-12-02 · current cb72723 workspace with Phase 087 CMake correction.
+Kirby: Planet Robobot (USA), Patched Plains world map. Same slot-1 checkpoint
+SHA-256 73429b0b59cf0622e46e1b07fb3e8725c6e1f1615d183b285f2a826f3d081344.
+
+Metal 4, 4x, synchronous shaders, Spatial on: visible dark green rectangular
+patches on the map floor and along scenery. Patches changed without guest
+movement. Observed again after restarting the title with a populated disk cache.
+Metal HUD showed an actual Spatial scaling pass from 240x320 to 286x382.
+Software-only Qt, 1x: the same map and player position were visible without
+the rectangular patches on the floor in two animated frames. This is a
+scene-level correctness observation across different render scales.
+
+Metal 4, 4x, synchronous, Spatial off, asset/cache records copied from prior
+run: verified config in native log and watched Qt load the 114 saved recipes.
+The existing renderer frame capture recorded composed native pixels before
+present. The artifacts remained and varied between frames 150, 295 and 469.
+Native 1280x509 BGRA readbacks, SHA-256:
+frame-150-1280x509-p5120.bgra: e6d6f3acd91e0ff2ebfec9f20f5412fb7f2bc066dc3dab8eecc62f946cdd7870
+frame-179-1280x509-p5120.bgra: bb6e6f547d657b9f30571e10ba8120f59681aaa536c64019beac916ff0652028
+frame-208-1280x509-p5120.bgra: 81c8fc7a6ccfa8364499107c820f2cf50ccfe73e778db41e7f2ca97145c1669a
+frame-237-1280x509-p5120.bgra: d7e8b67f3c79b16d5c1e4cae16be65dcb13edfe6f23ae14327fac0677250745f
+frame-266-1280x509-p5120.bgra: dc060a2b6b6e17cb54b4778621e52dfd64f25d3c76ee7e484d9995206bb2b313
+frame-295-1280x509-p5120.bgra: 1e384e0281f7a4c102c2403fe435273a68c3701172d757a9e4beba9b28e5a821
+frame-324-1280x509-p5120.bgra: 33c344a2e0c91bf1d738f6f8d86ee286faa1be043ecaaac88fd8726e1a0e786a
+frame-353-1280x509-p5120.bgra: 4255949f288310513dec888100972d85aed0572edc576d7d4b31d46f62f8c597
+frame-382-1280x509-p5120.bgra: cce0a82b42b9eb76fadc63c76d07020e8ec92f090830169dacc478fdf15d8173
+frame-411-1280x509-p5120.bgra: 575f42b2841861ec841c1928917409c9628bab3c8ce24c58eb458be3bdfaa39a
+frame-440-1280x509-p5120.bgra: 38b4344ca5725e650eec5c6bb6062bb9e1dd9fa13ad3300e64c1c9434345b4a9
+frame-469-1280x509-p5120.bgra: 87f90f25a9f2139d7cbe6c48dac8ef0e69f2867b19deaf579f1c1cb6ccaacbef
+
+The observed artifact occurs with Spatial disabled and exists in the composed
+buffer before CAMetalLayer display. Warm recipe reuse alone does not clear it.
+Root cause and production owner are still open. Reopen a production phase
+only after a deterministic failure isolates its guest-output or resource contract.
+
+Render-pass control:
+A scratch-only native build split passes when the draw rectangle changed.
+The reference and control loaded the same checkpoint. Both used 4x, no Spatial,
+synchronous shaders, warm disk recipes, and a 1280x509 capture surface.
+The rectangular artifacts persisted in the control at frames 150 and 469.
+The artifact persisted with draw-rectangle continuation disabled.
+This render-pass control ran exclusively in scratch.
+Control BGRA SHA-256:
+frame-150-1280x509-p5120.bgra: b116329355d066273e2ed84c00bb0ec55af5f9b6915de1832d479421bdfb72cf
+frame-179-1280x509-p5120.bgra: 23acb522bf02b22e6d731cbf9f11a5c70577f1c6af07641be37b011fc8a1d5ad
+frame-208-1280x509-p5120.bgra: bf9d14e700927c939a42318f243551505d6df6fef16e53aaa492e4659001f7ce
+frame-237-1280x509-p5120.bgra: eba5f29cfa8c811410639f2346e8171faa535f4a0be047f72c1a393686ccc277
+frame-266-1280x509-p5120.bgra: 60b0df9e48fb43e2fa02033444fd439a217fb70f3879e54ead2293d87cfd7a2d
+frame-295-1280x509-p5120.bgra: fe3881a952348ef1e2ced9f867c760ff993391d303d8739ee2279e0ea7af7fbc
+frame-324-1280x509-p5120.bgra: 924dc62f0a9a9453538408a5a1a1f791ae8640e6551c6a4517bfcf1bb6167f42
+frame-353-1280x509-p5120.bgra: e77b6e30d7baa570b547adb70595d59102af4c177eb82406a4d0409d3a649d9b
+frame-382-1280x509-p5120.bgra: 867b94474f36c897ed38a72c86a820211d3b4f3dd96827e8c11fecc014e9a7cc
+frame-411-1280x509-p5120.bgra: 549d3271284df83c5decf869207b997dc65c39bff4739cf89778c5bb703d0d08
+frame-440-1280x509-p5120.bgra: b5d4d55ded53c31bb06d59ac835e673aadaf538affbaf829d1501f4eb06e97f0
+frame-469-1280x509-p5120.bgra: 0f39da0685a2a685e36432d8fec91bec3d239e5c41decb040a8393a71cd84a8f
+
+Fragment depth control:
+A scratch-only native shader generator truncated normalized fragment depth to
+24-bit steps with floor(saturate(depth) * 16777215) / 16777215.
+Disk shader cache disabled for fresh MSL. The scene still showed alternating
+clean and rectangular patches after loading the same 4x Spatial-off checkpoint.
+This single precision change did not resolve the observed defect. Root cause
+and the format-specific depth contract remain open.
+Control BGRA SHA-256:
+frame-150-1280x509-p5120.bgra: 72bbbeea2becceaf70af78ce804d015d754058464b47aa3532f72f6d4001c31d
+frame-179-1280x509-p5120.bgra: ea7a9fd275b8d44872cfcd693b16c13752de552b280403288f11074769de32df
+frame-208-1280x509-p5120.bgra: b80bf9c48355ea4f595aa56bdb2c0e1718c54f446cdf071f0583690c79e9be26
+frame-237-1280x509-p5120.bgra: d65c7fbc7131abb8b6d3da8d6ee91f57e4344a64f60ef49e9dd67699c83798b8
+frame-266-1280x509-p5120.bgra: 53ede43f2ded55a6e95d823b44683a711e27845f7f830743b6d5d6bbf8c524b6
+frame-295-1280x509-p5120.bgra: 20a8a569ec1584290a363d11ba3694d6f2e532b78b30879bd6e1e7f080ca4056
+frame-324-1280x509-p5120.bgra: 3282047a98f3cbe0d50f04753d3566a81b8db5ad16964c12ea81f85a8bd11570
+frame-353-1280x509-p5120.bgra: d1607b9be2457abbc1d03339d117c7fa03d61622f651602ed91eb5b3acb67322
+frame-382-1280x509-p5120.bgra: fce7fe482c6e35eeb99c07051356b2683a52a24aef06d3b9728791e9f5937e0f
+frame-411-1280x509-p5120.bgra: 041f27b82e76d17c193897737a602ff7f25b4d8a6d6eb2b668168c066cc588c1
+frame-440-1280x509-p5120.bgra: e80f448c952388a966166edea760ea42860711b79582a8d5e234adf11ad255c8
+frame-469-1280x509-p5120.bgra: 757a61dcbc031c8e73bdfa8567a287339547c85823780f7d156c8e98e4a1a287

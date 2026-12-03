@@ -1,12 +1,22 @@
 # Metaliris release verification
 
-2026-11-30 · Corrected Revision 12
+2026-12-02 · Corrected Revision 12
 
 Release acceptance remains pending. The numbered phases and their required
 outputs, dependencies, and reopening triggers are tracked in
 [progress.json](../progress.json). The [fixture run index](fixture-runs.json)
 records commands, exits, and explicit skips from the existing phase fixtures.
 An exit of zero can include an explicitly skipped device or display test.
+
+## December 2 verification
+
+| Check | Result |
+| --- | --- |
+| Default Qt build | Phase 087 isolated the ARC bridge from the shared Objective-C++ precompiled header. Native Metal and Software-only Qt both built and linked with precompiled headers enabled. The native build passed all 19 MSL 4 payload checks. Both configurations passed 50 PICA200 cases with 809 assertions and 66 CTest cases. Five DSP tests skipped in each. [Compiler failure](../087/reopen-native-pch-before.log) · [Phase 087 retest](../087/reopen-native-pch-after.log) |
+| Kirby gameplay | The current native Qt app ran Patched Plains Stage 1 at 1× and 4× with Spatial disabled, accepted movement and attacks, and exported screenshots. In the 4× Spatial-enabled map run, the Metal HUD measured a live pass from 240×320 to 286×382. Recorded CPU frame times cover exploratory runs with different input timing and cache conditions. [Gameplay and timing records](current/dec02/kirby-gameplay.json) |
+| Kirby graphics defect | A native Metal 4 fixture reproduced incorrect per-vertex quaternion reads on Apple M1 with macOS 27.2. Phase 062 selects the existing native geometry correction on that configuration. The sampled affected pixel remained steady in 32 consecutive 1× synchronous frames and 32 consecutive 4× asynchronous frames. The 4× validation run reported a slow frame sample, and matched performance and wider device coverage are pending. [Attachment and draw evidence](current/dec02/kirby-guest-attachment-trace.json) · [Failing independent oracle](../062/reopen-barycentric-before.log) · [Native route and cache retest](../062/reopen-barycentric-after.log) |
+| Hardware retests | Eleven scoped M1 fixtures passed with Metal API Validation. Coverage included Metal 4 capabilities, packed textures, native PICA readback in both compiler modes, per-sample framebuffer feedback, shared-cache transfers, drawable backpressure, cross-queue synchronization, allocator retirement and stream buffers. The exact M1 dependency retests closed Phase 017. [Desktop result index](current/desktop-results.json) |
+| Environment | UDP loopback bind, send and receive passed. The optional FFmpeg build still requires 7.x with libavutil 59. The configure attempt detected libavutil 61.1.101. [Host evidence](current/dec02/host-and-dependencies.log) · [Dependency configure](current/dec02/ffmpeg-configure.log) |
 
 ## Apple M1 desktop results
 
@@ -15,8 +25,8 @@ Apple M1 under macOS 27.2 (26B5086k). An actual Metal 4 compute submission
 returned `0x4d544c34`. The mesh and MetalFX Spatial fixtures both produced
 the expected red RGBA pixel. The desktop index records 48 phase fixture
 suites with successful hardware runs, including corrected retests.
-Twelve of 92 production phases meet their full acceptance criteria.
-The other 80 phases retain 111 pending verification entries.
+Thirteen of 92 production phases meet their full acceptance criteria.
+The other 79 phases retain 109 pending verification entries.
 [Device and pixel tests](current/001-desktop.log) ·
 [Desktop index](current/desktop-results.json)
 
@@ -75,8 +85,8 @@ presentation. The earlier local UDP restriction no longer reproduced.
 
 ## Gameplay and measurements
 
-A local Dream Team cartridge image was exercised. Paper Jam
-was absent from the searched local locations. Repeat a recorded save
+A local Dream Team cartridge image was exercised. A local Paper Jam image
+was located on December 2 and its native gameplay is pending. Repeat a recorded save
 and input sequence through exploration
 and movement, then battle and transitions. Preserve the title revision,
 save checkpoint, input sequence, OS and SDK builds, GPU model, app

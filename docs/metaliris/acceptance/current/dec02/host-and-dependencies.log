@@ -1,0 +1,13 @@
+2026-12-02 Apple M1 (8 GPU cores), macOS 27.2 (26B5086k), arm64.
+Cocoa startup and native layer presentation completed in a logged-in desktop;
+physical capability verification is recorded in 012.log.
+PASS UDP IPv4 loopback socket bound to ephemeral port and returned the exact 19 bytes sent.
+FFmpeg optional configure requires FFmpeg 7 (libavutil 59.x). The local installation
+exposed 61.1.101. See ffmpeg-configure.log for the actual CMake rejection.
+The two DSP LLE cases require <SDMC>/3ds/dspaudio.cdc. Both SourceStatus and the
+biquad case require <SDMC>/3ds/dspfirm.cdc. The five skips recurred in both builds.
+xcrun xctrace list devices returned: No devices available for the recording.
+powermetrics returned: powermetrics must be invoked as the superuser.
+Build linked on the current host. Homebrew QtMultimedia emitted a deployment
+warning because it was built for macOS 27.0. macOS 26 runtime testing needs
+a matching Qt distribution and a physical machine running that OS.

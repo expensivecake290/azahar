@@ -2,7 +2,7 @@
   "specification_revision": 12,
   "source_revision": "c621eafbf316699c55f4c9c0c689d4e49498d360",
   "production_phases_started": 92,
-  "production_phases_verified": 12,
+  "production_phases_verified": 13,
   "phases": [
     {
       "id": "001",
@@ -1398,6 +1398,12 @@
           "evidence": "acceptance/current/hardware/012.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "f26a4b892ca79bab4c39fe22ba532c8caf4c7e4ef496131f45c8367eee0056d4"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "f26a4b892ca79bab4c39fe22ba532c8caf4c7e4ef496131f45c8367eee0056d4",
+          "evidence": "acceptance/current/dec02/012.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -1609,7 +1615,7 @@
     {
       "id": "017",
       "owner": "src/video_core/renderer_metal/mtl_memory_util.mm",
-      "status": "DEPENDENCY-BLOCKED",
+      "status": "VERIFIED",
       "evidence": "017",
       "ledgers_prepared": true,
       "reference_sha256": "0970a8daa0cd7fbb1cf2821ab8b56a3333938a84734cfdcb7751ceac019a79d5",
@@ -1621,19 +1627,7 @@
       "source_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608",
       "owned_implementation_complete": true,
       "interface_version": 2,
-      "pending_tests": [
-        {
-          "id": "017-submission-retained-ranges",
-          "status": "PENDING",
-          "dependency_owners": [
-            "023",
-            "025"
-          ],
-          "evidence": "017/runtime.log",
-          "reopen_when": "Native scheduler and stream buffer consume retained range leases on an available Metal device.",
-          "command": "Run Phase 023 and Phase 025 real Metal in-flight lifetime and data readback fixtures."
-        }
-      ],
+      "pending_tests": [],
       "reopenings": [
         {
           "id": "REOPEN-017-BUFFER-PRESSURE",
@@ -1656,6 +1650,12 @@
           "evidence": "acceptance/current/retest/017.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608",
+          "evidence": "acceptance/current/dec02/017.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -1676,6 +1676,24 @@
             "acceptance/current/retest/017.log"
           ],
           "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS unified budget concurrency, overflow, rollback and owned VM range validation PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime"
+        },
+        {
+          "id": "017-submission-retained-ranges",
+          "status": "PASS",
+          "dependency_owners": [
+            "023",
+            "025"
+          ],
+          "evidence": "017/runtime.log",
+          "reopen_when": "Native scheduler and stream buffer consume retained range leases on an available Metal device.",
+          "command": "Run Phase 023 and Phase 025 real Metal in-flight lifetime and data readback fixtures.",
+          "actual_result": "Apple M1 runs with Metal API Validation verified stable shared and private allocation, pressure reclaim, exact owned host ranges, native allocator retirement, and GPU stream upload, exact readback, wrapping, and retained range visibility. The current native Qt app also exported gameplay screenshots at 1× and 4×.",
+          "actual_evidence": [
+            "acceptance/current/dec02/017.log",
+            "acceptance/current/dec02/023.log",
+            "acceptance/current/dec02/025.log",
+            "acceptance/current/dec02/kirby-gameplay.json"
+          ]
         }
       ]
     },
@@ -1762,14 +1780,16 @@
       "interface_version": 2,
       "pending_tests": [
         {
-          "id": "019-native-scheduler-consumer",
+          "id": "019-foreign-native-timeline",
           "status": "PENDING",
           "dependency_owners": [
-            "023"
+            "020",
+            "021"
           ],
-          "evidence": "019/runtime.log",
-          "reopen_when": "Native scheduler integrates completion and real GPU exposes callbacks.",
-          "command": "Run scheduler submission, allocator retirement and loss fixtures."
+          "evidence": "019/reopen-020.log",
+          "test": "Construct a completion timeline on a distinct process-visible MTLDevice and require native resource pool creation to reject it before allocating a command allocator.",
+          "environment": "Process with two distinct supported Metal device objects. The logged-in Apple M1 session enumerated one.",
+          "reopen_when": "A second compatible device becomes available, or native timeline device identity mismatches when closing or rebuilding the resource pool."
         }
       ],
       "reopenings": [
@@ -1796,6 +1816,12 @@
           "evidence": "acceptance/current/hardware/019.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "fc81b02894e86d499dbab03b9b632e21281f90641558fc7dd3064429532bbb6e"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "fc81b02894e86d499dbab03b9b632e21281f90641558fc7dd3064429532bbb6e",
+          "evidence": "acceptance/current/dec02/019.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -1814,6 +1840,22 @@
             "acceptance/current/hardware/019.log"
           ],
           "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown PASS live native feedback, keepalive release and cross-queue ordering"
+        },
+        {
+          "id": "019-native-scheduler-consumer",
+          "status": "PASS",
+          "dependency_owners": [
+            "023"
+          ],
+          "evidence": "019/runtime.log",
+          "reopen_when": "Native scheduler integrates completion and real GPU exposes callbacks.",
+          "command": "Run scheduler submission, allocator retirement and loss fixtures.",
+          "actual_result": "Apple M1 runs with Metal API Validation passed native two-queue feedback, exact copied sentinel, callback resource release, scheduler completion and intentional encoding and device generation failures. The foreign physical device test remains pending.",
+          "actual_evidence": [
+            "acceptance/current/dec02/019.log",
+            "acceptance/current/dec02/021.log",
+            "acceptance/current/dec02/023.log"
+          ]
         }
       ]
     },
@@ -1923,6 +1965,12 @@
           "evidence": "acceptance/current/hardware/021.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "1444f003f39868f78cf94b8a6de4878f18d51c936b9dd6075faff47853bf86ad"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "1444f003f39868f78cf94b8a6de4878f18d51c936b9dd6075faff47853bf86ad",
+          "evidence": "acceptance/current/dec02/021.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -2095,6 +2143,12 @@
           "evidence": "acceptance/current/hardware/023.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "d80caee3591c2964df9ba22af257b6fd9e1bfceaa3ebfe481d73105c30bb79d8"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "d80caee3591c2964df9ba22af257b6fd9e1bfceaa3ebfe481d73105c30bb79d8",
+          "evidence": "acceptance/current/dec02/023.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -2222,6 +2276,12 @@
           "evidence": "acceptance/current/retest/025.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "cae6c57377d97817d87fdeef6caab3a4cf3a7dd2c74f53355be8722d6ec840f0"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "cae6c57377d97817d87fdeef6caab3a4cf3a7dd2c74f53355be8722d6ec840f0",
+          "evidence": "acceptance/current/dec02/025.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -2551,16 +2611,6 @@
             "Native pipeline uses exact format/sample compatibility",
             "PICA depth, stencil, storage shadow, and blit consumers carry correct attachment actions"
           ]
-        },
-        {
-          "id": "029-msaa-feedback-each-sample",
-          "status": "PENDING",
-          "evidence": "029/reopen-033.log",
-          "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
-          "reopen_when": "Metal 4 GPU visible with multisampling and Metal API validation enabled.",
-          "tests": [
-            "Render different color per sample, copy native multisample texture, read each exact sample value from the snapshot in MSL"
-          ]
         }
       ],
       "reopenings": [
@@ -2584,6 +2634,12 @@
           "evidence": "acceptance/current/pixel-retest/029.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9",
+          "evidence": "acceptance/current/dec02/029.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -2607,6 +2663,20 @@
             "acceptance/current/pixel-retest/029.log"
           ],
           "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve"
+        },
+        {
+          "id": "029-msaa-feedback-each-sample",
+          "status": "PASS",
+          "evidence": "029/reopen-033.log",
+          "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
+          "reopen_when": "Metal 4 GPU visible with multisampling and Metal API validation enabled.",
+          "tests": [
+            "Render different color per sample, copy native multisample texture, read each exact sample value from the snapshot in MSL"
+          ],
+          "actual_evidence": [
+            "acceptance/current/dec02/029.log"
+          ],
+          "actual_result": "Physical Apple M1 with API Validation passed CheckSampleFeedback. The fixture rendered sample-index-specific values, copied the equal-sample native texture and asserted every shader-read value equals its sample index plus one."
         }
       ]
     },
@@ -3072,7 +3142,7 @@
         "033",
         "034"
       ],
-      "source_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7",
+      "source_sha256_after": "49193580403438972ce1f8fdc1a2acc64dbee7c181c64c7cb0e0a496f422d0a9",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
@@ -3159,6 +3229,36 @@
           ],
           "source_sha256_after": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7",
           "actual_result": "Physical M1 verified the asymmetric guest framebuffer pixels and both winding modes with synchronous and asynchronous compilation. Native SDK and dependent geometry, pipeline, archive and rasterizer fixtures passed. The broad red output was absent in the synchronous Dream Team checkpoint retest."
+        },
+        {
+          "id": "REOPEN-035-PARALLEL-FIXED-EXPANSION",
+          "trigger_owner": "062",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "source_sha256_before": "f4e582b2ab9c19084d26986307d210792acc2dd7abac0047e7f70d56e8dc11b7",
+          "reason": "The corrected quaternion path reduced the matched 1× replay from 60 to 32 sampled app FPS. The fixed expansion shader only ran thread zero. A scratch cooperative expansion recovered the 60 FPS sample and reduced the median CPU system frame from 32.00 ms to 11.81 ms.",
+          "failure_evidence": "acceptance/current/dec02/kirby-quaternion-performance.json",
+          "affected_dependents": [
+            "058",
+            "062",
+            "068",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Prior fixed expansion tests dispatched only one thread per workgroup and cannot verify cross-lane correctness."
+          ],
+          "targeted_retests": [
+            "acceptance/current/dec02/parallel-expansion-035.log",
+            "acceptance/current/dec02/parallel-expansion-058.log",
+            "acceptance/current/dec02/parallel-expansion-062.log",
+            "acceptance/current/dec02/parallel-expansion-068.log",
+            "acceptance/current/dec02/parallel-expansion-native-exits.log",
+            "acceptance/current/dec02/parallel-expansion-native-regression.log",
+            "acceptance/current/dec02/parallel-expansion-qt-fixtures.log",
+            "acceptance/current/dec02/kirby-quaternion-performance.json",
+            "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+          ],
+          "source_sha256_after": "49193580403438972ce1f8fdc1a2acc64dbee7c181c64c7cb0e0a496f422d0a9",
+          "actual_result": "Physical Apple M1 Metal 4 passed multi-lane ordered list, strip and fan outputs, quaternion hemispheres, earliest invalid input, intact unwritten suffix, overflow and invalid range. The dependent graphics, cache and rasterizer fixtures passed in the same desktop process launch. The rebuilt 4× asynchronous app maintained one sampled platform color across 32 frames and reached 60 app FPS on the map. Heavier Stage 1 workloads retain a separate encoder-count performance defect."
         }
       ],
       "evidence_files": [
@@ -3168,7 +3268,16 @@
         "acceptance/current/062-viewport-after.log",
         "acceptance/current/068-viewport-after.log",
         "acceptance/current/native-viewport-retest.log",
-        "acceptance/current/dream-team-viewport-retest.log"
+        "acceptance/current/dream-team-viewport-retest.log",
+        "acceptance/current/dec02/parallel-expansion-035.log",
+        "acceptance/current/dec02/parallel-expansion-058.log",
+        "acceptance/current/dec02/parallel-expansion-062.log",
+        "acceptance/current/dec02/parallel-expansion-068.log",
+        "acceptance/current/dec02/parallel-expansion-native-exits.log",
+        "acceptance/current/dec02/parallel-expansion-native-regression.log",
+        "acceptance/current/dec02/parallel-expansion-qt-fixtures.log",
+        "acceptance/current/dec02/kirby-quaternion-performance.json",
+        "acceptance/current/dec02/kirby-guest-attachment-trace.json"
       ]
     },
     {
@@ -5970,7 +6079,7 @@
         "060",
         "061"
       ],
-      "source_sha256_after": "5f140c493814299c4e62e4c70cd5ca30195845621e384e7b89e9b326b9072e09",
+      "source_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
@@ -5993,7 +6102,15 @@
         "057/reopen-062.log",
         "058/reopen-062.log",
         "acceptance/current/dream-team-async-crash.log",
-        "acceptance/current/062-async-cache-combination.log"
+        "acceptance/current/062-async-cache-combination.log",
+        "062/reopen-barycentric-before.log",
+        "062/reopen-barycentric-after.log",
+        "062/reopen-barycentric-build.log",
+        "062/reopen-barycentric-native-pica.log",
+        "062/reopen-barycentric-native-ctest.log",
+        "062/reopen-barycentric-software-pica.log",
+        "062/reopen-barycentric-software-ctest.log",
+        "acceptance/current/dec02/kirby-guest-attachment-trace.json"
       ],
       "controlled_reopening_owners": [
         "055",
@@ -6023,6 +6140,41 @@
             "acceptance/current/hardware/062.log"
           ],
           "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS SDK callback fixture for duplicate required draws, queue-full independent sync, title retirement, stale/device generations, noncacheable shader isolation, warm counts, retryable cancellation and interrupted warmup cold recovery PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback and independent blend paths with compiler corpus and typed failures PASS live native synchronous and asynchronous title pipeline plus cached draw readback PASS generated qualified entry points for vertex, trivial vertex, mesh, compute expansion and programmable geometry, including qualified shader cache reload"
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-062-M1-BARYCENTRIC-VERTEX-VALUES",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "source_sha256_before": "19cfe6d46e8c08749e2b18407d99a4e1bc8849e363200f277abf06b3204afa53",
+          "reason": "Apple M1 on macOS 27.2 (26B5086k) reports barycentric support yet returns incorrect per-vertex values. A native Metal 4 fixture failed stable readback against a known sign-corrected oracle. Kirby draw 18 reproduced it with stable barycentric weights and changing quaternion output. A lit native fan can bypass pre-interpolation sign correction when barycentrics are unavailable. Memoized shader selection also omitted the native-index request flag, allowing both fan requests to resolve to the same route. Distinguish both request shapes and preserve the direct fan route for unlit or safe barycentric draws.",
+          "owned_path": "src/video_core/renderer_metal/mtl_pipeline_cache.mm",
+          "invalidated_evidence": "Reported support and MSL compilation do not verify the affected per-fragment quaternion path. Retain historical native cache and unrelated draw evidence.",
+          "affected_dependencies": [
+            "033",
+            "034",
+            "035",
+            "057",
+            "058",
+            "060",
+            "061",
+            "068",
+            "091"
+          ],
+          "evidence": [
+            "062/reopen-barycentric-before.log",
+            "062/reopen-barycentric-after.log",
+            "062/reopen-barycentric-build.log",
+            "062/reopen-barycentric-native-pica.log",
+            "062/reopen-barycentric-native-ctest.log",
+            "062/reopen-barycentric-software-pica.log",
+            "062/reopen-barycentric-software-ctest.log",
+            "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+          ],
+          "retest": "Run the Metal pipeline cache fixture and corrected Kirby checkpoint with API validation. Compare opposite-sign quaternion output, affected and unaffected geometry selection, native archive profiles, native and Software regressions. Repeat on other Apple Silicon and macOS versions before extending or removing the scope.",
+          "source_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
+          "result": "Apple M1 on macOS 27.2 reproduced the native per-vertex oracle failure before correction. The corrected pipeline fixture passed device profile routing, direct unlit fans, ordered lit list and fan shaders, native sync/async rendering and cold archive creation and warm replay. The workspace Qt replay of Kirby's map kept the previously affected pixel constant across 32 frames at 1× synchronous and 32 at 4× asynchronous.",
+          "remaining_scope": "Repeat the independent vertex value oracle on other supported runtime and GPU combinations before extending or removing the device profile condition. Phase-wide pending PICA draw and index tests remain active."
         }
       ]
     },
@@ -6466,6 +6618,12 @@
           "evidence": "acceptance/current/066-packed-color-after.log",
           "source_sha256": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad",
           "result": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria."
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "fd6ec0e5e34764ae69195c3bfebaeb62e5e7d6a47fac5853eb0a1c07c32206ad",
+          "evidence": "acceptance/current/dec02/066.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -6694,6 +6852,12 @@
           "evidence": "acceptance/current/hardware/068.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "6fe8599d1b4812a10ddbdd8590f41024ab1330c13e16c8c6e6746d65e598b12d"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "ad225eac93d256b1b93400c17779f2225008309b6821a56daa6c3c09f114b326",
+          "evidence": "acceptance/current/dec02/068.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ]
     },
@@ -6761,6 +6925,12 @@
           "evidence": "acceptance/current/hardware/069.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "1b0233ac4e2cb74887b8084a8ff2e81223a3ef9a70b4edfb91c6478c7bfdd566"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "1b0233ac4e2cb74887b8084a8ff2e81223a3ef9a70b4edfb91c6478c7bfdd566",
+          "evidence": "acceptance/current/dec02/069.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ]
     },
@@ -6946,6 +7116,12 @@
           "evidence": "acceptance/current/drawable-retest/071.log",
           "result": "Executed with a real Apple M1 Metal 4 device in the native desktop session. Fixture completed successfully.",
           "source_sha256": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d"
+        },
+        {
+          "source_revision": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+          "source_sha256": "e773c675e83dc4e1ebe1a29d0c63bc07a252dcf0fcb2a21ad0998c9262abc16d",
+          "evidence": "acceptance/current/dec02/071.log",
+          "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
         }
       ],
       "resolved_tests": [
@@ -7980,7 +8156,7 @@
         "090",
         "091"
       ],
-      "source_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23",
+      "source_sha256_after": "885de7afd9e67796345a143fcb291a1947a59667721167a58212098804785aaa",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [],
@@ -8003,6 +8179,31 @@
             "acceptance/native.log"
           ],
           "source_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23"
+        },
+        {
+          "id": "REOPEN-087-NATIVE-PCH-ARC",
+          "trigger_owner": "release-acceptance",
+          "reason": "The default CITRA_USE_PRECOMPILED_HEADERS=ON native build aborts when the ARC-enabled Metal bridge consumes the target Objective-C++ precompiled header built without ARC.",
+          "source_sha256_before": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23",
+          "status": "PASS",
+          "failure_evidence": "087/reopen-native-pch-before.log",
+          "affected_dependents": [
+            "079",
+            "081",
+            "086",
+            "091"
+          ],
+          "targeted_retests": [
+            "087/reopen-native-pch-after.log",
+            "acceptance/current/dec02/native-link-audit.log",
+            "acceptance/current/dec02/native-ctest.log",
+            "acceptance/current/dec02/native-pica.log",
+            "acceptance/current/dec02/software-ctest.log",
+            "acceptance/current/dec02/software-pica.log",
+            "acceptance/current/dec02/kirby-gameplay.json"
+          ],
+          "source_sha256_after": "885de7afd9e67796345a143fcb291a1947a59667721167a58212098804785aaa",
+          "actual_result": "Both default-PCH arm64 Qt builds and the existing link audit passed. The native build has a single ARC bridge without the incompatible PCH. The Qt swizzle retains its PCH and the Software-only bridge retains its original PCH and compile mode. Native and Software-only both passed 50 PICA200 cases / 809 assertions and 66 CTest cases, with five DSP firmware skips."
         }
       ],
       "resolved_tests": [
@@ -8026,7 +8227,8 @@
         "acceptance/current/native-async-capture-retest.log",
         "acceptance/current/drawable-retest/081.log",
         "acceptance/current/dream-team-async-capture-retest.log",
-        "acceptance/current/software-screenshot-fix.log"
+        "acceptance/current/software-screenshot-fix.log",
+        "087/reopen-native-pch-after.log"
       ]
     },
     {
@@ -8394,7 +8596,8 @@
       "local_udp_bind": "Allowed in the current session",
       "qt": "Qt Base and Multimedia 6.12.0",
       "ffmpeg": "Optional FFmpeg build requires 7.x libavutil 59. Only major 61 was found.",
-      "gameplay": "Dream Team boot and opening rendered on Metal 4. Solid red areas observed. Same-version matched game/Software comparison and full metrics are pending."
+      "gameplay": "Dream Team boot and opening rendered on Metal 4. Solid red areas observed. Same-version matched game/Software comparison and full metrics are pending.",
+      "dec02_environment_evidence": "acceptance/current/dec02/host-and-dependencies.log"
     },
     "acceptance_condition": "Run all unresolved phase-local tests in their recorded environment and meet each oracle, API validation, native measurement and final acceptance requirement.",
     "previous_observed": {
@@ -8608,9 +8811,69 @@
           "acceptance/current/dream-team-packed-color-retest.log"
         ],
         "retest": "Apple M1 API Validation runs recovered exact PICA guest words from native packed attachment clears and passed independent packed sprite RGB/alpha outputs through the real rasterizer in synchronous and asynchronous modes. RGBA8 and ETC1A4 controls and the shared rasterizer-cache regressions passed. The native Qt app displayed the corrected Dream Team title, airship and opening battle. Exact-frame Software parity and the remaining runtime branches retain their own pending criteria."
+      },
+      {
+        "id": "NATIVE-QT-DEFAULT-PCH",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "owner": "087",
+        "reopening": "REOPEN-087-NATIVE-PCH-ARC",
+        "evidence": [
+          "087/reopen-native-pch-before.log",
+          "087/reopen-native-pch-after.log",
+          "acceptance/current/dec02/native-link-audit.log",
+          "acceptance/current/dec02/native-ctest.log",
+          "acceptance/current/dec02/native-pica.log",
+          "acceptance/current/dec02/software-ctest.log",
+          "acceptance/current/dec02/software-pica.log",
+          "acceptance/current/dec02/kirby-gameplay.json"
+        ],
+        "retest": "Both default-PCH arm64 Qt builds and the existing link audit passed. The native build has a single ARC bridge without the incompatible PCH. The Qt swizzle retains its PCH and the Software-only bridge retains its original PCH and compile mode. Native and Software-only both passed 50 PICA200 cases / 809 assertions and 66 CTest cases, with five DSP firmware skips."
+      },
+      {
+        "id": "KIRBY-PATCHED-PLAINS-MAP-FLICKER",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "evidence": [
+          "acceptance/current/dec02/kirby-gameplay.json",
+          "acceptance/current/dec02/kirby-map-comparison.log",
+          "acceptance/current/dec02/kirby-metal-validation.log",
+          "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "062/reopen-barycentric-before.log",
+          "062/reopen-barycentric-after.log"
+        ],
+        "retest": "The same Patched Plains checkpoint reproduced rectangular patches on native Metal 4 at 1× and 4× with Spatial off. The sampled Software frames displayed a continuous floor. At 1×, the artifact was present after the producer's 85 draws to guest color address 0x18000000, before display transfer. Both LCD scanouts matched all 96,000 producer RGB pixels in each of 32 frames after the programmed vertical flip. Ending the native render pass after each draw retained the defect. The scratch 24-bit fragment-depth truncation control also retained it at 4×. The 4× release build reproduced it with API and GPU validation enabled without a reported Metal fault. Assign the production owner after isolating a reproducible incorrect input, resource, or shader output. The independent native per-vertex oracle reproduced nondeterministic quaternion output on the reported Apple M1 capability. Draw 18 reproduced the same stage locally. Phase 062 owns qualification and native route selection. Apple M1 on macOS 27.2 reproduced the native per-vertex oracle failure before correction. The corrected pipeline fixture passed device profile routing, direct unlit fans, ordered lit list and fan shaders, native sync/async rendering and cold archive creation and warm replay. The workspace Qt replay of Kirby's map kept the previously affected pixel constant across 32 frames at 1× synchronous and 32 at 4× asynchronous.",
+        "owner": "062",
+        "reopening": "REOPEN-062-M1-BARYCENTRIC-VERTEX-VALUES"
+      },
+      {
+        "id": "KIRBY-M1-QUATERNION-GEOMETRY-FRAME-TIME",
+        "status": "CORRECTED_SCOPED_RETEST_PASS",
+        "evidence": [
+          "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "acceptance/current/dec02/kirby-quaternion-performance.json",
+          "acceptance/current/dec02/parallel-expansion-035.log",
+          "acceptance/current/dec02/parallel-expansion-058.log",
+          "acceptance/current/dec02/parallel-expansion-062.log",
+          "acceptance/current/dec02/parallel-expansion-068.log",
+          "acceptance/current/dec02/parallel-expansion-native-exits.log",
+          "acceptance/current/dec02/parallel-expansion-native-regression.log",
+          "acceptance/current/dec02/parallel-expansion-qt-fixtures.log",
+          "acceptance/current/dec02/kirby-quaternion-performance.json",
+          "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+        ],
+        "retest": "The corrected 4× asynchronous replay with Metal API Validation reported 17% speed, 5 app FPS and 212.18 ms on the status bar at a sampled moment. Establish a matched idle-map native baseline and isolate the cost of synchronous state changes and ordered geometry before accepting performance. Same-checkpoint CPU frame percentiles established an M1 regression. The scratch fixed-expansion control recovered 60 FPS and demonstrates a measurable candidate, pending production correctness verification. Physical Apple M1 Metal 4 passed multi-lane ordered list, strip and fan outputs, quaternion hemispheres, earliest invalid input, intact unwritten suffix, overflow and invalid range. The dependent graphics, cache and rasterizer fixtures passed in the same desktop process launch. The rebuilt 4× asynchronous app maintained one sampled platform color across 32 frames and reached 60 app FPS on the map. Heavier Stage 1 workloads retain a separate encoder-count performance defect.",
+        "owner": "035",
+        "reopening": "REOPEN-035-PARALLEL-FIXED-EXPANSION"
+      },
+      {
+        "id": "KIRBY-STAGE-1-ENCODER-OVERHEAD",
+        "status": "REPRODUCED",
+        "evidence": [
+          "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+        ],
+        "retest": "The optimized native Metal 4 Qt app rendered Stage 1 at 4× on M1. The HUD sampled 227–228 render and 222–223 compute encoders per frame, with 39.94–41.25 ms GPU time. Isolate independent geometry work from render-dependent operations and compare encoder counts, guest pixels and frame times on the same scene. Retain pass boundaries for readback, framebuffer feedback, clears, surface changes and submission."
       }
     ],
-    "full_phase_acceptance": 12,
-    "pending_entries": 111
+    "full_phase_acceptance": 13,
+    "pending_entries": 109
   }
 }

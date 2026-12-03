@@ -22,13 +22,16 @@ baseline = next(e for e in database if e["file"].endswith("/mtl_texture_runtime.
 base_command = shlex.split(baseline["command"])
 base_command.insert(1, f"-I{source / 'src'}")
 assert "-fobjc-arc" in base_command
+spec = importlib.util.spec_from_file_location("phase007", here.parent / "007/verify.py")
+phase007 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(phase007)
 
 def run(command):
     print("+", shlex.join(command), flush=True)
     subprocess.run(command, cwd=build, check=True)
 
 def compile_tu(source, stem, *flags):
-    command = base_command.copy()
+    command = phase007.without_cmake_pch(base_command) if flags else base_command.copy()
     command[command.index("-c") + 1] = str(source)
     destination = output / (stem + ".o")
     command[command.index("-o") + 1] = str(destination)
@@ -48,9 +51,6 @@ cache.write_text('''#include "video_core/renderer_metal/mtl_texture_runtime.h"
 namespace VideoCore { template class RasterizerCache<Metal::Traits>; }
 ''')
 cache_object = compile_tu(cache, "cache-consumer")
-spec = importlib.util.spec_from_file_location("phase007", here.parent / "007/verify.py")
-phase007 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(phase007)
 link = phase007.link_command(build, [verification, cache_object], output / "metal-rasterizer-tests")
 run(link)
 print("PASS arm64 native rasterizer and FreeCam SDK compilation, shared cache consumer and link")

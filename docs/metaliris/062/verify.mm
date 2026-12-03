@@ -413,6 +413,13 @@ void VerifyGeneratedEntryPipelines(const FS::path& output) {
     Pica::ShaderSetup gs;
     gs.UpdateProgramCode(0, end.hex);
     const auto profile = PipelineDeviceProfile::Detect(context);
+    const auto os_version = NSProcessInfo.processInfo.operatingSystemVersion;
+    const auto device = instance.GetDevice();
+    const bool affected = [device.name isEqualToString:@"Apple M1"] &&
+                          os_version.majorVersion == 27 && os_version.minorVersion == 2;
+    assert(profile.fragment_barycentrics ==
+           (device.supportsShaderBarycentricCoordinates && !affected));
+    assert(profile.raster_order_groups == static_cast<bool>(device.areRasterOrderGroupsSupported));
     PipelineCache cache(context, profile, {});
 
     const auto require = [&](PipelineShaderRequest request, PipelineRoute route) {
@@ -440,6 +447,34 @@ void VerifyGeneratedEntryPipelines(const FS::path& output) {
     PipelineShaderRequest request{
         regs, user, fixed, VideoCore::PixelFormat::RGBA8, &vs, nullptr, {}, 3, false, false};
     const auto vertex = require(request, PipelineRoute::Vertex);
+    auto native_fan = request;
+    native_fan.fixed_state.raster.guest_topology = P::TriangleTopology::Fan;
+    native_fan.native_fan_indices = true;
+    require(native_fan, PipelineRoute::Vertex);
+
+    regs.lighting.disable.Assign(0);
+    auto lit = request;
+    lit.vertex_count = 6;
+    lit.fixed_state.depth_stencil.depth_test = true;
+    lit.fixed_state.depth_stencil.depth_write = true;
+    const auto lit_route = profile.fragment_barycentrics ? PipelineRoute::Vertex
+                                                         : PipelineRoute::ComputeExpansion;
+    const auto lit_key = require(lit, lit_route);
+    const auto& fragment = std::get<ShaderSource>(lit_key.shaders.fragment->artifact).text;
+    assert((fragment.find("in.normquat.get(vertex_index::first)") != std::string::npos) ==
+           profile.fragment_barycentrics);
+    if (!profile.fragment_barycentrics) {
+        const auto& expansion = std::get<ShaderSource>(lit_key.shaders.expand->artifact).text;
+        assert(expansion.find("CorrectQuaternions(vertices[0], vertices[1], vertices[2]);") !=
+               std::string::npos);
+    }
+    lit.fixed_state.raster.guest_topology = P::TriangleTopology::Fan;
+    lit.native_fan_indices = true;
+    require(lit, lit_route);
+    regs.lighting.disable.Assign(1);
+    std::puts("PASS device lighting profile selects quaternion correction and preserves the "
+              "unlit native fan");
+
     auto trivial = request;
     trivial.vertex_setup = nullptr;
     trivial.fixed_state.vertex_layout = {};

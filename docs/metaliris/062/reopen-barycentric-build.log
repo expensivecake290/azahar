@@ -1,0 +1,7 @@
+ninja: Entering directory `/tmp/metaliris-dec02.8L3DTTNc/native'
+[1/4] Building OBJCXX object src/video_core/CMakeFiles/video_core.dir/renderer_metal/mtl_pipeline_cache.mm.o
+[2/4] Linking CXX static library src/video_core/libvideo_core.a
+[3/4] Linking CXX executable bin/Release/azahar.app/Contents/MacOS/azahar
+ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/qtmultimedia/lib/QtMultimedia.framework/Versions/A/QtMultimedia' which was built for newer version 27.0
+[4/4] Linking CXX executable bin/Release/tests
+ld: warning: ignoring duplicate libraries: 'src/audio_core/libaudio_core.a', 'src/common/libcitra_common.a', 'src/core/libcitra_core.a', 'src/input_common/libinput_common.a', 'src/network/libnetwork.a', 'src/video_core/libvideo_core.a', 'src/web_service/libweb_service.a'

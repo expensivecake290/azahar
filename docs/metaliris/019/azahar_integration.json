@@ -16,8 +16,14 @@
       "dependency_owner": "019",
       "command": "zsh docs/metaliris/019/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "019/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "status": "PASS",
+      "actual_result": "Apple M1 runs with Metal API Validation passed native two-queue feedback, exact copied sentinel, callback resource release, scheduler completion and intentional encoding and device generation failures. The foreign physical device test remains pending.",
+      "previous_actual_result": "Exact remaining verification is recorded in progress.json.",
+      "actual_evidence": [
+        "acceptance/current/dec02/019.log",
+        "acceptance/current/dec02/021.log",
+        "acceptance/current/dec02/023.log"
+      ]
     },
     {
       "id": "vk_scheduler-181",
@@ -33,8 +39,14 @@
       "dependency_owner": "023",
       "command": "zsh docs/metaliris/019/verify.sh <native-build-dir> <scratch-dir>",
       "evidence_path": "019/runtime.log",
-      "status": "PENDING",
-      "actual_result": "Exact remaining verification is recorded in progress.json."
+      "status": "PASS",
+      "actual_result": "Apple M1 runs with Metal API Validation passed native two-queue feedback, exact copied sentinel, callback resource release, scheduler completion and intentional encoding and device generation failures. The foreign physical device test remains pending.",
+      "previous_actual_result": "Exact remaining verification is recorded in progress.json.",
+      "actual_evidence": [
+        "acceptance/current/dec02/019.log",
+        "acceptance/current/dec02/021.log",
+        "acceptance/current/dec02/023.log"
+      ]
     },
     {
       "id": "DEVICE-020-019",

@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 019
+2026-12-02 11:02:00.846 metal-timeline-tests[9624:1737210] Metal API Validation Enabled
+PASS CPU completion order, earliest fault, timeout, wrap prevention and concurrent shutdown
+PASS live native feedback, keepalive release and cross-queue ordering
+
+Exit status: 0

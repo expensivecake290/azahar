@@ -1,0 +1,6 @@
+Cocoa desktop phase fixture 017
+2026-12-02 11:02:00.745 metal-memory-tests[9623:1737176] Metal API Validation Enabled
+PASS unified budget concurrency, overflow, rollback and owned VM range validation
+PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime
+
+Exit status: 0

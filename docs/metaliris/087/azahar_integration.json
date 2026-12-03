@@ -75,7 +75,34 @@
         "acceptance/software-pica.log",
         "acceptance/software-ctest.log"
       ]
+    },
+    {
+      "id": "REOPEN-087-NATIVE-PCH-ARC",
+      "source": {
+        "path": "src/citra_qt/CMakeLists.txt",
+        "sha256": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23",
+        "line": 220,
+        "symbol": "set_source_files_properties(util/metal_util.mm PROPERTIES COMPILE_OPTIONS \"-fobjc-arc\")"
+      },
+      "contract": "The default Apple Qt build must apply ARC to its sole native Metal bridge. Other Qt translation units keep their existing precompiled header and compile modes.",
+      "native_mapping": "Exclude this ARC source from the shared Objective-C++ precompiled header in the native Qt branch.",
+      "expected_result": "Native Qt builds with CITRA_USE_PRECOMPILED_HEADERS=ON. One ARC bridge links, and ordinary Objective-C++ Qt sources still use the precompiled header. The Software-only Qt link remains independent of Metaliris.",
+      "dependency_owner": "079/081/086/087/091",
+      "command": "zsh docs/metaliris/087/verify.sh <source> <native-Qt-build> <Software-only-Qt-build> <native-core-build>",
+      "evidence_path": "087/reopen-native-pch-after.log",
+      "status": "PASS",
+      "actual_result": "Both default-PCH arm64 Qt builds and the existing link audit passed. The native build has a single ARC bridge without the incompatible PCH. The Qt swizzle retains its PCH and the Software-only bridge retains its original PCH and compile mode. Native and Software-only both passed 50 PICA200 cases / 809 assertions and 66 CTest cases, with five DSP firmware skips.",
+      "actual_evidence": [
+        "087/reopen-native-pch-before.log",
+        "087/reopen-native-pch-after.log",
+        "acceptance/current/dec02/native-link-audit.log",
+        "acceptance/current/dec02/native-ctest.log",
+        "acceptance/current/dec02/native-pica.log",
+        "acceptance/current/dec02/software-ctest.log",
+        "acceptance/current/dec02/software-pica.log",
+        "acceptance/current/dec02/kirby-gameplay.json"
+      ]
     }
   ],
-  "owner_sha256_after": "876b10f5a97ac11b2494f73f5e3b1d5fa57288f37ccc16f924420e374acf5f23"
+  "owner_sha256_after": "885de7afd9e67796345a143fcb291a1947a59667721167a58212098804785aaa"
 }

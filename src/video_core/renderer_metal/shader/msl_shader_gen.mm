@@ -469,35 +469,65 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
                device ExpandedVertex* output [[buffer({})]],
                constant uint4& parameters [[buffer({})]],
                device GeometryResult& result [[buffer({})]],
-               uint index [[thread_position_in_grid]]) {{
-    if (index != 0u) {{
+               uint3 group [[threadgroup_position_in_grid]],
+               uint lane [[thread_index_in_threadgroup]],
+               uint3 shape [[threads_per_threadgroup]]) {{
+    if (group.x != 0u) {{
         return;
     }}
     const uint total = TotalPrimitives(parameters.x);
     if (parameters.y > total || parameters.z > total - parameters.y) {{
-        result = Failed(GeometryStatus::InvalidInput, 0u);
+        if (lane == 0u) {{
+            result = Failed(GeometryStatus::InvalidInput, 0u);
+        }}
         return;
     }}
     if (parameters.z > parameters.w / 3u) {{
-        result = Failed(GeometryStatus::OutputOverflow, parameters.w / 3u);
+        if (lane == 0u) {{
+            result = Failed(GeometryStatus::OutputOverflow, parameters.w / 3u);
+        }}
         return;
     }}
-    for (uint i = 0u; i < parameters.z; ++i) {{
+
+    // All lanes in the first threadgroup work on independent fixed primitives. Find the
+    // first failure before writing any output so the old prefix and result remain exact.
+    threadgroup atomic_uint first_failed;
+    if (lane == 0u) {{
+        atomic_store_explicit(&first_failed, parameters.z, memory_order_relaxed);
+    }}
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (uint i = lane; i < parameters.z; i += shape.x) {{
         const uint3 indices = PrimitiveIndices(parameters.y + i);
-        for (uint lane = 0u; lane < 3u; ++lane) {{
-            const RunStatus status = input[indices[lane]].status;
-            if (status != RunStatus::Complete) {{
-                result = Failed(GeometryStatus::ProgramFailure, i, status);
-                return;
-            }}
-        }}
-        ExpandedVertex vertices[3];
-        LoadPrimitive(input, indices, vertices);
-        for (uint lane = 0u; lane < 3u; ++lane) {{
-            output[i * 3u + lane] = vertices[lane];
+        if (input[indices.x].status != RunStatus::Complete ||
+            input[indices.y].status != RunStatus::Complete ||
+            input[indices.z].status != RunStatus::Complete) {{
+            atomic_fetch_min_explicit(&first_failed, i, memory_order_relaxed);
+            break;
         }}
     }}
-    result = Completed(parameters.z * 3u);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    const uint limit = atomic_load_explicit(&first_failed, memory_order_relaxed);
+    if (lane == 0u) {{
+        if (limit == parameters.z) {{
+            result = Completed(limit * 3u);
+        }} else {{
+            const uint3 indices = PrimitiveIndices(parameters.y + limit);
+            const RunStatus x_status = input[indices.x].status;
+            const RunStatus y_status = input[indices.y].status;
+            const RunStatus status = x_status != RunStatus::Complete ? x_status :
+                                     y_status != RunStatus::Complete ? y_status :
+                                     input[indices.z].status;
+            result = Failed(GeometryStatus::ProgramFailure, limit, status);
+        }}
+    }}
+    for (uint i = lane; i < limit; i += shape.x) {{
+        const uint3 indices = PrimitiveIndices(parameters.y + i);
+        ExpandedVertex vertices[3];
+        LoadPrimitive(input, indices, vertices);
+        for (uint slot = 0u; slot < 3u; ++slot) {{
+            output[i * 3u + slot] = vertices[slot];
+        }}
+    }}
 }}
 )MSL",
                               FixedGeometryEntryPoints::Expand, VertexBindings::InputVertices,

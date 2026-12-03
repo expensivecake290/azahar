@@ -35,6 +35,11 @@ bridge, = [e for e in native if e["file"].endswith("/citra_qt/util/metal_util.mm
 assert "/citra_qt.dir/" in bridge["command"]
 assert shlex.split(bridge["command"]).count("-fobjc-arc") == 1
 assert "-DENABLE_METAL" in shlex.split(bridge["command"])
+assert "-include-pch" not in shlex.split(bridge["command"])
+if "CITRA_USE_PRECOMPILED_HEADERS:BOOL=ON" in (Path(sys.argv[1]) / "CMakeCache.txt").read_text().splitlines():
+    swizzle, = [e["command"] for e in native if e["file"].endswith("/citra_qt/qt_swizzle.mm")
+                and "/citra_qt.dir/" in e["command"]]
+    assert "-include-pch" in shlex.split(swizzle)
 legacy = [e["command"] for e in off if e["file"].endswith("/citra_qt/util/metal_util.mm")]
 assert len(legacy) == 2 and any("citra_meta.dir/" in command for command in legacy)
 assert all("-fobjc-arc" not in shlex.split(command) and "-DENABLE_METAL" not in shlex.split(command)

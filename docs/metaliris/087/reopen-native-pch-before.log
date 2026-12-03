@@ -1,0 +1,6 @@
+2026-12-02 · workspace cb72723b1a76f22681afded4795a4471f7e3eea0
+Fresh Ninja Release, arm64 macOS 26 deployment target, macOS 27.0 SDK, system Qt 6.12.0.
+ENABLE_METAL=ON, ENABLE_VULKAN=OFF, CITRA_USE_PRECOMPILED_HEADERS=ON.
+Target citra_meta stopped while compiling citra_qt/util/metal_util.mm.
+Compile database: bridge has -fobjc-arc and -include-pch; Qt Objective-C++ PCH has no -fobjc-arc.
+error: Objective-C automated reference counting was disabled in precompiled file '/tmp/metaliris-dec02.8L3DTTNc/native/src/citra_qt/CMakeFiles/citra_qt.dir/cmake_pch.objcxx.hxx.pch' but is currently enabled

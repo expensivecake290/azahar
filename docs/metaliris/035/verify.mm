@@ -260,7 +260,7 @@ public:
     };
 
     void Dispatch(id<MTLLibrary> library, std::string_view function, u32 threads,
-                  std::vector<Argument> arguments) {
+                  std::vector<Argument> arguments, u32 group_width = 1) {
         auto descriptor = [MTL4ComputePipelineDescriptor new];
         descriptor.computeFunctionDescriptor = Function(library, function);
         NSError* error = nil;
@@ -272,22 +272,22 @@ public:
         for (const auto& argument : arguments) {
             [table setAddress:argument.buffer.gpuAddress atIndex:argument.index];
         }
-        scheduler.Record(
-            [state, table, threads, arguments = std::move(arguments)](EncodingContext& ctx) {
-                auto encoder = [ctx.GetCommandBuffer() computeCommandEncoder];
-                std::vector<ResourceUse> uses;
-                for (const auto& arg : arguments) {
-                    uses.push_back({arg.buffer, arg.access, MTLStageDispatch});
-                }
-                ctx.Synchronize(encoder, uses);
-                [encoder setComputePipelineState:state];
-                [encoder setArgumentTable:table];
-                [encoder dispatchThreads:MTLSizeMake(threads, 1, 1)
-                    threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
-                ctx.Retain(state);
-                ctx.Retain(table);
-                ctx.EndPass(encoder);
-            });
+        scheduler.Record([state, table, threads, group_width,
+                          arguments = std::move(arguments)](EncodingContext& ctx) {
+            auto encoder = [ctx.GetCommandBuffer() computeCommandEncoder];
+            std::vector<ResourceUse> uses;
+            for (const auto& arg : arguments) {
+                uses.push_back({arg.buffer, arg.access, MTLStageDispatch});
+            }
+            ctx.Synchronize(encoder, uses);
+            [encoder setComputePipelineState:state];
+            [encoder setArgumentTable:table];
+            [encoder dispatchThreads:MTLSizeMake(threads, 1, 1)
+                threadsPerThreadgroup:MTLSizeMake(group_width, 1, 1)];
+            ctx.Retain(state);
+            ctx.Retain(table);
+            ctx.EndPass(encoder);
+        });
         Wait();
     }
 
@@ -300,6 +300,89 @@ public:
     Scheduler scheduler;
     id<MTL4Compiler> compiler;
 };
+
+void CheckParallelFixedExpansion(DeviceFixture& fixture, const std::filesystem::path& directory) {
+    constexpr u32 VertexCount = 96;
+    constexpr u32 PrimitiveCount = 29;
+    constexpr u32 FirstPrimitive = 1;
+    constexpr u32 FirstFault = 11;
+    std::array<TransformedVertex, VertexCount> rows{};
+    for (u32 i = 0; i < VertexCount; ++i) {
+        rows[i].attributes[0] = {static_cast<float>(i), -0.5f, -0.5f, 1.0f};
+        rows[i].attributes[1] = {0, 0, 0, i % 2 == 0 ? 1.0f : -1.0f};
+    }
+    const auto source = fixture.Shared(rows);
+    std::array<ExpandedVertex, PrimitiveCount * 3> untouched{};
+    for (auto& vertex : untouched) {
+        vertex.position = {-13.0f, -13.0f, -13.0f, -13.0f};
+    }
+    const auto expanded = fixture.Shared(untouched);
+    const auto result = fixture.Shared(GeometryResult{});
+
+    for (auto topology : {Topology::List, Topology::Strip, Topology::Fan}) {
+        const auto compute = fixture.Library(
+            directory / ("compute_" + std::to_string(static_cast<u32>(topology)) + ".metallib"));
+        const auto dispatch = [&](const FixedGeometryParams& params) {
+            auto parameters = fixture.Shared(params);
+            std::memcpy(expanded.contents, untouched.data(), sizeof(untouched));
+            fixture.Dispatch(compute,
+                             FixedGeometryEntryPoints::Export(FixedGeometryEntryPoints::Expand),
+                             PrimitiveCount,
+                             {{VertexBindings::InputVertices, source, BufferAccess::Read},
+                              {VertexBindings::OutputVertices, expanded, BufferAccess::Write},
+                              {VertexBindings::Parameters, parameters, BufferAccess::Read},
+                              {VertexBindings::GeometryResult, result, BufferAccess::Write}},
+                             8);
+            return *static_cast<const GeometryResult*>(result.contents);
+        };
+        const auto check_prefix = [&](u32 length) {
+            const auto* output = static_cast<const ExpandedVertex*>(expanded.contents);
+            for (u32 i = 0; i < length; ++i) {
+                const auto triangle = TriangleVertices(topology, VertexCount, FirstPrimitive + i);
+                assert(triangle);
+                for (u32 vertex = 0; vertex < 3; ++vertex) {
+                    assert(output[i * 3 + vertex].position ==
+                           rows[(*triangle)[vertex]].attributes[0]);
+                    assert(output[i * 3 + vertex].quaternion == rows[(*triangle)[0]].attributes[1]);
+                }
+            }
+            assert(std::memcmp(output + length * 3, untouched.data() + length * 3,
+                               (PrimitiveCount - length) * 3 * sizeof(ExpandedVertex)) == 0);
+        };
+        std::memcpy(source.contents, rows.data(), sizeof(rows));
+        const FixedGeometryParams params{VertexCount, FirstPrimitive, PrimitiveCount,
+                                         PrimitiveCount * 3};
+        const auto success = dispatch(params);
+        assert(success.status == GeometryStatus::Complete &&
+               success.vertex_count == PrimitiveCount * 3);
+        check_prefix(PrimitiveCount);
+
+        auto* input = static_cast<TransformedVertex*>(source.contents);
+        const auto earlier = TriangleVertices(topology, VertexCount, FirstPrimitive + FirstFault);
+        const auto later = TriangleVertices(topology, VertexCount, FirstPrimitive + FirstFault + 8);
+        assert(earlier && later);
+        input[(*earlier)[2]].status = RunStatus::NonTerminatingControlFlow;
+        input[(*later)[2]].status = RunStatus::InvalidProgramCounter;
+        const auto failure = dispatch(params);
+        assert(failure.status == GeometryStatus::ProgramFailure && failure.vertex_count == 0);
+        assert(failure.failed_invocation == FirstFault &&
+               failure.program_status == RunStatus::NonTerminatingControlFlow);
+        check_prefix(FirstFault);
+
+        const auto overflow = dispatch({VertexCount, FirstPrimitive, PrimitiveCount, 6});
+        assert(overflow.status == GeometryStatus::OutputOverflow &&
+               overflow.failed_invocation == 2);
+        assert(overflow.vertex_count == 0);
+        check_prefix(0);
+        const auto invalid =
+            dispatch({VertexCount, VertexCount, PrimitiveCount, PrimitiveCount * 3});
+        assert(invalid.status == GeometryStatus::InvalidInput && invalid.failed_invocation == 0);
+        assert(invalid.vertex_count == 0);
+        check_prefix(0);
+    }
+    std::puts("PASS parallel list/strip/fan order, quaternion signs, earliest failure and "
+              "untouched suffix");
+}
 
 void CheckGeometryModes(DeviceFixture& fixture, const std::filesystem::path& directory) {
     const std::array<RegisterState::Vector, 6> positions{
@@ -567,6 +650,7 @@ void Run(const std::filesystem::path& directory) {
     DeviceFixture fixture;
     CheckGeometryModes(fixture, directory);
     CheckFixedStages(fixture, directory);
+    CheckParallelFixedExpansion(fixture, directory);
     assert(fixture.scheduler.Shutdown(std::chrono::steady_clock::now() + 10s));
     std::puts("PASS: generated GPU vertex, fixed expansion and ordered geometry oracles");
 }

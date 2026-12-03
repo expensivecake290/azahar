@@ -1,0 +1,1336 @@
+{
+  "date": "2026-12-02",
+  "workspace_commit": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+  "working_tree_change": "Existing Phase 087 ARC/PCH correction applied. Instrumentation compiled and linked only in temporary app copies.",
+  "game": "Kirby: Planet Robobot (USA), Patched Plains world map",
+  "checkpoint_sha256": "73429b0b59cf0622e46e1b07fb3e8725c6e1f1615d183b285f2a826f3d081344",
+  "test_configuration": {
+    "gpu": "Apple M1",
+    "operating_system": "macOS 27.2 build 26B5086k",
+    "sdk": "macOS 27.0",
+    "api": "Native Metal 4",
+    "internal_resolution_scale": 1,
+    "metal_fx_spatial": false,
+    "asynchronous_shader_compilation": false,
+    "recipe_cache": "Warm"
+  },
+  "draw_trace": {
+    "producer_frame": 150,
+    "color_vram_address": "0x18000000",
+    "depth_vram_address": "0x18300000",
+    "target_dimensions": [
+      240,
+      400
+    ],
+    "guest_color": "RGBA8",
+    "number_of_draws": 85,
+    "native_geometry": "Vertex route, triangle list",
+    "first_draw": "draw 18000000 18300000 240 400 0 0 3 12 0 0 240 400 0 false 4 1 1",
+    "first_draw_texture_units": [
+      "tex 0 18194480 13 0",
+      "tex 1 1814c900 12 0",
+      "tex 2 18149e80 12 0"
+    ],
+    "scanout_transfer_flags": "0x00001000",
+    "texture_feedback_or_shadow_output": false
+  },
+  "attachment_to_lcd": {
+    "procedure": "Capture original RGBA8 color attachment after the last draw and before accelerated display transfer. Read each RGB8 guest scanout represented by Metal RGBA8. Flip the source rows for the programmed guest transfer and compare all RGB byte values while excluding alpha.",
+    "result": "Visible rectangular artifacts were already present in original color attachment readback. Every RGB comparison matched exactly.",
+    "frames": [
+      {
+        "guest_frame": 149,
+        "color_sha256": "b4f82289b7b7980e35f41831359d993245cacca4366c6b13d64ac4c9457de094",
+        "scanouts": [
+          {
+            "capture": "f149-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "b228549abc7a9a825a7002ea97e7e9fa8c86d5ac92f4315637f6216582b9ec92",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f149-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "b228549abc7a9a825a7002ea97e7e9fa8c86d5ac92f4315637f6216582b9ec92",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 150,
+        "color_sha256": "751eb5e4ee65f80be810e1b7e59cef2d78cf5f974c17caaca3b00ae0fe1153f7",
+        "scanouts": [
+          {
+            "capture": "f150-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "7721668cc21bf41db6f8778cbb5cbff839f3bb5919475f842cf854ef82514fd0",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f150-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "7721668cc21bf41db6f8778cbb5cbff839f3bb5919475f842cf854ef82514fd0",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 151,
+        "color_sha256": "e7f915086c1032ba2e74cca7b2dee35c13b40c61557135091fcc586098eb688c",
+        "scanouts": [
+          {
+            "capture": "f151-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "a0472c2853ef775d84dbe05b9c46b46ded2e59396c7d77504e9657aa4a9fdb64",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f151-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "a0472c2853ef775d84dbe05b9c46b46ded2e59396c7d77504e9657aa4a9fdb64",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 152,
+        "color_sha256": "28b7ed5fb75481e22675d130b18f671091c8633bde3a186fb1c10c65e0409a59",
+        "scanouts": [
+          {
+            "capture": "f152-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "dc8cc99f0ebd58be6f5e125bbf93e576d233dc97ade16c04a2a36064352ae76d",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f152-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "dc8cc99f0ebd58be6f5e125bbf93e576d233dc97ade16c04a2a36064352ae76d",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 153,
+        "color_sha256": "ec2a10ff9ae6c67d6a2d3e87ad814b45b70b00e20524546b7fadbc2d50564c51",
+        "scanouts": [
+          {
+            "capture": "f153-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "1f640319ca17bc0fb3e33296f0d70bf0652b94cf0a1a27b726fabb4587ac773b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f153-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "1f640319ca17bc0fb3e33296f0d70bf0652b94cf0a1a27b726fabb4587ac773b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 154,
+        "color_sha256": "72bea66f373537b36d04a09f7e7e5e110feca0842de00894272df51f7fd24155",
+        "scanouts": [
+          {
+            "capture": "f154-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "4c210e28d2adf541cb7df6a4f29e21ecf20a74f0a890e06ea241cf8cf434bbcf",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f154-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "4c210e28d2adf541cb7df6a4f29e21ecf20a74f0a890e06ea241cf8cf434bbcf",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 155,
+        "color_sha256": "2587370ca15eab1e4bd836ce5d096acf6160d49be52e5965eaeff5057bb877b6",
+        "scanouts": [
+          {
+            "capture": "f155-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "6eec0b96e692daffd1ce1eed5293d5712d4af87d14b3af0af21acea56613cfa9",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f155-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "6eec0b96e692daffd1ce1eed5293d5712d4af87d14b3af0af21acea56613cfa9",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 156,
+        "color_sha256": "b86e5c6f60d4daa92dd63831aaa256b210188d98832fb11a42cfe581de29e103",
+        "scanouts": [
+          {
+            "capture": "f156-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "d872866850e4afd975cdfda9b21390fb10aa0a75637254e6d073c1c59b78246b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f156-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "d872866850e4afd975cdfda9b21390fb10aa0a75637254e6d073c1c59b78246b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 157,
+        "color_sha256": "d5b72937c1fef2bc1e31bc3d16e0d9c0f4acafe40597ff609573997ca9a29141",
+        "scanouts": [
+          {
+            "capture": "f157-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "40714d3dc0a6e81169ea0afb40ef067116e1cac1da3cfdfade083160eb0f6281",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f157-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "40714d3dc0a6e81169ea0afb40ef067116e1cac1da3cfdfade083160eb0f6281",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 158,
+        "color_sha256": "d03aa9e8c624fc580ea3c3df678785a6080b655245df923c51149070b3545a4b",
+        "scanouts": [
+          {
+            "capture": "f158-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "cabefb6461ae7c38a5d0c5542241c3fe6c31a4eaae367cb88bd312eabd78a01c",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f158-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "cabefb6461ae7c38a5d0c5542241c3fe6c31a4eaae367cb88bd312eabd78a01c",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 159,
+        "color_sha256": "ece018a16e68114debb72e5aa95cf6bf156e65ff892e5fc01c78088ee30c7c0e",
+        "scanouts": [
+          {
+            "capture": "f159-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "1543d3556d86e09b7caf2cc294b04fe9abe86064d43d6eb0af931b8958d3b8e5",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f159-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "1543d3556d86e09b7caf2cc294b04fe9abe86064d43d6eb0af931b8958d3b8e5",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 160,
+        "color_sha256": "9bfd24e340a6158f45964dc42596dcefb63980f0585969ab07798e2c9242d237",
+        "scanouts": [
+          {
+            "capture": "f160-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "6f382d87e68c7c3ffb543567b178937a2a7b536044cdb599dce3ec8bd9329216",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f160-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "6f382d87e68c7c3ffb543567b178937a2a7b536044cdb599dce3ec8bd9329216",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 161,
+        "color_sha256": "e34505cb6361cdad4e519fae929cfd0cd5db8b333a116cc5c9c3d1f759399da9",
+        "scanouts": [
+          {
+            "capture": "f161-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "318af91bf3d4e5199b018822b5a334a942610e2fa6ce60a238acbf586f0e4b74",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f161-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "318af91bf3d4e5199b018822b5a334a942610e2fa6ce60a238acbf586f0e4b74",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 162,
+        "color_sha256": "4509fc453b0393326dbe44d1479833f143551209b37e40cd7ffb737c8770aa9f",
+        "scanouts": [
+          {
+            "capture": "f162-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "2747126e56e95d8bddefc03c0363f0101456ecfef1b04dba0b9326039ad12693",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f162-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "2747126e56e95d8bddefc03c0363f0101456ecfef1b04dba0b9326039ad12693",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 163,
+        "color_sha256": "aced0ff8b1d3c68eb72b4cc0f4b4fd6b5f36fb78af98c0648776ddca8aa53260",
+        "scanouts": [
+          {
+            "capture": "f163-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "0570a710a08caef3ce688faf3fba5f0fb96ad5e76fb31abff1c0ec95218ce3b1",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f163-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "0570a710a08caef3ce688faf3fba5f0fb96ad5e76fb31abff1c0ec95218ce3b1",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 164,
+        "color_sha256": "642d7a178cdc527e5144be5a0bb26c658f988e9a6b66872fd0ed7824cc941c32",
+        "scanouts": [
+          {
+            "capture": "f164-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "39110f6faf0eee92e0faa4f143441edab5959bac01455501f2347b294a5be5c5",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f164-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "39110f6faf0eee92e0faa4f143441edab5959bac01455501f2347b294a5be5c5",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 165,
+        "color_sha256": "dbdade1616a72f535d0f2dfcad3e7f5d8537017a2774b628a5678a0319157f36",
+        "scanouts": [
+          {
+            "capture": "f165-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "30884fe1ba0efae88e918d812e4e82042ef2f6094f7a99fc62b801432d844120",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f165-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "30884fe1ba0efae88e918d812e4e82042ef2f6094f7a99fc62b801432d844120",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 166,
+        "color_sha256": "cedb8af8e6a09e8c2af13d1c581f381bec112027062b8d665a9e9d3fe719ab95",
+        "scanouts": [
+          {
+            "capture": "f166-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "a7a825a4bf6efd33f24941a78c62e94299f757808b8a9bee6aca0e1dd026dfed",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f166-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "a7a825a4bf6efd33f24941a78c62e94299f757808b8a9bee6aca0e1dd026dfed",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 167,
+        "color_sha256": "8fd989f0f20e2a6db399a0bfdd9c85abf8fe6b778e8cdf2d1a9fd33d6709372b",
+        "scanouts": [
+          {
+            "capture": "f167-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "820f4b300bee4cc9c2332ceab44a5f8392b562a494c0b94427d43ee3bf457f2f",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f167-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "820f4b300bee4cc9c2332ceab44a5f8392b562a494c0b94427d43ee3bf457f2f",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 168,
+        "color_sha256": "b8aef2f075fd05053d094cf759d0f6be698b6c782f312843e9072456f82a0ac4",
+        "scanouts": [
+          {
+            "capture": "f168-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "9ddd5363738db3f2219f8782db1c77b86c10b3f2a5454742f5cf595c3575173d",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f168-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "9ddd5363738db3f2219f8782db1c77b86c10b3f2a5454742f5cf595c3575173d",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 169,
+        "color_sha256": "e2202c7db42c58c28e3b6efb5cb5d29f319585310d465f4bd97fb7f58b116cc9",
+        "scanouts": [
+          {
+            "capture": "f169-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "42fad9ae19d41daf4f1b727954aaff288e0a105380201f4f5bd6fff9732d173b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f169-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "42fad9ae19d41daf4f1b727954aaff288e0a105380201f4f5bd6fff9732d173b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 170,
+        "color_sha256": "ab59b0cb9b02df8c8ac16f59b04fda5e303945ed32ce8b1d99767f8b562379a2",
+        "scanouts": [
+          {
+            "capture": "f170-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "17790a6223f705fdd2075a440cb1e29f97b72ac04eb3fed86adb96a593fed6e9",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f170-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "17790a6223f705fdd2075a440cb1e29f97b72ac04eb3fed86adb96a593fed6e9",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 171,
+        "color_sha256": "b50c08e904e00f68c75f622e6eab316e5724048991d54289826824ce56639349",
+        "scanouts": [
+          {
+            "capture": "f171-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "4311eb3d425f29f23a23eaf067ef7194ac09d6e8acbc1bd89bdcac47c4a5ee22",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f171-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "4311eb3d425f29f23a23eaf067ef7194ac09d6e8acbc1bd89bdcac47c4a5ee22",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 172,
+        "color_sha256": "b9154b75c34a01984b558d6ba2b525870e9b0025c3268a30ddee27d662a4e604",
+        "scanouts": [
+          {
+            "capture": "f172-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "703ced4ccc6920ce9413ce3aaf9ad2d1704d84d8f41b81fd3cef0a0f85c32366",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f172-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "703ced4ccc6920ce9413ce3aaf9ad2d1704d84d8f41b81fd3cef0a0f85c32366",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 173,
+        "color_sha256": "06d5f5d1092d12a6c6226d72d4c01ffe617b8a82d05368c0ab01453335b5fc34",
+        "scanouts": [
+          {
+            "capture": "f173-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "a83f67cbdc5b8fe7e67743fb43206918583196f5d63d371ef0062dbb66851aed",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f173-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "a83f67cbdc5b8fe7e67743fb43206918583196f5d63d371ef0062dbb66851aed",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 174,
+        "color_sha256": "58062a70b14975bbe9fd9ddc0d4bddf6279ecf2ee6baa985f654285a6d041cfb",
+        "scanouts": [
+          {
+            "capture": "f174-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "5b374da87fac37d7caeab981989332031c81d362a56b8e332455515542aee699",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f174-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "5b374da87fac37d7caeab981989332031c81d362a56b8e332455515542aee699",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 175,
+        "color_sha256": "9b2bf992db6dd25ce68844ba88eac20b39e77ed41e13c6749fde648baef5ff8f",
+        "scanouts": [
+          {
+            "capture": "f175-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "4ef53265807ef7a94076073112d616eb994a69a679f9a9c29fcefcabbd6fa431",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f175-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "4ef53265807ef7a94076073112d616eb994a69a679f9a9c29fcefcabbd6fa431",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 176,
+        "color_sha256": "55c371c7b496a80de59e3b844e8ed508d64fd33dc22f3f3ef029928e3afc334d",
+        "scanouts": [
+          {
+            "capture": "f176-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "ebafe58250649e8e3b7728a1a0a9c5e982ede15e1917963a0ed2267c5d86da61",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f176-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "ebafe58250649e8e3b7728a1a0a9c5e982ede15e1917963a0ed2267c5d86da61",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 177,
+        "color_sha256": "8258fac82f95c63c777211a9689e74aa1435543f3f9efa87cded7acb3eeb8c5f",
+        "scanouts": [
+          {
+            "capture": "f177-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "d2c571161ffb8452564542ef1326d51fea44c59ee75e4329200c48c8b700be48",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f177-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "d2c571161ffb8452564542ef1326d51fea44c59ee75e4329200c48c8b700be48",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 178,
+        "color_sha256": "e344ba0c62eb60364a995ee5e5bf83568af20af269bebbae9f33a13364702b94",
+        "scanouts": [
+          {
+            "capture": "f178-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "5d5e0fa616ab747fd2be8d008ba8d9ce6d0f1cc5d96594a5fcc3627a8703f06b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f178-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "5d5e0fa616ab747fd2be8d008ba8d9ce6d0f1cc5d96594a5fcc3627a8703f06b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 179,
+        "color_sha256": "ad5a220d0b3e7d0721d8f3f9a3bbe188531ba7f6758e2fc45647fc8ab2882879",
+        "scanouts": [
+          {
+            "capture": "f179-d85-lcd-1835dc00-240x400-70.raw",
+            "sha256": "c33dbdad6a0839fd1b5425a3f21716537329bca7c6c69af2cf45a4a7ef386c24",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f179-d85-lcd-183a4100-240x400-70.raw",
+            "sha256": "c33dbdad6a0839fd1b5425a3f21716537329bca7c6c69af2cf45a4a7ef386c24",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      },
+      {
+        "guest_frame": 180,
+        "color_sha256": "a0675a3b36b5b8faf7daf71e95eb64db0848d46a49a701d82548c26968378b9b",
+        "scanouts": [
+          {
+            "capture": "f180-d85-lcd-1805dc00-240x400-70.raw",
+            "sha256": "15f74d7289924a1b1efae6eaac519e75288ea4eb5f2c9c60035282e1228b290b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          },
+          {
+            "capture": "f180-d85-lcd-180a4100-240x400-70.raw",
+            "sha256": "15f74d7289924a1b1efae6eaac519e75288ea4eb5f2c9c60035282e1228b290b",
+            "compared_pixels": 96000,
+            "different_rgb_pixels": 0
+          }
+        ]
+      }
+    ]
+  },
+  "pass_boundary_control": {
+    "procedure": "End Metal render encoding after each draw without inserting a CPU wait between draws. Read the composed BGRA frame before display.",
+    "result": "Rectangular map artifacts still appeared in the 32-frame control.",
+    "capture_sha256": {
+      "frame-150-1280x509-p5120.bgra": "0125225df429b6a455dd0400f81e3dda29f4c90f0e596ca8143f453ab7111779",
+      "frame-151-1280x509-p5120.bgra": "4d2e1e502b6a3e18bae06a0eabf03db15ad07ad68fe053f326dcd30bdad3edbb",
+      "frame-152-1280x509-p5120.bgra": "c9792ce1cd3045e0dc23cfb1325b116f8e0bfb6316d0e13dda1c25c7312cd1e8",
+      "frame-153-1280x509-p5120.bgra": "6001fc0ebd385e4dbcc791202eae3ea604a71854ec2a190e2e68f3e53843a60c",
+      "frame-154-1280x509-p5120.bgra": "347518103eb374d076dc2522675c86c678953f7b9c179be0e83e861397886714",
+      "frame-155-1280x509-p5120.bgra": "200957f6bb68a46e9105ab8668f112ba9df6d9b46a14eaf47721589ab46dadf7",
+      "frame-156-1280x509-p5120.bgra": "b2e234e92ce4889690daccf987e7ad22d37be6bcdecd73711005c992ec3502e7",
+      "frame-157-1280x509-p5120.bgra": "3c5479f8108e38bdb20ba6c81967349d86f32cc2e88e264704c1a8a6c375eb3e",
+      "frame-158-1280x509-p5120.bgra": "ad3950f0affabc3eb4da8b0ffe19f6d1a7b18601a5b2ca1b4890420e712237e2",
+      "frame-159-1280x509-p5120.bgra": "ac6d903fe5c14e264c6d1820449ac308b1e980259f2ccadfa320bb31688996f4",
+      "frame-160-1280x509-p5120.bgra": "d3e394fc897a7565b65d1bf0d3a3adf8532538daff7ee1a7b0f96926e6b32d1f",
+      "frame-161-1280x509-p5120.bgra": "92d19eb9fb862f785ffab79b9e2a42bc097dc47a064ef3098f791a305db67d16",
+      "frame-162-1280x509-p5120.bgra": "1f45f31778f1391c024a93de5debacba40ce5ffc4eafda95803c55b0aaef705b",
+      "frame-163-1280x509-p5120.bgra": "a8967c0083009c6a3f6df92e581444c951ae9651a83801cd24549e894d2ceb2c",
+      "frame-164-1280x509-p5120.bgra": "940c83d05b9d0e61ea2624bd26866acdf7224e7ecb6ba9d75f2c3ce4956fb898",
+      "frame-165-1280x509-p5120.bgra": "31d2e7e99adbb176e58caa5a0eb491607c626ab87036991677966afeba69f450",
+      "frame-166-1280x509-p5120.bgra": "9446966e37def8677f328fca3c29253b413e12a98abb314386e345f42d3307ff",
+      "frame-167-1280x509-p5120.bgra": "eb3c92d9aebe42809a9e68c4f85ce93fad48c647771863c7a2e6d2d84b4332dd",
+      "frame-168-1280x509-p5120.bgra": "ef88f799254e503b410f1779f87af9064868a69f3ea60e0200a732f310a3d692",
+      "frame-169-1280x509-p5120.bgra": "73da54779db0164881b85ad170322f29f128660f2f52758ee773a3b13f357d84",
+      "frame-170-1280x509-p5120.bgra": "8813584b98f28f2bba81bb5a4ec50ea748f726119223f28fb3e47616e6869b50",
+      "frame-171-1280x509-p5120.bgra": "22035c98237017bf6e59f5a1c6e3c67a1710e167af093ae0b01edd98ba892563",
+      "frame-172-1280x509-p5120.bgra": "f61ee6c849ebeffb4165151fa3a53f75a6a68d9e001944d09c1c33538431554e",
+      "frame-173-1280x509-p5120.bgra": "54eb16f0704e3756de0dfa03441ae89da4bd198e810d77a42925fe96e73e264a",
+      "frame-174-1280x509-p5120.bgra": "85c4e9993625e321bddd4eee3e263d4873748fbb65c5f42d1eedacb158255b21",
+      "frame-175-1280x509-p5120.bgra": "4f30a773f6b6a643d4e8b409f26626e3d4202b8fe33a60d9ccbfe0e66891eebb",
+      "frame-176-1280x509-p5120.bgra": "027c92f4e19d6c69a497654d6de8609daa6f01d19f463b0797fe36a2adef7d6e",
+      "frame-177-1280x509-p5120.bgra": "b26b5f29f3525470c96fab2df9deb58db38b6688b3f0dc9789fade4621575763",
+      "frame-178-1280x509-p5120.bgra": "a60d068999a383c0b9515098be2939665aae9a5e4a294bce2e5669ef3bc8e750",
+      "frame-179-1280x509-p5120.bgra": "f004a47e7332fbb2967da1fc9722de3e872c349851c7fcae3756789779b61362",
+      "frame-180-1280x509-p5120.bgra": "48d78280647481fbfcb129c164b8eb3d6331ce650ab7a09f0ef9355b8dacdc88",
+      "frame-181-1280x509-p5120.bgra": "f0bc0aef5e0d3ebc0365b6fcee4558c1277a01d1401f98e27987cc1839ed5e45"
+    }
+  },
+  "draw_checkpoints": {
+    "procedure": "Resolve and read the guest color attachment only at selected draw boundaries in producer frames 149 through 180. These additional boundaries and GPU waits are confined to the diagnostic build.",
+    "region_xyxy": [
+      207,
+      89,
+      360,
+      176
+    ],
+    "result": "The base floor and baked shadow were stable across frames after the first draw. The affected lit scenery and bright or dark patches appeared in later checkpoints. Temporal range also includes normal scene animation.",
+    "draws": {
+      "1": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 0,
+        "pixels_with_temporal_rgb_range_above_64": 0,
+        "first_capture_sha256": "354a1846f8bd76e0b431ea86397a301e57fd30eb5c2f4aa3ecfccb0fee408a8c"
+      },
+      "16": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 1430,
+        "pixels_with_temporal_rgb_range_above_64": 745,
+        "first_capture_sha256": "c5bf0bd034b799355fdf9bf92a6d41bfb94ba0bb22b04ad2d6967266537cc3fc"
+      },
+      "32": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 3580,
+        "pixels_with_temporal_rgb_range_above_64": 3197,
+        "first_capture_sha256": "ad5963a1bd67be13007d0ca35508ccf1797080c4b164c0d4cc17c7188c3c7b12"
+      },
+      "48": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 3576,
+        "pixels_with_temporal_rgb_range_above_64": 3195,
+        "first_capture_sha256": "8d2e6e6224853548d6e13fa9be55b9da00916e0ab424d90788ce2e1010ac28f9"
+      },
+      "64": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 4739,
+        "pixels_with_temporal_rgb_range_above_64": 4034,
+        "first_capture_sha256": "0eebb776ba7e229451f401aabcaf13483651639378048e8188eaab9cc4d0d6ab"
+      },
+      "85": {
+        "frame_count": 32,
+        "pixels_with_temporal_rgb_range_above_32": 4738,
+        "pixels_with_temporal_rgb_range_above_64": 4031,
+        "first_capture_sha256": "bc63f8f7d95c00245cb0fd5f330373afff01c2bed3da5fc2d1eab8fbfea33961"
+      }
+    }
+  },
+  "disposition": "CORRECTED_AND_SCOPED_RETEST_PASS",
+  "lit_platform": {
+    "coordinates": [
+      257,
+      129
+    ],
+    "frame_count": 32,
+    "first_draw_for_this_region": 18,
+    "guest_inputs": "Lit draw with alpha blending and Less depth test and writes enabled. Draw 18 has 6336 triangle-list indices and samples ETC1A4 texture at guest address 0x181a9680. The active color target is RGBA8 and there is no destination feedback.",
+    "barycentric_vertex_route": {
+      "draw_trace": [
+        "draw 18000000 18300000 240 400 0 0 3 6336 0 0 240 400 0 false 4 1 1",
+        "lighting 1 bary true blend 1",
+        "tex 0 181a9680 13 0"
+      ],
+      "draw_17_rgb": [
+        {
+          "rgb": [
+            75,
+            105,
+            0
+          ],
+          "count": 32
+        }
+      ],
+      "draw_18_rgb": [
+        {
+          "rgb": [
+            241,
+            191,
+            23
+          ],
+          "count": 2
+        },
+        {
+          "rgb": [
+            255,
+            175,
+            2
+          ],
+          "count": 5
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 25
+        }
+      ],
+      "draw_85_rgb": [
+        {
+          "rgb": [
+            241,
+            191,
+            23
+          ],
+          "count": 2
+        },
+        {
+          "rgb": [
+            255,
+            175,
+            2
+          ],
+          "count": 5
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "count": 25
+        }
+      ],
+      "draw_18_sha256": {
+        "149": "0f410b8862c9ac44a8e6be2982b86ab2cb83a57417a17d756948a5182f421d9d",
+        "150": "4a55efc3bf818f331120cffc505fc64109a6afbdbe56457cb0dced7cf15b1cb8",
+        "151": "227b05371b61284830b021384b545ce96634b1bbc5bba651b0f4c186f0bd0984",
+        "152": "09795167d8d9de0d1ae792dbbfe8cb9270ef410573a24a67ad64794bc91a6b00",
+        "153": "ae83f65314452b729602f96d4dbd1dc1d7a0207c7c844b2437a639771637ac20",
+        "154": "63e36ca29782573976056e89cd320414000ea222df3e7dd3279c440b6b29cf44",
+        "155": "bc5ca95bac8464db238dcbf0ea9886f9b196f8fb1c41b0aa035d86f4fea031ac",
+        "156": "bdaa2e818afab15e98421c32b9801f7d8f48101869ed52f1b2d5c51b8dde647e",
+        "157": "22ad3ab1c0dd81e80d66afec60a7f678ba49652426cf6f474b3f758e221e5428",
+        "158": "766359916e91661250c8a32ab08d10ce682113369df8b269d62bd5c408c2e254",
+        "159": "9ac43ce850169a10c06937965baeea92adfb2ee857e056fb4d38ff5bd1a4d0fd",
+        "160": "c4a4319a32945c9333c910ae087aee3300541b6f6b8a8c66a10943d812a6743d",
+        "161": "46458cab1a7eedee4fd0e432f2c019a25bce554371f9fe13c03757617f11f8ab",
+        "162": "9b5b1be6a44d874e647c4b1e98f116bcf60c23a8cae2d25e6f22079c08ddb326",
+        "163": "ddabbaebcc5bad5c16065bbad886a4c614f4985caa2eae3b77ba01fd5b165352",
+        "164": "612415c260e6454709041cde1419887550851de2cf1b6721334d3f4fdfc6a850",
+        "165": "f6a4f56c140313df343bc8eade0621f9401736803f9f0559847fd379a27d3f0a",
+        "166": "7cdee157976bc668447058cdb033193d31d86474c17d1d93a2f58c58116873cb",
+        "167": "05a56d5562255c19a5b8d472de3a520694fa60aa49385f8ea4ff8756bb8a490c",
+        "168": "4239941704b904425def88c2751e9e2da5805e8362dd0e0cce389b5c5f298068",
+        "169": "b56ea48599b210a37028f8941ec4379df597d6d378abfb54bfeee1ae543061ff",
+        "170": "5902c89ade2096d0852488a0cf40809e158d4a9c1d6311825bd819908ce33734",
+        "171": "b1c30c7b53e34b50f73f3df5bdf4b8a52bd80d6439cacc88122b23e747869a4a",
+        "172": "19182ad77b33b2db1e7891ce510d3b621fbf61b302ec5718d897b509ebc9f075",
+        "173": "ec2dc5026fc914d896237ef258573223b4f97d3dbdfadf3c95878a62bd2c285a",
+        "174": "7ca7e2e66440fa8db28c24b1391b1c85f2c3244f33ecf60c10f9b711a52232a3",
+        "175": "626736eda4fbdd12f171b632dc234692864fb741feb53b4d6c726b94a6288bff",
+        "176": "e574cfbddfffcaac210a2b1e2d69eceb6610467df6cbb04e451242c546153999",
+        "177": "f0e2f8457013d3968b1c31d0d23159bd19abdedb685fd6b862749bf2af26c5e3",
+        "178": "5c62b8de3b8f5f968009f6c200fc29cf6c1fe54bdc298b5a6768435732d9bb04",
+        "179": "709e204a811046e30466f2ee26b278127fc58d20935edca1f9bc92c073cd7163",
+        "180": "8f9e9c87c79b4e9e5c49beef8201f7b34dbe802a4691337b6a7f1c513d9a474d"
+      }
+    },
+    "alternate_compute_geometry_control": {
+      "draw_trace": [
+        "draw 18000000 18300000 240 400 0 2 3 6336 0 0 240 400 0 false 4 1 1",
+        "lighting 1 bary false blend 1",
+        "tex 0 181a9680 13 0"
+      ],
+      "draw_17_rgb": [
+        {
+          "rgb": [
+            75,
+            105,
+            0
+          ],
+          "count": 32
+        }
+      ],
+      "draw_18_rgb": [
+        {
+          "rgb": [
+            241,
+            195,
+            27
+          ],
+          "count": 32
+        }
+      ],
+      "draw_85_rgb": [
+        {
+          "rgb": [
+            241,
+            195,
+            27
+          ],
+          "count": 32
+        }
+      ],
+      "draw_18_sha256": {
+        "149": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "150": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "151": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "152": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "153": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "154": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "155": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "156": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "157": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "158": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "159": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "160": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "161": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "162": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "163": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "164": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "165": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "166": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "167": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "168": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "169": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "170": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "171": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "172": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "173": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "174": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "175": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "176": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "177": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "178": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "179": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c",
+        "180": "8451c4f8ba4414e6394836e924b6548bbc10304e7615638b0c504067f931d47c"
+      }
+    },
+    "alternate_control_notes": "A temporary capability override used existing quaternion sign correction in GPU geometry expansion and ordinary perspective interpolation. That changes both the shader and geometry paths. It is a diagnostic comparison only.",
+    "ordinary_interpolation_same_vertex_route": {
+      "draw_trace": [
+        "msl MetalirisVertex::pica_vertex 34adc1f752cd4ea5",
+        "msl MetalirisFragment::pica_fragment d3ab9bebcee8a05c",
+        "uniform fs 9e99c7748ee9879d vs 79ac0b5dccf875b3 pica 569a39fa731ffa09",
+        "indices bcc4d6655efcd5bb",
+        "draw 18000000 18300000 240 400 0 0 3 6336 0 0 240 400 0 false 4 1 1",
+        "lighting 1 bary true blend 1",
+        "tex 0 181a9680 13 0"
+      ],
+      "draw_17_rgb": [
+        {
+          "rgb": [
+            75,
+            105,
+            0
+          ],
+          "count": 32
+        }
+      ],
+      "draw_18_rgb": [
+        {
+          "rgb": [
+            241,
+            195,
+            27
+          ],
+          "count": 32
+        }
+      ],
+      "draw_85_rgb": [
+        {
+          "rgb": [
+            241,
+            195,
+            27
+          ],
+          "count": 32
+        }
+      ],
+      "draw_18_sha256": {
+        "149": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "150": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "151": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "152": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "153": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "154": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "155": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "156": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "157": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "158": "3ffeb98e6b2f95f44af1de8daae3f261065b0b062178fdccbc85f9ecdf6c1d9e",
+        "159": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "160": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "161": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "162": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "163": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "164": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "165": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "166": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "167": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "168": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "169": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "170": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "171": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "172": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "173": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "174": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "175": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "176": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "177": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "178": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "179": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee",
+        "180": "07162c8f38d7921062a4483d7cb9b9b9f005c3b1875f4ba515a4241ae47206ee"
+      }
+    },
+    "ordinary_interpolation_notes": "Changed only the generated fragment shader input/reconstruction in a scratch app. The original native vertex function and triangle-list path were retained. Ordinary interpolation without primitive sign correction is not a generally valid PICA implementation.",
+    "software_scanout": {
+      "frames": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145
+      ],
+      "rgb": [
+        {
+          "rgb": [
+            240,
+            194,
+            26
+          ],
+          "count": 26
+        }
+      ],
+      "capture_sha256": {
+        "sw-120.rgb": "fc81631d7200caf79748580e2464ed5af895220050e0efe8ad468888216e6b78",
+        "sw-121.rgb": "5831456a9e27eeae40a7269b9664b180d5195c4f6bd4272178bffd3519fbd4e0",
+        "sw-122.rgb": "4b952ff7460fdf7ab1704a24547afad15936e79e41314f87f3ab0e94948ab58a",
+        "sw-123.rgb": "b238e30ee5de1c6bdc4c5b55061b9ec21ad602f874c18327ded0e9ddc75159aa",
+        "sw-124.rgb": "f928958c4a99b55078de2f1d2cd3f53bddb45b12b29ae97c81a03f4164cd10e0",
+        "sw-125.rgb": "c04bea65344ac595210fce31eafe218dafc279bcfce066c7158c592e5972cb16",
+        "sw-126.rgb": "3a3870cc393672881970a1acc56c6eedc30759b514d8fa5588267433fc609f56",
+        "sw-127.rgb": "d68528a9de0223d774a0dd9ff15ceaf5d2ec3555d47393090fda4374fe2a664b",
+        "sw-128.rgb": "7ab07dfac857d70d1257a7c07e6a35fa8a3b6d0f2c2ce72262fc491b6a414893",
+        "sw-129.rgb": "7dc6c9970b840ef68047e21cb7d742d5445d57c5619e0e38902f695632634d7c",
+        "sw-130.rgb": "9804035391c545504bbd53be8f10ee09034a2f5275c849a373a1e1a023575680",
+        "sw-131.rgb": "766257e86667448957ad8450b353fdc02ac4abed1dcf135d6882dc53588866f4",
+        "sw-132.rgb": "bbd0ef8beea5d00cf31e50eeb9948a46800b4cc53b0ef49391bb14c725c1ae3b",
+        "sw-133.rgb": "40b43c166db99951eaad48d7ce67700d5b056f54e3e305cc9954a1cd4ec8f268",
+        "sw-134.rgb": "c81f12fd791442f10aac62aab34f3a1645e9baa94824b7892c4f2b98eb3536f0",
+        "sw-135.rgb": "965e7562d211ce5d2abec0b6d2cf2d5ef1b59a3e6bc1a07683bbc386eb7e5511",
+        "sw-136.rgb": "15a1c85e4274ab25870b1dd5808582588063c5e805038d4e971a1d4824be55f3",
+        "sw-137.rgb": "13d4b68fb1c569f0910e4f2cc038fce7601cfe68811f0d58b058d555ed93714e",
+        "sw-138.rgb": "ce804dd6eb7a338ef9bc4ef05c2e52737ec0839fc0b3cfc4dab3af88b9686a9c",
+        "sw-139.rgb": "2078e3d5667f6b9bcfe3323b02c793091f3bc18b4e818292ccd533f974d3f2d9",
+        "sw-140.rgb": "65214eb346c32477489d42c8254df73c3cdaf20c810023250fc480b3a00fa8a5",
+        "sw-141.rgb": "d02788a4101024f189b69eee12da7d2dab1e0efdd80e340e7a4f0fc2d4759bc5",
+        "sw-142.rgb": "2ca4db41270ec7bd16dd7be4033f959a0e094b501b8e96a90fb378f2d5ae6573",
+        "sw-143.rgb": "ca7b0c8aadcadcb7369999e9e1b7c1c875f259ae1d340abb0b706dc5683f3151",
+        "sw-144.rgb": "8d7d2c25535ddbc4eb2d13fc7464dc35766907aa67c708258f8619abde0313c4",
+        "sw-145.rgb": "88a16e1166d6c046b1e5c74d306b7d9d4989b42c03147e7336ddce0fb677db00"
+      }
+    },
+    "independent_oracle": "062/reopen-barycentric-before.log"
+  },
+  "correction": {
+    "scope": "Apple M1, macOS 27.2 build 26B5086k",
+    "owner": "062",
+    "test": "Metal 4 Qt app checkpoint replay, Spatial disabled, Metal API Validation enabled. The sample is in the same gold platform in each composed output. This sample is resampled and should not equal the earlier original guest attachment bytes.",
+    "before": {
+      "configuration": "1x, synchronous shaders, barycentric path, traced copy",
+      "frames": [
+        150,
+        181
+      ],
+      "capture_resolution": [
+        1280,
+        509
+      ],
+      "pixel_xy": [
+        700,
+        137
+      ],
+      "rgb_counts": [
+        {
+          "rgb": [
+            255,
+            209,
+            108
+          ],
+          "count": 18
+        },
+        {
+          "rgb": [
+            255,
+            221,
+            148
+          ],
+          "count": 2
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            254
+          ],
+          "count": 12
+        }
+      ],
+      "frame_sha256": {
+        "frame-150-1280x509-p5120.bgra": "67cb5f87ea20579d92936eb11a879b9ca19f7b36d0c45ce9ce4349fda1f9465d",
+        "frame-151-1280x509-p5120.bgra": "c3255edc363788e4f1fcbb638570ad53f992428c2b3e0a2fcae48a2d8156d4a9",
+        "frame-152-1280x509-p5120.bgra": "63a7bf8718bcb757f6b41d19f9a7469e9506eef5b66d374b28086aafc94c2c66",
+        "frame-153-1280x509-p5120.bgra": "c1bd124ff7daa6db8537aedfdc8243ddbf779d17859f7cef58b8e66bd6e7addd",
+        "frame-154-1280x509-p5120.bgra": "33631ac8028fd26baacf4f03cd83b53e36c7a82ca6d796171c51d4a1324c8d6c",
+        "frame-155-1280x509-p5120.bgra": "3f65dbb2fdcac013a15301989bc802d3a0766d3eacbe29c18a299f360ae00013",
+        "frame-156-1280x509-p5120.bgra": "ff13b88543fa08a8b227b9f8e662fc355db311ce689bccdec8ea98e2a2eea763",
+        "frame-157-1280x509-p5120.bgra": "fb663bf6e266a855c06acb5286401d8a2d96c5481a4604eeb5f19bb64362febe",
+        "frame-158-1280x509-p5120.bgra": "9332e8398f93a440d167175760b84560365404a2dc5a96ed9956f6d59ea92051",
+        "frame-159-1280x509-p5120.bgra": "53c621b2c25b273e7a18bacb368c2b349250b9acb198b79ab12654c67a7a9abb",
+        "frame-160-1280x509-p5120.bgra": "773c07b07c9392332bf3c8bb59c576a65610e93b82e3d46cf99b95a2a14dfbd0",
+        "frame-161-1280x509-p5120.bgra": "1f236ad754b3eca0a4919890942c507051de74067813267af5873219009e04eb",
+        "frame-162-1280x509-p5120.bgra": "521a0b515bb72a2899a9d04a1dbe329fbbfae896a9cb0a8b15052800e04f4640",
+        "frame-163-1280x509-p5120.bgra": "2e4e46ff76c17ac7c077f356034e2ceb992be6509dd1a9481e35ab3bb45f964c",
+        "frame-164-1280x509-p5120.bgra": "25a9e6f3a37ba604bdacb4dafdfbef152ad4e22a1d699d2895dfa9092fc8e1bb",
+        "frame-165-1280x509-p5120.bgra": "4047435ffdd8f8f6cccecfd33f6638044146a482a48072dfe8f38a87e45a0c4d",
+        "frame-166-1280x509-p5120.bgra": "8515b7abf5668b0868592ebf95e0acf19176a54b8a7079a11146c856f5ba59c7",
+        "frame-167-1280x509-p5120.bgra": "a9ab49dbc11d33b4ef27c92787f8f79155961dc43aa97874d2186b1ca30dba77",
+        "frame-168-1280x509-p5120.bgra": "22c31f9e50f1c35416476558c05a8d816c342989abc7ddda242849f287f9340c",
+        "frame-169-1280x509-p5120.bgra": "c36a453d258dcb62b14e162ce2c4c5c0cb9f7f0ff83808990182d2614e30dcb8",
+        "frame-170-1280x509-p5120.bgra": "22069e0333b46fcaf24a8b72c6ded8d6f69a30f2fa56c7913c92762e5657b3bd",
+        "frame-171-1280x509-p5120.bgra": "ce63c1d8d3e5bc3ffc9c08e47a83eca92687eb92a0a260993de03556381e1149",
+        "frame-172-1280x509-p5120.bgra": "b7d115b4df8e5f6fdeb4a2c75552b38422e824279e0f1600ce8b1605cd5baa22",
+        "frame-173-1280x509-p5120.bgra": "45a3a27205576fc901caf3fdf31c3e683109ec13945437ebe22663c7887cf850",
+        "frame-174-1280x509-p5120.bgra": "a26845b18e489037aef2c63355da6a465ef0a6b2b96a0183a26004387a5810ca",
+        "frame-175-1280x509-p5120.bgra": "0728f61832317fb3a5bccd8a323d165ddb40be53a0bdd413d01a3564d8b9de8e",
+        "frame-176-1280x509-p5120.bgra": "2efabfdc11254b951e03b1602d024afd98ffee01b0ffa3b54c8bb639a0837856",
+        "frame-177-1280x509-p5120.bgra": "9bc36fe6bd5687e33cb3e9e65d0494f5d000886e536d9d083e72e7b3330684a7",
+        "frame-178-1280x509-p5120.bgra": "fd216fda93e305af925ae6c356aa30f6d0ea289307d1a87e23937e5b56e0c96f",
+        "frame-179-1280x509-p5120.bgra": "ff8d58e0a8dc893085f6b3398867bbd83c8c4d7f4b94f31c8abbc8e6123d57fb",
+        "frame-180-1280x509-p5120.bgra": "c58206995d5cac5f23b21a60898dc1c5fc9e354e4267b8754960b5d2f1d2207f",
+        "frame-181-1280x509-p5120.bgra": "403f94c0442816b28a0f942f14e6f82d262fcb035f96845719ffecf05b21512e"
+      }
+    },
+    "after_1x": {
+      "configuration": "1x, synchronous shaders, uninstrumented rebuilt binary",
+      "frames": [
+        150,
+        181
+      ],
+      "capture_resolution": [
+        1280,
+        509
+      ],
+      "pixel_xy": [
+        700,
+        137
+      ],
+      "rgb_counts": [
+        {
+          "rgb": [
+            248,
+            197,
+            26
+          ],
+          "count": 32
+        }
+      ],
+      "frame_sha256": {
+        "frame-150-1280x509-p5120.bgra": "0b9098cb5ba2f27d0c73ebd2129642160b48c7d237c65fea012963a42ec4baca",
+        "frame-151-1280x509-p5120.bgra": "870de01d65e8af25ac5488993288cc60286e684e9660b1cd61942b5ef6af2876",
+        "frame-152-1280x509-p5120.bgra": "f3ae23f846fc543a3bb15cf34e692724d3542548143e23a55bcef186a9b9eb94",
+        "frame-153-1280x509-p5120.bgra": "15fb949cf7672c61290620803f55bebd33008500cfe950547ecdd52e528acfd5",
+        "frame-154-1280x509-p5120.bgra": "222ecac5a8b9e254f353fa96e9b3f3e06a1f75dbe24b64526fe2f644f9d07d8d",
+        "frame-155-1280x509-p5120.bgra": "090905fea5919b6d27d3f7905078c683a45beceba0411bdfd2af4040a5b5c2f5",
+        "frame-156-1280x509-p5120.bgra": "b7f4bd271b5b11bef3eec67aa06dec079cf3c263197d594b6a2b184177902f89",
+        "frame-157-1280x509-p5120.bgra": "848f4ef466b4fcba92d92c13ef9fe9c29d386d10a718197cd3ec1a7831b5db23",
+        "frame-158-1280x509-p5120.bgra": "71a6a598eeda1324a5e07f1d8db769c272fbd7c5009c88a4078172a91c1989bf",
+        "frame-159-1280x509-p5120.bgra": "2e91d2f9472adbea424463bb1c2275c2b309fb981943938c00bbe9c3cc6eae51",
+        "frame-160-1280x509-p5120.bgra": "a25ca437f3c88a73f15cac8ce8f67f16996556605bc78fa466ecabcba5872286",
+        "frame-161-1280x509-p5120.bgra": "340670b3840d7c4de8234b54d0b9d08f2e1a83ced5faaa48ef704b66a05074f2",
+        "frame-162-1280x509-p5120.bgra": "369ecc6bb50fafb825e62249604ea891e090b8455e90c4f21bf91d87122abd11",
+        "frame-163-1280x509-p5120.bgra": "6c58f87b494e6a897bbf756925c3b1c4a8517a379ae2e718abcaa84ed038a2c4",
+        "frame-164-1280x509-p5120.bgra": "12fc37181be9536a3d4710c245f8324712c10f3c293bff6396068ed5a898ac5a",
+        "frame-165-1280x509-p5120.bgra": "0ea63375cf66e2b4b087c4c5fa7aa5507c9c60041e493b08951c9003fea79737",
+        "frame-166-1280x509-p5120.bgra": "79244c9e9371b4d663fe2519d57cbfcad7d7cce2679747ba47df256f704f46f9",
+        "frame-167-1280x509-p5120.bgra": "f8da88c7f3dfc8dd068e8bc0f38569385fdfe8dcb5d01169100bc758819c6aef",
+        "frame-168-1280x509-p5120.bgra": "78b2c43363bae38877207fa34a768cadaf59451492f6c2b9f2da9fa337a903f4",
+        "frame-169-1280x509-p5120.bgra": "74890191df39c8f2c81b60f0824dfc9c1f51561ee72078af6275d596c14f572e",
+        "frame-170-1280x509-p5120.bgra": "357cf0c5965b2f11fb1e3d06abd82f067d37b9c29da9724eddd28ec8b40f9a78",
+        "frame-171-1280x509-p5120.bgra": "070bad2af6457f03d84b633e9e3ee86348f613e2046e1573d22f797012f27b7d",
+        "frame-172-1280x509-p5120.bgra": "8655dd4ffd8d2d3f9d2a3276e481c55a03562bc087c0b35b62c3e5a47575c1e5",
+        "frame-173-1280x509-p5120.bgra": "43b5d704d16950f3f3625fba9c573dc39c40551467f1e1d4abc0428dfcc989a2",
+        "frame-174-1280x509-p5120.bgra": "23b15be557c5c429b5226cec387e85f7193f084aa736c1cbd86cce92d4524d84",
+        "frame-175-1280x509-p5120.bgra": "32a7769283dcb906f19c62af17f3eef58096d1de66fa24104862340f83c5a967",
+        "frame-176-1280x509-p5120.bgra": "ef87bc073ccb20b5b052c60d7db79e530ceaf1732ace81dcda0393d00883783a",
+        "frame-177-1280x509-p5120.bgra": "a6c75bfd1841d2b8bf052e299ebf9f08964e0eaa947293305920576b1fb9b4eb",
+        "frame-178-1280x509-p5120.bgra": "bc4a73e1669f87af9d9ec9246ff8552100376304abd81a0896893bdeaeeb5af3",
+        "frame-179-1280x509-p5120.bgra": "d41e3aeed2bf8612552525eef5dff5dbb4ca444ae2b49844ad14432374019588",
+        "frame-180-1280x509-p5120.bgra": "6d4a52c9f9c8386a0f25762814c76da61dab7d17c3b6e3aa3c46116a4f257485",
+        "frame-181-1280x509-p5120.bgra": "6074e5e02ddf210f9f3ac81272b622ff3223013604d923ad95024594aa212c39"
+      }
+    },
+    "after_4x": {
+      "configuration": "4x, asynchronous shaders, uninstrumented rebuilt binary",
+      "frames": [
+        150,
+        181
+      ],
+      "capture_resolution": [
+        1280,
+        509
+      ],
+      "pixel_xy": [
+        700,
+        137
+      ],
+      "rgb_counts": [
+        {
+          "rgb": [
+            252,
+            192,
+            21
+          ],
+          "count": 32
+        }
+      ],
+      "frame_sha256": {
+        "frame-150-1280x509-p5120.bgra": "0e8f7f3bfca69ad53a124f3b0fc5d39b85527fce0c9698771432a98b12e26d2b",
+        "frame-151-1280x509-p5120.bgra": "cfd24bb559d084c8405b59cb19ab677ce6ad118a472935518517bb78b5e12c8b",
+        "frame-152-1280x509-p5120.bgra": "5af60224e91acb8e6299d67c7803200988b47d8946a8c0cf587fecc3dab6d51f",
+        "frame-153-1280x509-p5120.bgra": "76b862b62e67eff5b203b9356bacc019941ea805407af6d30728e4fd996ea913",
+        "frame-154-1280x509-p5120.bgra": "729badb3cbba76ec862c0d0ec8f554e3140d0c165f1472096f374aca9e2d24dc",
+        "frame-155-1280x509-p5120.bgra": "b03c092b080f5b6496d4d0612403551eb28af2cc8296d34fabb392f4e3df2b3b",
+        "frame-156-1280x509-p5120.bgra": "4c397b8756a217196d565a24abbc7f183fd4500577e7dcb1de827854d304a38c",
+        "frame-157-1280x509-p5120.bgra": "d61ab3d9c6c9387efe27bbab8cf542993d380ebe26cab0656861efe898d41ff1",
+        "frame-158-1280x509-p5120.bgra": "23340b591bae798c40668b146f2ec7524dccf19ee71ba02201a9b874db1888ee",
+        "frame-159-1280x509-p5120.bgra": "833c86316552eddcd3cef8846a50ef92618873a2745d9cd86613d0cdce5911bd",
+        "frame-160-1280x509-p5120.bgra": "d67dac7ee0466eb88277c9732b9bfafb35ca40622d93c885df45e47ac242a677",
+        "frame-161-1280x509-p5120.bgra": "b8630e904a8f286c3e6fdffc3e900b6af7373c18c9d6c33a88a5152856b3dd6c",
+        "frame-162-1280x509-p5120.bgra": "aa09220c21dbc707722d1d3e6f089b8cc3a31d8283741c439dbd9aad3ebf03b7",
+        "frame-163-1280x509-p5120.bgra": "982ef562a35c2079fbf42b3554405f7266af3c9786392b76102d333b73e40b7a",
+        "frame-164-1280x509-p5120.bgra": "6e37c3c12e5e1bcf45141d544ef39f70535cd1912af9fd9d12d03f9b3e1ead99",
+        "frame-165-1280x509-p5120.bgra": "c94dde87c8fa6c2b3aaa96ccb3c6486080fa7c71fd2d3e3af9305e63a25e0c79",
+        "frame-166-1280x509-p5120.bgra": "d1a4b02e132036db20fbf9468fe701029e91cf000f22676896b871d8971c02b0",
+        "frame-167-1280x509-p5120.bgra": "57ce2e1bebde9571273c086fef37def8e047e32cb0e2577e32ff2b81eeeae535",
+        "frame-168-1280x509-p5120.bgra": "9dd3474aee42c0863400c03c4b2de6d0b78cfad1ab9fc57655d5c898cf87dcf0",
+        "frame-169-1280x509-p5120.bgra": "1d737c93d19979bf9b30297f57ae84d81d370746d1e89ac576ab9d3e76e3068e",
+        "frame-170-1280x509-p5120.bgra": "61cdfd4bd5657a3f982b5a249e2dd58ec5a2819f8f038ebe366114416612c819",
+        "frame-171-1280x509-p5120.bgra": "e74b1e63377a277668a4c9af22fa23f4d6e8b60ba546627ece47a0b58dd86dc5",
+        "frame-172-1280x509-p5120.bgra": "4461b7bc96867a3470e50508d8a511f644cfe3eef5129554889acb4631dca15d",
+        "frame-173-1280x509-p5120.bgra": "69ab34737cb4c8d2ab4feb219fb9c776c15cce925355f7478d44a8f29eb81ec2",
+        "frame-174-1280x509-p5120.bgra": "1de86484c9ba07878c0ab9386aa6f1f55964c283f7affb5c4b97aaadc727338b",
+        "frame-175-1280x509-p5120.bgra": "bda869d600c1aa3e532d80e727d6298bff7a04ea911e6e5dfda1d5ab37a57b09",
+        "frame-176-1280x509-p5120.bgra": "fc8717d9fead1e032ff7b6f6200ac2fb23d1eccf7b3ba31fb22927eb1c80cb89",
+        "frame-177-1280x509-p5120.bgra": "276437a5a4a2d5d9dfa33edaaba581088162668292db7610060d63b0a926b96b",
+        "frame-178-1280x509-p5120.bgra": "3ad39bee93476a7aa7a2b8ddf5df96422c7c21b8b5a9bd6583bc18b858af9116",
+        "frame-179-1280x509-p5120.bgra": "7aef792b540151672398cc5924b9dc9d983d0b5bb449441d32a872b2f5747141",
+        "frame-180-1280x509-p5120.bgra": "9f6073b8ef2a85fb6c2935ece27fec464ee885050143bd55c571f7823493640f",
+        "frame-181-1280x509-p5120.bgra": "6834be468573cf9cd38b72887ba2976b593fb32ebbff59b9b873471d6bde34ae"
+      }
+    },
+    "native_fixture": "062/reopen-barycentric-after.log",
+    "limitations": "The device-specific problem was verified with one Apple M1 and one macOS 27.2 build. Other Apple GPU models, OS versions and the full release matrix require testing. A 4x asynchronous GUI status sample reported 5 app FPS, 17% speed and a 212.18 ms frame. The cause and matched performance baseline remain to be measured."
+  },
+  "optimized_4x_retest": {
+    "renderer": "Metal 4",
+    "device": "Apple M1",
+    "os": "27.2 (26B5086k)",
+    "resolution_scale": 4,
+    "asynchronous_shaders": true,
+    "spatial_at_start": false,
+    "gpu_validation": "Metal API Validation enabled",
+    "capture_frames": [
+      150,
+      181
+    ],
+    "capture_resolution": [
+      1280,
+      509
+    ],
+    "sample_xy": [
+      700,
+      137
+    ],
+    "rgb": [
+      252,
+      192,
+      21
+    ],
+    "equal_samples": 32,
+    "capture_sha256": {
+      "frame-150-1280x509-p5120.bgra": "0e8f7f3bfca69ad53a124f3b0fc5d39b85527fce0c9698771432a98b12e26d2b",
+      "frame-151-1280x509-p5120.bgra": "cfd24bb559d084c8405b59cb19ab677ce6ad118a472935518517bb78b5e12c8b",
+      "frame-152-1280x509-p5120.bgra": "5af60224e91acb8e6299d67c7803200988b47d8946a8c0cf587fecc3dab6d51f",
+      "frame-153-1280x509-p5120.bgra": "76b862b62e67eff5b203b9356bacc019941ea805407af6d30728e4fd996ea913",
+      "frame-154-1280x509-p5120.bgra": "729badb3cbba76ec862c0d0ec8f554e3140d0c165f1472096f374aca9e2d24dc",
+      "frame-155-1280x509-p5120.bgra": "b03c092b080f5b6496d4d0612403551eb28af2cc8296d34fabb392f4e3df2b3b",
+      "frame-156-1280x509-p5120.bgra": "4c397b8756a217196d565a24abbc7f183fd4500577e7dcb1de827854d304a38c",
+      "frame-157-1280x509-p5120.bgra": "d61ab3d9c6c9387efe27bbab8cf542993d380ebe26cab0656861efe898d41ff1",
+      "frame-158-1280x509-p5120.bgra": "23340b591bae798c40668b146f2ec7524dccf19ee71ba02201a9b874db1888ee",
+      "frame-159-1280x509-p5120.bgra": "833c86316552eddcd3cef8846a50ef92618873a2745d9cd86613d0cdce5911bd",
+      "frame-160-1280x509-p5120.bgra": "d67dac7ee0466eb88277c9732b9bfafb35ca40622d93c885df45e47ac242a677",
+      "frame-161-1280x509-p5120.bgra": "b8630e904a8f286c3e6fdffc3e900b6af7373c18c9d6c33a88a5152856b3dd6c",
+      "frame-162-1280x509-p5120.bgra": "aa09220c21dbc707722d1d3e6f089b8cc3a31d8283741c439dbd9aad3ebf03b7",
+      "frame-163-1280x509-p5120.bgra": "982ef562a35c2079fbf42b3554405f7266af3c9786392b76102d333b73e40b7a",
+      "frame-164-1280x509-p5120.bgra": "6e37c3c12e5e1bcf45141d544ef39f70535cd1912af9fd9d12d03f9b3e1ead99",
+      "frame-165-1280x509-p5120.bgra": "c94dde87c8fa6c2b3aaa96ccb3c6486080fa7c71fd2d3e3af9305e63a25e0c79",
+      "frame-166-1280x509-p5120.bgra": "d1a4b02e132036db20fbf9468fe701029e91cf000f22676896b871d8971c02b0",
+      "frame-167-1280x509-p5120.bgra": "57ce2e1bebde9571273c086fef37def8e047e32cb0e2577e32ff2b81eeeae535",
+      "frame-168-1280x509-p5120.bgra": "9dd3474aee42c0863400c03c4b2de6d0b78cfad1ab9fc57655d5c898cf87dcf0",
+      "frame-169-1280x509-p5120.bgra": "1d737c93d19979bf9b30297f57ae84d81d370746d1e89ac576ab9d3e76e3068e",
+      "frame-170-1280x509-p5120.bgra": "61cdfd4bd5657a3f982b5a249e2dd58ec5a2819f8f038ebe366114416612c819",
+      "frame-171-1280x509-p5120.bgra": "e74b1e63377a277668a4c9af22fa23f4d6e8b60ba546627ece47a0b58dd86dc5",
+      "frame-172-1280x509-p5120.bgra": "4461b7bc96867a3470e50508d8a511f644cfe3eef5129554889acb4631dca15d",
+      "frame-173-1280x509-p5120.bgra": "69ab34737cb4c8d2ab4feb219fb9c776c15cce925355f7478d44a8f29eb81ec2",
+      "frame-174-1280x509-p5120.bgra": "1de86484c9ba07878c0ab9386aa6f1f55964c283f7affb5c4b97aaadc727338b",
+      "frame-175-1280x509-p5120.bgra": "bda869d600c1aa3e532d80e727d6298bff7a04ea911e6e5dfda1d5ab37a57b09",
+      "frame-176-1280x509-p5120.bgra": "fc8717d9fead1e032ff7b6f6200ac2fb23d1eccf7b3ba31fb22927eb1c80cb89",
+      "frame-177-1280x509-p5120.bgra": "276437a5a4a2d5d9dfa33edaaba581088162668292db7610060d63b0a926b96b",
+      "frame-178-1280x509-p5120.bgra": "3ad39bee93476a7aa7a2b8ddf5df96422c7c21b8b5a9bd6583bc18b858af9116",
+      "frame-179-1280x509-p5120.bgra": "7aef792b540151672398cc5924b9dc9d983d0b5bb449441d32a872b2f5747141",
+      "frame-180-1280x509-p5120.bgra": "9f6073b8ef2a85fb6c2935ece27fec464ee885050143bd55c571f7823493640f",
+      "frame-181-1280x509-p5120.bgra": "6834be468573cf9cd38b72887ba2976b593fb32ebbff59b9b873471d6bde34ae"
+    },
+    "map_status_sample": {
+      "speed_percent": 100,
+      "app_fps": 60,
+      "last_system_frame_ms": 11.87,
+      "gpu_ms": 15.35,
+      "present_interval_ms": 16.67,
+      "metal_memory_mb": 402.77,
+      "app_memory_gb": 2.13,
+      "drawable_dimensions": [
+        1920,
+        987
+      ]
+    },
+    "stage_1": {
+      "input": "Moved on the map, opened the Stage 1 door, then executed direction and action input in the level.",
+      "result": "The level rendered on both screens and reacted to movement and action input.",
+      "early_stage_sample": {
+        "app_fps": 25,
+        "speed_percent": 42,
+        "gpu_ms": 39.94,
+        "command_buffer_cpu_ms": 33.51,
+        "render_encoders": 227,
+        "compute_encoders": 222,
+        "metal_memory_mb": 452.51,
+        "app_memory_gb": 2.54,
+        "drawable_dimensions": [
+          1280,
+          509
+        ]
+      },
+      "movement_sample": {
+        "app_fps": 13,
+        "speed_percent": 22,
+        "gpu_ms": 41.25,
+        "render_encoders": 228,
+        "compute_encoders": 223,
+        "last_system_frame_ms": 76.91
+      },
+      "limitation": "These HUD readings are point samples with validation enabled, not full-game averages."
+    }
+  }
+}

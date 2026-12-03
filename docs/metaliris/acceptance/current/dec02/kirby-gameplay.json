@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "source_head": "cb72723b1a76f22681afded4795a4471f7e3eea0",
+  "gpu": "Apple M1",
+  "os": "macOS 27.2 (26B5086k)",
+  "sdk": "macOS 27.0",
+  "title": "Kirby: Planet Robobot (USA)",
+  "title_id": "0004000000183600",
+  "seed_state_sha256": "73429b0b59cf0622e46e1b07fb3e8725c6e1f1615d183b285f2a826f3d081344",
+  "metric": "Azahar CPU system-frame processing time in milliseconds, excluding frame limiter wait",
+  "limitations": [
+    "Whole boot and play windows of different lengths and input timing",
+    "Concurrent Software-only build and fixture compilation during part of the desktop tests",
+    "HUD values are individual observations. GPU percentiles, peak memory, and controlled performance comparisons remain pending."
+  ],
+  "runs": [
+    {
+      "internal_resolution_factor": 1,
+      "metalfx_spatial": false,
+      "async_shader_compilation": true,
+      "initial_shader_cache": "empty",
+      "play": "Entered Patched Plains Stage 1, moved and attacked, captured PNG, stopped cleanly.",
+      "samples": 4000,
+      "mean_ms": 23.8136008815,
+      "p50_ms": 13.674900000000001,
+      "p95_ms": 28.787815000000002,
+      "p99_ms": 58.103273,
+      "max_ms": 20981.0,
+      "capture": "kirby-1x-cpu-system-frame-ms.csv",
+      "screenshots": [
+        {
+          "sha256": "134c3a2287c88256973a8ff042dfb725f5b93b071b7ebe68816f0277d2c7dbb7"
+        }
+      ],
+      "hud_samples": [
+        {
+          "scene": "Loaded world map",
+          "app_fps": 60,
+          "gpu_ms": 6.49,
+          "app_memory_gb": 2.42,
+          "metal4_memory_mb": 69.62,
+          "thermal": "Nominal"
+        },
+        {
+          "scene": "Stage 1 traversal and attack",
+          "app_fps": 46,
+          "gpu_ms": 5.42,
+          "app_memory_gb": 1.86,
+          "metal4_memory_mb": 68.49
+        }
+      ]
+    },
+    {
+      "internal_resolution_factor": 4,
+      "metalfx_spatial": true,
+      "async_shader_compilation": false,
+      "initial_shader_cache": "empty",
+      "play": "Moved on the world map toward the Stage 1 door and triggered the transition. Stage gameplay was not observed in this run.",
+      "samples": 4938,
+      "mean_ms": 43.99792236634265,
+      "p50_ms": 31.078400000000002,
+      "p95_ms": 48.051899999999996,
+      "p99_ms": 73.137197,
+      "max_ms": 43933.3,
+      "capture": "kirby-4x-cpu-system-frame-ms.csv",
+      "screenshots": [],
+      "hud_samples": [
+        {
+          "scene": "Loaded world map",
+          "app_fps": 30,
+          "gpu_ms": 9.44,
+          "app_memory_gb": 1.78,
+          "metal4_memory_mb": 121.11,
+          "spatial_input": [
+            240,
+            320
+          ],
+          "spatial_target": [
+            286,
+            382
+          ],
+          "scaling": "Spatial"
+        }
+      ]
+    },
+    {
+      "internal_resolution_factor": 4,
+      "metalfx_spatial": true,
+      "async_shader_compilation": false,
+      "initial_shader_cache": "warm restart",
+      "play": "Patched Plains world map. Rectangular patches recurred in the restart.",
+      "samples": 2884,
+      "mean_ms": 20.418805058945907,
+      "p50_ms": 18.42875,
+      "p95_ms": 32.90894,
+      "p99_ms": 42.5512,
+      "max_ms": 1821.82,
+      "capture": "kirby-4x-warm-cpu-system-frame-ms.csv",
+      "hud_samples": [
+        {
+          "scene": "Restored world map",
+          "app_fps": 55,
+          "gpu_ms": 8.19,
+          "app_memory_gb": 1.81,
+          "metal4_memory_mb": 160.86
+        }
+      ]
+    },
+    {
+      "internal_resolution_factor": 4,
+      "metalfx_spatial": false,
+      "async_shader_compilation": false,
+      "shader_cache": "disabled",
+      "validation": "Metal API and GPU enabled",
+      "play": "Entered Patched Plains Stage 1. Verified traversal and attack input. Captured PNG and stopped cleanly.",
+      "samples": 4283,
+      "mean_ms": 34.859633938827926,
+      "p50_ms": 23.2211,
+      "p95_ms": 33.18106,
+      "p99_ms": 61.42879,
+      "max_ms": 32613.1,
+      "capture": "kirby-4x-validation-cpu-system-frame-ms.csv",
+      "screenshots": [
+        {
+          "size": [
+            1600,
+            1920
+          ],
+          "sha256": "39797dbfdf4275e4ce0f9d117b450f59b406c14366018940be9cfc7f70a09e7f"
+        }
+      ],
+      "hud_samples": [
+        {
+          "scene": "Stage 1 entrance",
+          "app_fps": 46,
+          "gpu_ms": 23.8,
+          "app_memory_gb": 4.17,
+          "metal4_memory_mb": 185.78
+        }
+      ]
+    }
+  ]
+}

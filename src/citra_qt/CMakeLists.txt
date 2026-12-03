@@ -217,7 +217,11 @@ if (APPLE)
   )
   if (ENABLE_METAL)
     target_sources(citra_qt PRIVATE util/metal_util.h util/metal_util.mm)
-    set_source_files_properties(util/metal_util.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    # The shared Objective-C++ precompiled header is built without ARC.
+    set_source_files_properties(util/metal_util.mm PROPERTIES
+      COMPILE_OPTIONS "-fobjc-arc"
+      SKIP_PRECOMPILE_HEADERS ON
+    )
     target_link_libraries(citra_qt PRIVATE "${METAL_APPKIT_LIBRARY}" "${QUARTZCORE_LIBRARY}")
   else()
     target_sources(citra_qt PUBLIC util/metal_util.h util/metal_util.mm)

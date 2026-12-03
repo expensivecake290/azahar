@@ -1,0 +1,25 @@
+2026-12-02, native workspace Apple M1 (Metal 4), Kirby 4x, synchronous shaders,
+Spatial off and disk cache disabled. The native app loaded the same checkpoint.
+MTL_DEBUG_LAYER=1, MTL_SHADER_VALIDATION=1, MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1.
+A private desktop launcher captured the app stderr because /usr/bin/log is sandboxed.
+2026-12-02 10:57:31.406 azahar[8404:1729844] Metal API Validation Enabled
+2026-12-02 10:57:31.407 azahar[8404:1729844] Metal GPU Validation Enabled
+The map flicker reproduced while both validators were active. The recorded stream
+contained no Metal fault diagnostic. It contained a LaunchServices sandbox-extension
+warning, a Qt font warning, and HUD/menu messages. This result leaves the defect open.
+Stage 1 loaded and accepted traversal and attack input. The run stopped back to the
+Qt library. HUD sample entering Stage 1: 46 app FPS, 23.80 ms GPU, 4.17 GB
+app memory, 185.78 MB Metal 4 memory. This sample is from the validation run.
+Validated composed capture SHA-256:
+frame-150-1280x566-p5120.bgra: 7775c3e61fd60a0395505f5d2fadad764b66c469482b9a7698eb4dfef5c59a37
+frame-179-1280x566-p5120.bgra: abb50110dbe6a253e6e21f46d68ab7b91e337d7f417fb4a616b5b7b17e6c3387
+frame-208-1280x566-p5120.bgra: 467df9ecec422ac6a6a4ec6da6e332e24a7d3aaf69889724026508a0fa2ae785
+frame-237-1280x566-p5120.bgra: 543ee2c2810933d2b0561f23db896c5dc8b00dc553fb2ee1eff7ff4dc1b5be9a
+frame-266-1280x566-p5120.bgra: 70593f0b0aa31286401e9fcc1ec16609badde1356331dfca14aa1bb8e26d2216
+frame-295-1280x566-p5120.bgra: 376dd08d36228de953af54ef157a54f787837250b8132bf5ecc7a55340618b13
+frame-324-1280x566-p5120.bgra: c50567ec7cf5d7607f0796ae130a625a5d25f5677beb84f2ac0d799925d20124
+frame-353-1280x566-p5120.bgra: e6c8f292462657aaeb3f9538996a21a90eb401d86df5e5aca077dbc99a2dcd68
+frame-382-1280x566-p5120.bgra: 7f8985991f7d55de29502b01f889849d091a5c4c107408c8b14e1c33a4b6a96d
+frame-411-1280x566-p5120.bgra: 9471c02994910c48cd4324d06f4163c062a213080f02d4d96982abd8acd8c45f
+frame-440-1280x566-p5120.bgra: e8d285d3ed1dfb3193a393fac6a010af8ed6ae8f824600827e85e074247c7728
+frame-469-1280x566-p5120.bgra: e1b92ca4ca29249071ef263de18d7fc267f55cd97fad594354093839f790ad92

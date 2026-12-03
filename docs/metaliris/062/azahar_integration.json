@@ -120,7 +120,25 @@
       "evidence_path": "062/runtime.log",
       "status": "PASS",
       "actual_result": "Actual native linked ABI, SDK-controlled queue/cancel/archive lifecycle oracle with real files, generated direct PICA Metal4 vertex, mesh/object, compute, feedback and blending corpus, PICA200 48 cases / 801 assertions, CTest 64 passes and five existing skips."
+    },
+    {
+      "id": "AZ-062-M1-BARYCENTRIC",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_pipeline_cache.mm",
+        "sha256": "19cfe6d46e8c08749e2b18407d99a4e1bc8849e363200f277abf06b3204afa53",
+        "line": 599,
+        "symbol": "PipelineDeviceProfile::Detect"
+      },
+      "contract": "Use per-fragment quaternion reconstruction only where the Metal 4 runtime preserves every vertex value. Preserve the guest sign rule in native geometry otherwise.",
+      "native_mapping": "Qualify the Apple feature report for the reproduced Apple M1 / macOS 27.2 configuration. Reuse the existing selected native mesh or ordered compute geometry path and ordinary perspective interpolation. Keep the selected profile as the cache scope. A lit native fan can bypass pre-interpolation sign correction when barycentrics are unavailable. Memoized shader selection also omitted the native-index request flag, allowing both fan requests to resolve to the same route. Distinguish both request shapes and preserve the direct fan route for unlit or safe barycentric draws.",
+      "expected_result": "Stable opposite-sign quaternion render against the independent per-vertex oracle. Preserve direct vertex and native fan routing for unaffected draws and maintain synchronous, asynchronous and archive replay correctness.",
+      "dependency_owner": "062",
+      "command": "zsh docs/metaliris/062/verify.sh <native-build-dir> <scratch-dir>",
+      "evidence_path": "062/reopen-barycentric-after.log",
+      "status": "PASS",
+      "actual_result": "Apple M1 on macOS 27.2 reproduced the native per-vertex oracle failure before correction. The corrected pipeline fixture passed device profile routing, direct unlit fans, ordered lit list and fan shaders, native sync/async rendering and cold archive creation and warm replay. The workspace Qt replay of Kirby's map kept the previously affected pixel constant across 32 frames at 1× synchronous and 32 at 4× asynchronous.",
+      "reopening": "REOPEN-062-M1-BARYCENTRIC-VERTEX-VALUES"
     }
   ],
-  "owner_sha256_after": "5f140c493814299c4e62e4c70cd5ca30195845621e384e7b89e9b326b9072e09"
+  "owner_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723"
 }
