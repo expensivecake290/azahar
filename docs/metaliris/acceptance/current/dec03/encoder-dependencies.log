@@ -1,0 +1,12 @@
+Native desktop runner started
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Scheduler fixture status 0
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison
+PASS shared native cache dirty fill, exact guard bytes and short transfer fallback
+PASS physical PICA color and scissor guest readback with synchronous compilation
+PASS asymmetric PICA viewport, tiled framebuffer Y orientation and culling
+PASS RGBA8, ETC1A4 and packed PICA sprite colors and alpha comparison
+PASS shared native cache dirty fill, exact guard bytes and short transfer fallback
+PASS physical PICA color and scissor guest readback with asynchronous compilation
+Cache fixture status 0

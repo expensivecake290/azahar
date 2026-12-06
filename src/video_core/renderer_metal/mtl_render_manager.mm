@@ -527,20 +527,48 @@ struct RenderManager::State {
         }
     }
 
+    void End(EncodingContext& context) {
+        context.EndPass(RenderManager::RequireEncoder(*this, context));
+        encoder = nil;
+        worker_tick = 0;
+    }
+
     static void QueueEnd(Scheduler& scheduler, const std::shared_ptr<State>& state) {
         if (!state->planned) {
             return;
         }
-        scheduler.Record([state](EncodingContext& context) {
-            context.EndPass(RenderManager::RequireEncoder(*state, context));
-            state->encoder = nil;
-            state->worker_tick = 0;
-        });
+        if (!state->batch.empty()) {
+            const auto pass = *state->planned;
+            auto batch = std::exchange(state->batch, {});
+            scheduler.Record(
+                [state, pass, batch = std::move(batch)](EncodingContext& context) mutable {
+                    context.Retain(state);
+                    for (auto& work : batch) {
+                        for (auto& prepare : work.geometry) {
+                            prepare(context);
+                        }
+                    }
+                    state->Begin(context, pass);
+                    for (auto& work : batch) {
+                        work.draw(context, state->encoder);
+                    }
+                    state->End(context);
+                });
+        } else {
+            scheduler.Record([state](EncodingContext& context) { state->End(context); });
+        }
         state->planned.reset();
     }
 
+    static constexpr std::size_t MaxBatchedDraws = 64;
+    struct BatchedDraw {
+        std::vector<GeometryWork> geometry;
+        DrawWork draw;
+    };
+
     MemoryAllocator allocator;
     std::optional<RenderPass> planned;
+    std::vector<BatchedDraw> batch;
     id<MTL4RenderCommandEncoder> encoder = nil;
     u64 worker_tick{};
     id<MTLLibrary> clear_library = nil;
@@ -570,7 +598,8 @@ RenderManager::~RenderManager() = default;
 
 void RenderManager::BeginRendering(const RenderPass& pass) {
     ValidatePass(instance, pass);
-    if (state->planned && state->planned->CanContinueWith(pass)) {
+    if (state->planned && state->planned->CanContinueWith(pass) &&
+        state->batch.size() < State::MaxBatchedDraws) {
         return;
     }
     EndRendering();
@@ -593,6 +622,37 @@ void RenderManager::BeginRendering(RenderPass pass, const Common::Rectangle<u32>
 
 void RenderManager::EndRendering() {
     State::QueueEnd(scheduler, state);
+}
+
+void RenderManager::RecordDrawWithGeometry(const RenderPass& pass,
+                                           std::vector<GeometryWork> geometry, DrawWork draw) {
+    ValidatePass(instance, pass);
+    if (!draw || geometry.empty() ||
+        std::ranges::any_of(geometry, [](const GeometryWork& work) { return !work; })) {
+        throw std::invalid_argument("Metal geometry batch requires preparation and a draw");
+    }
+    if (pass.tile_feedback || pass.shadow_storage) {
+        throw std::invalid_argument("Metal geometry batch requires an independent render pass");
+    }
+
+    const bool start = state->batch.empty() || !state->planned->CanContinueWith(pass) ||
+                       state->batch.size() >= State::MaxBatchedDraws;
+    if (start) {
+        EndRendering();
+    }
+    state->batch.push_back({std::move(geometry), std::move(draw)});
+    if (start) {
+        state->planned = pass;
+        scheduler.MakeDirty(StateFlags::Pipeline | StateFlags::ArgumentTables);
+    }
+}
+
+bool RenderManager::IsBatching() const noexcept {
+    return !state->batch.empty();
+}
+
+void RenderManager::QueueDraw(DrawWork draw) {
+    state->batch.push_back({{}, std::move(draw)});
 }
 
 void RenderManager::RequireActivePass() const {

@@ -1,0 +1,11 @@
+device=Apple M1
+count=8 map=0 acquire_us=0.125 retire_us=0.125
+count=8 map=1 acquire_us=0.500 retire_us=0.083
+count=128 map=0 acquire_us=1.625 retire_us=1.333
+count=128 map=1 acquire_us=21.875 retire_us=1.333
+count=512 map=0 acquire_us=6.375 retire_us=5.250
+count=512 map=1 acquire_us=288.667 retire_us=5.250
+count=2048 map=0 acquire_us=25.917 retire_us=20.625
+count=2048 map=1 acquire_us=4145.166 retire_us=20.791
+count=4096 map=0 acquire_us=52.375 retire_us=41.750
+count=4096 map=1 acquire_us=17020.917 retire_us=45.917

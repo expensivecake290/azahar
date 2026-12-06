@@ -138,7 +138,25 @@
       "status": "PASS",
       "actual_result": "Apple M1 on macOS 27.2 reproduced the native per-vertex oracle failure before correction. The corrected pipeline fixture passed device profile routing, direct unlit fans, ordered lit list and fan shaders, native sync/async rendering and cold archive creation and warm replay. The workspace Qt replay of Kirby's map kept the previously affected pixel constant across 32 frames at 1× synchronous and 32 at 4× asynchronous.",
       "reopening": "REOPEN-062-M1-BARYCENTRIC-VERTEX-VALUES"
+    },
+    {
+      "id": "AZ-062-BOUNDED-CACHE-WARMUP",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_pipeline_cache.mm",
+        "line": 366,
+        "symbol": "TitleCache::Warmup",
+        "sha256": "6aafec0d10da38b9cbab9739b08bb4cf087951c634fcd0c3f7462716971f52c6"
+      },
+      "contract": "Validate persisted cache records, build them through the selected native compilers, retain compatible results, remove invalid entries, and publish ordered progress or cancel with retryable state.",
+      "native_mapping": "Bound concurrent cache records to the configured pipeline worker and outstanding job limits when asynchronous shaders are enabled. Keep progress and invalidation on the title-transition caller.",
+      "expected_result": "Overlapping distinct pipeline jobs with deterministic progress, bounded cancellation, equivalent cold/warm renderer output and a measured warmup time.",
+      "dependency_owner": "062",
+      "command": "zsh docs/metaliris/062/verify.sh build/metaliris-native <scratch-dir>",
+      "evidence_path": "acceptance/current/dec06/cache-warmup/results.json",
+      "status": "PASS",
+      "actual_result": "Concurrent requests, ordered caller-thread progress, cancellation and retry passed. All 12 composed frames matched in the same 4× Kirby checkpoint. CTest passed 66 cases with five audio firmware skips, and PICA200 passed 50 cases and 809 assertions.",
+      "reopening": "REOPEN-062-BOUNDED-CACHE-WARMUP"
     }
   ],
-  "owner_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723"
+  "owner_sha256_after": "6aafec0d10da38b9cbab9739b08bb4cf087951c634fcd0c3f7462716971f52c6"
 }

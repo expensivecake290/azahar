@@ -9,8 +9,11 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <type_traits>
 #include <utility>
+#include <vector>
 #include "common/math_util.h"
+#include "common/unique_function.h"
 #include "video_core/renderer_metal/mtl_scheduler.h"
 
 namespace VideoCore {
@@ -124,10 +127,24 @@ public:
     void BeginRendering(RenderPass pass, const Common::Rectangle<u32>& draw_rect);
     void EndRendering();
 
+    using GeometryWork = Common::UniqueFunction<void, EncodingContext&>;
+    using DrawWork =
+        Common::UniqueFunction<void, EncodingContext&, const id<MTL4RenderCommandEncoder>&>;
+
+    /// Prepare geometry before the shared render pass and encode its draws in guest order.
+    /// The preparation may only read immutable inputs and write private draw-local outputs.
+    /// Attachment changes, explicit pass termination and submission drain the batch.
+    void RecordDrawWithGeometry(const RenderPass& pass, std::vector<GeometryWork> geometry,
+                                DrawWork draw);
+
     template <typename Draw>
         requires std::invocable<Draw&, EncodingContext&, id<MTL4RenderCommandEncoder>>
     void RecordDraw(Draw&& draw) {
         RequireActivePass();
+        if (IsBatching()) {
+            QueueDraw(DrawWork{std::decay_t<Draw>(std::forward<Draw>(draw))});
+            return;
+        }
         scheduler.Record(
             [pass = state, draw = std::forward<Draw>(draw)](EncodingContext& ctx) mutable {
                 std::invoke(draw, ctx, RequireEncoder(*pass, ctx));
@@ -144,6 +161,8 @@ public:
                          RenderArea area);
 
 private:
+    [[nodiscard]] bool IsBatching() const noexcept;
+    void QueueDraw(DrawWork draw);
     void RequireActivePass() const;
     [[nodiscard]] static id<MTL4RenderCommandEncoder> RequireEncoder(const State& state,
                                                                      EncodingContext& context);

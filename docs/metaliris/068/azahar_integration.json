@@ -154,7 +154,47 @@
       "evidence_path": "068/runtime.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "AZ-068-INDEPENDENT-GEOMETRY-BATCHES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_rasterizer.mm",
+        "sha256": "ad225eac93d256b1b93400c17779f2225008309b6821a56daa6c3c09f114b326",
+        "line": 1,
+        "symbol": "mtl_rasterizer"
+      },
+      "contract": "Preserve guest primitive, attachment and resource visibility ordering while removing per-draw encoder breaks for independent geometry.",
+      "native_mapping": "Capture native vertex transform and fixed expansion snapshots, leases and inputs before scheduling. Batch only draws without destination feedback or shadow storage, and preserve native fan and nonbatched routes.",
+      "expected_result": "Exact pixels and encoder identity across compatible draws. Real splits remain at dependencies and submission.",
+      "dependency_owner": "068",
+      "command": "zsh docs/metaliris/068/verify.sh <native-build-dir> <scratch-dir>",
+      "evidence_path": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+      "status": "PASS",
+      "actual_result": "Physical M1 passed exact PICA viewport, scissor and framebuffer readbacks with both compiler modes. A matched 4× Kirby Stage 1 replay produced 12 byte-identical composed frames. Median system frame time improved from 52.500 to 33.091 ms over 236 samples per variant, and Stage 1 remained below full speed.",
+      "reopening": "REOPEN-068-INDEPENDENT-GEOMETRY-BATCHES",
+      "actual_evidence": [
+        "acceptance/current/dec03/encoder-fixtures.log",
+        "acceptance/current/dec03/encoder-batching.json"
+      ]
+    },
+    {
+      "id": "AZ-068-FIXED-EXPANSION-DISPATCH",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_rasterizer.mm",
+        "sha256": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c",
+        "line": 534,
+        "symbol": "RasterizerMetal::State::PrepareGeometry"
+      },
+      "contract": "Preserve fixed PICA primitive order, winding, errors and exact aligned parameters while removing unused threadgroups and draw-local parameter allocations.",
+      "native_mapping": "Bind immutable transform and fixed geometry parameters from the existing draw uniform stream. Dispatch exactly one device-bounded cooperative group for the fixed expansion kernel.",
+      "expected_result": "Recorded fixed compute preserves result and pixels and avoids two native parameter allocations and idle threadgroups. Native packed raster and shared cache tests remain exact.",
+      "dependency_owner": "068",
+      "command": "zsh docs/metaliris/069/verify.sh build/metaliris-native <scratch-dir>",
+      "evidence_path": "acceptance/current/dec03/kirby-stage1-instruments.json",
+      "status": "PENDING",
+      "actual_result": "The captured 4× workload had 4282.933 ms active compute union in seven seconds, with AllocateBuffer in 1971 of 4515 EmuThread samples.",
+      "reopening": "REOPEN-068-FIXED-EXPANSION-DISPATCH"
     }
   ],
-  "owner_sha256_after": "e6d859e35d5bba877ff91d44d5fae8f9ea1c2eaa89fb6edde9359f8b48e60644"
+  "owner_sha256_after": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c"
 }

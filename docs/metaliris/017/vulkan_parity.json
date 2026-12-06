@@ -88,7 +88,29 @@
         "acceptance/current/017-memory-pressure-retest.log",
         "acceptance/current/retest/025.log"
       ]
+    },
+    {
+      "id": "VK-017-BUFFER-RANGE-LIFETIME",
+      "reopening": "REOPEN-017-BUFFER-RANGE-LIFETIME",
+      "source": {
+        "path": "src/video_core/renderer_vulkan/vk_stream_buffer.cpp",
+        "line": 271,
+        "symbol": "StreamBuffer::WaitPendingOperations",
+        "sha256": "bb3242c63c64b1c26f3314f5cdb480fd44c6a8eec0da39a85d086e35e68360c6"
+      },
+      "contract": "Live range leases retain backing and reject overlapping CPU writers or GPU writers against CPU mappings. GPU-to-GPU ordering remains with the scheduler.",
+      "native_mapping": "Reuse indexed range slots after release and bypass the GPU admission scan when there are no live CPU mappings.",
+      "expected_result": "Keep range exclusivity, backing ownership, pressure handling and stream reuse behavior while reducing acquisition and retirement CPU cost.",
+      "dependency_owner": "017",
+      "command": "zsh docs/metaliris/017/verify.sh <native-build> <scratch>",
+      "evidence_path": "acceptance/current/dec06/buffer-leases/results.json",
+      "status": "PASS",
+      "actual_result": "Apple M1 Metal API Validation passed overlap, out-of-order release, moved leases, slot reuse and zero-copy lifetime. In the isolated 2,048-lease run, median no-CPU-map acquisition fell from 2.61 ms to 0.026 ms and retirement from 0.963 ms to 0.021 ms. All 12 Kirby frames matched. The baseline quit without exporting gameplay timings.",
+      "actual_evidence": [
+        "acceptance/current/dec06/buffer-leases/results.json",
+        "acceptance/current/dec06/buffer-leases/metal-validation.log"
+      ]
     }
   ],
-  "owner_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
+  "owner_sha256_after": "a39889ee15bfcaf308342cd3aeb0cc21aadeb30e3f0b13a2d74a1fdd126fad23"
 }

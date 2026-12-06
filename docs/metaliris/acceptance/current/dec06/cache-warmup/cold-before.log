@@ -1,0 +1,4 @@
+SEED recipes=64 no native archives
+BUILD records=64 elapsed=6.585 ms
+PROGRESS records=64/64 elapsed=14909.561 ms
+RESULT total_ms=14909.635 build_ms=14903.050 save_ms=136.116 records=64 failed=0 canceled=0 status=0 save_status=0

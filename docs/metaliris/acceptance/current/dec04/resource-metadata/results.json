@@ -1,0 +1,793 @@
+{
+  "revision": "750b1e0802c1e01e2dc3afb74a5ceeff7f7473b0",
+  "phase": "027",
+  "production_owner": "src/video_core/renderer_metal/mtl_descriptor_update_queue.mm",
+  "before_sha256": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3",
+  "after_sha256": "0264fbfb48c6cf1b2117f1d3a1c2b98df6258186e4ea990fc73482f98e71cc50",
+  "scheduler_sha256": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+  "environment": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "sdk": "Xcode 27.0 (27A5194q)",
+    "build": "arm64 Release, macOS 26.0 deployment target, native Metal 4, Vulkan disabled",
+    "graphics": "VSync on, async shaders, MetalFX Spatial off, pre-existing disk cache copied into separate profiles",
+    "timing": "Core PerfStats system-frame intervals, excluding early readbacks and startup. Gameplay timed with Metal API Validation and trace recording disabled. Native timing measures recording-thread CPU synchronization of 2048 disjoint buffer reads."
+  },
+  "profiling": {
+    "source": "acceptance/current/dec03/kirby-stage1-instruments.json",
+    "raw_table": "build/metaliris-benches/checkpoint-metal-trace/time-profile.xml",
+    "sample_selection": "Rows with a resolved MetalWorker thread and tagged stack",
+    "worker_rows": 4427,
+    "synchronization_stack_rows": 2290,
+    "conforms_to_protocol_under_synchronization_rows": 649,
+    "scope": "Historical Instruments trace before later hazard-history improvements. The resource protocol lookups remained in the directly measured pre-change source."
+  },
+  "native_typed_buffer_fixture": {
+    "before": {
+      "validation_on_ms": 1.136,
+      "timings_ms": [
+        1.107,
+        1.116,
+        1.102,
+        1.099,
+        1.13,
+        1.115,
+        1.096,
+        1.095
+      ],
+      "median_ms": 1.1045
+    },
+    "typed": {
+      "validation_on_ms": 0.494,
+      "timings_ms": [
+        0.163,
+        0.167,
+        0.172,
+        0.172,
+        0.167,
+        0.174,
+        0.165,
+        0.16
+      ],
+      "median_ms": 0.167
+    }
+  },
+  "workloads": {
+    "mario_4x": {
+      "before": {
+        "samples": 300,
+        "rows_1_based": [
+          401,
+          700
+        ],
+        "mean_ms": 26.775,
+        "p50_ms": 26.484,
+        "p95_ms": 34.986,
+        "p99_ms": 36.756,
+        "csv": "mario-stable-before-frames-ms.csv"
+      },
+      "after": {
+        "samples": 300,
+        "rows_1_based": [
+          401,
+          700
+        ],
+        "mean_ms": 25.698,
+        "p50_ms": 24.518,
+        "p95_ms": 32.185,
+        "p99_ms": 35.992,
+        "csv": "mario-typed-frames-ms.csv"
+      },
+      "savestate_sha256": "3661e22ef95f115fea57324b638d5a6951819be415d30a2f34d5a39a9af7074a",
+      "frames": {
+        "frame-240-1106x547-p4608.bgra": {
+          "before_sha256": "efc00f2522d4a7dcf050766b6753cf40c36502d688f6e7984f7063a0d3a21f44",
+          "after_sha256": "98102d620dd73b06a2ad3d352a8fc5f420768084e986a6d66ea7929c2335b7de",
+          "different_pixels": 115965,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-244-1106x547-p4608.bgra": {
+          "before_sha256": "31f2c53dfcfc00f24e56e7d18c24892b74b63f3e4b567e817f82c7698b226393",
+          "after_sha256": "8257ee2973dcde1e2d4baefa0e3a21a7b5cf0d26af50cb774ff07d0eb14ecd5a",
+          "different_pixels": 115982,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-248-1106x547-p4608.bgra": {
+          "before_sha256": "8e6285a1d633a7103034e125655f01eb997e68faab5b5cfe7a7eb27b8731dd8a",
+          "after_sha256": "d38b8c7026ff970d4f0679d48f4b0c765903b8c7054178694d6f4184866ae4e5",
+          "different_pixels": 115972,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-252-1106x547-p4608.bgra": {
+          "before_sha256": "cd98c5aed7691523fd53d8b6dbcf96ccea33935ebf8478f14cd9fbbbae65c0c9",
+          "after_sha256": "2c49fba3476094b1d5bf51811179ecfb76a7167c549308f90d4b8c6c76e3ba4e",
+          "different_pixels": 115978,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-256-1106x547-p4608.bgra": {
+          "before_sha256": "3f0fa0af0d8255ebfc2bbdd1ce1b4a89d7f4384f4732087a25e43d08f131309f",
+          "after_sha256": "e6f82e93ddf50a40630e07c6e0873b614a67bec28f9de842c7ce616193eb59e6",
+          "different_pixels": 115980,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-260-1106x547-p4608.bgra": {
+          "before_sha256": "20ee7236dabc5596a9eedc5d31ca7b6da2b1b67c6995c0f93080e03d41ffb529",
+          "after_sha256": "835bbdb4bf972585786744933e1951f375f4d134d420412738398eadc7f77310",
+          "different_pixels": 116022,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-264-1106x547-p4608.bgra": {
+          "before_sha256": "23d86cbdbd712628d94cf94d575adadb7569be402950ffa5d925fe32259a29ff",
+          "after_sha256": "b05e0655ab7968e87cbfee03f94ce12ba86e83f859f60dcea314805ac0c88510",
+          "different_pixels": 116047,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-268-1106x547-p4608.bgra": {
+          "before_sha256": "dd82e8e8fc247a11e62ef0fd50929ad24649b8f40997bb2cbf7dbc69ed5cf76c",
+          "after_sha256": "b49d9e1f3ffbb52de9adb70d18637f83da3c5d71abd4d82c50d98d800e4ed191",
+          "different_pixels": 116068,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-272-1106x547-p4608.bgra": {
+          "before_sha256": "0e38b78142b83372ac82697c180c7247e51587814d7b11f42d4a86db81afecf4",
+          "after_sha256": "4414929ac48d77d98c8186176231513648efb4042c4c0df99224d8985b28d344",
+          "different_pixels": 116071,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-276-1106x547-p4608.bgra": {
+          "before_sha256": "1e35fc31f3ca17662763293cd9690d993ffff5f04f243d44bd64e2ddd8154220",
+          "after_sha256": "00c83d3b61d06123baa2268dbab03e02a5f7ccb4abf28b38094dec5d3f7501f1",
+          "different_pixels": 116064,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-280-1106x547-p4608.bgra": {
+          "before_sha256": "bb9d8b69d3eabc19ebbe6197eba1fae32ad502dc435346f7170a3eb94f8227fe",
+          "after_sha256": "30d288f26aca7950290e93ac535657d53b813502aa58c6df1ff038f043011e7f",
+          "different_pixels": 116090,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        },
+        "frame-284-1106x547-p4608.bgra": {
+          "before_sha256": "755a6e43c0060fff112d2bbe7c199c3c3bc5a05bc08e923cc17d27a50d081e89",
+          "after_sha256": "92be5eb629a0b286d148e0b37c90f4e6b48fc697df2f4b64ece9fa7e7c181c2a",
+          "different_pixels": 116104,
+          "bounds_xyxy": [
+            325,
+            0,
+            779,
+            332
+          ],
+          "bottom_half_exact": false
+        }
+      }
+    },
+    "kirby_4x": {
+      "before": {
+        "samples": 300,
+        "rows_1_based": [
+          201,
+          500
+        ],
+        "mean_ms": 32.981,
+        "p50_ms": 32.68,
+        "p95_ms": 40.078,
+        "p99_ms": 52.397,
+        "csv": "kirby-repeat-before-frames-ms.csv"
+      },
+      "after": {
+        "samples": 300,
+        "rows_1_based": [
+          201,
+          500
+        ],
+        "mean_ms": 33.247,
+        "p50_ms": 32.631,
+        "p95_ms": 40.976,
+        "p99_ms": 62.489,
+        "csv": "kirby-typed-frames-ms.csv"
+      },
+      "savestate_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057",
+      "frames": {
+        "frame-120-1280x509-p5120.bgra": {
+          "before_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+          "after_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+          "different_pixels": 0
+        },
+        "frame-124-1280x509-p5120.bgra": {
+          "before_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+          "after_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+          "different_pixels": 0
+        },
+        "frame-128-1280x509-p5120.bgra": {
+          "before_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+          "after_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+          "different_pixels": 0
+        },
+        "frame-132-1280x509-p5120.bgra": {
+          "before_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+          "after_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+          "different_pixels": 0
+        },
+        "frame-136-1280x509-p5120.bgra": {
+          "before_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+          "after_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+          "different_pixels": 0
+        },
+        "frame-140-1280x509-p5120.bgra": {
+          "before_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+          "after_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+          "different_pixels": 0
+        },
+        "frame-144-1280x509-p5120.bgra": {
+          "before_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+          "after_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+          "different_pixels": 0
+        },
+        "frame-148-1280x509-p5120.bgra": {
+          "before_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+          "after_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+          "different_pixels": 0
+        },
+        "frame-152-1280x509-p5120.bgra": {
+          "before_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+          "after_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+          "different_pixels": 0
+        },
+        "frame-156-1280x509-p5120.bgra": {
+          "before_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+          "after_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+          "different_pixels": 0
+        },
+        "frame-160-1280x509-p5120.bgra": {
+          "before_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+          "after_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+          "different_pixels": 0
+        },
+        "frame-164-1280x509-p5120.bgra": {
+          "before_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+          "after_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+          "different_pixels": 0
+        }
+      }
+    },
+    "mario_1x_scaling_control": {
+      "stage": "Same Mario checkpoint and drawable",
+      "optimized": {
+        "csv_rows_1_based": [
+          401,
+          700
+        ],
+        "samples": 300,
+        "mean_ms": 24.018,
+        "p50_ms": 22.872,
+        "p95_ms": 46.502,
+        "p99_ms": 52.004,
+        "over_33_33_ms": 37,
+        "csv": "mario-native-scale-frames-ms.csv"
+      },
+      "scope": "Resolution-scaling sample using the optimized build. This has no 1× before/after comparison."
+    }
+  },
+  "discarded_scheduler_cache_trial": {
+    "decision": "Discarded after longer frame-time tails in both optimized Kirby runs.",
+    "scheduler_candidate_hash": "8b36886b61d32637b64636d4ee5bd3ddfe65178ae1ceb68d4be6f088b3185c18",
+    "native_fixture": {
+      "before": {
+        "validation_on_ms": 1.167,
+        "validation_off_ms": [
+          1.104,
+          1.099,
+          1.109,
+          1.113,
+          1.096,
+          1.096,
+          1.099,
+          1.101
+        ],
+        "validation_off_median_ms": 1.1
+      },
+      "after": {
+        "validation_on_ms": 0.129,
+        "validation_off_ms": [
+          0.087,
+          0.09,
+          0.087,
+          0.088,
+          0.089,
+          0.088,
+          0.088,
+          0.093
+        ],
+        "validation_off_median_ms": 0.088
+      }
+    },
+    "workloads": {
+      "mario_4x": {
+        "stage": "New Super Mario Bros. 2, settled World 1 map",
+        "drawable": [
+          1106,
+          547
+        ],
+        "savestate_sha256": "3661e22ef95f115fea57324b638d5a6951819be415d30a2f34d5a39a9af7074a",
+        "before": {
+          "csv_rows_1_based": [
+            401,
+            700
+          ],
+          "samples": 300,
+          "mean_ms": 26.775,
+          "p50_ms": 26.484,
+          "p95_ms": 34.986,
+          "p99_ms": 36.756,
+          "over_33_33_ms": 26,
+          "csv": "mario-stable-before-frames-ms.csv"
+        },
+        "after": {
+          "csv_rows_1_based": [
+            401,
+            700
+          ],
+          "samples": 300,
+          "mean_ms": 26.873,
+          "p50_ms": 26.681,
+          "p95_ms": 34.702,
+          "p99_ms": 38.034,
+          "over_33_33_ms": 24,
+          "csv": "mario-stable-after-frames-ms.csv"
+        },
+        "captures": {
+          "frame-240-1106x547-p4608.bgra": {
+            "before_sha256": "efc00f2522d4a7dcf050766b6753cf40c36502d688f6e7984f7063a0d3a21f44",
+            "after_sha256": "4f46a9f5c374970104a3243db18c743425fb9889245fa0801599ee0671153c9b",
+            "different_pixels": 1213,
+            "difference_bounds_inclusive": [
+              453,
+              39,
+              767,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-244-1106x547-p4608.bgra": {
+            "before_sha256": "31f2c53dfcfc00f24e56e7d18c24892b74b63f3e4b567e817f82c7698b226393",
+            "after_sha256": "9dda2df5924dc8e750d0e59d9ad94690e090b97251b4a97aeb9658715ab4c851",
+            "different_pixels": 1105,
+            "difference_bounds_inclusive": [
+              496,
+              39,
+              767,
+              172
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-248-1106x547-p4608.bgra": {
+            "before_sha256": "8e6285a1d633a7103034e125655f01eb997e68faab5b5cfe7a7eb27b8731dd8a",
+            "after_sha256": "02a7ea62a42d9650a4af17a6b667b50317b8cfae624d32626d0a08d10c4f00ea",
+            "different_pixels": 947,
+            "difference_bounds_inclusive": [
+              496,
+              39,
+              767,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-252-1106x547-p4608.bgra": {
+            "before_sha256": "cd98c5aed7691523fd53d8b6dbcf96ccea33935ebf8478f14cd9fbbbae65c0c9",
+            "after_sha256": "08af5dbfa2e398a7d11a856eb2276c5290242acb56d8a4e4d4a4354bcb1e1ad5",
+            "different_pixels": 758,
+            "difference_bounds_inclusive": [
+              514,
+              39,
+              767,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-256-1106x547-p4608.bgra": {
+            "before_sha256": "3f0fa0af0d8255ebfc2bbdd1ce1b4a89d7f4384f4732087a25e43d08f131309f",
+            "after_sha256": "78e2b34cb2c0b3c4f523eb97b63fe6212d63b1e4af8d979e44a8badb6d19c207",
+            "different_pixels": 577,
+            "difference_bounds_inclusive": [
+              526,
+              39,
+              767,
+              172
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-260-1106x547-p4608.bgra": {
+            "before_sha256": "20ee7236dabc5596a9eedc5d31ca7b6da2b1b67c6995c0f93080e03d41ffb529",
+            "after_sha256": "034fcd081bbb71f213435b83382e28a48931136890789f19a812618e1b385201",
+            "different_pixels": 466,
+            "difference_bounds_inclusive": [
+              545,
+              133,
+              565,
+              172
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-264-1106x547-p4608.bgra": {
+            "before_sha256": "23d86cbdbd712628d94cf94d575adadb7569be402950ffa5d925fe32259a29ff",
+            "after_sha256": "9618321f02f8ccea3c3a37a605e8e5073aa7e080d9284a6e4ff513d0b0f78847",
+            "different_pixels": 469,
+            "difference_bounds_inclusive": [
+              545,
+              133,
+              565,
+              172
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-268-1106x547-p4608.bgra": {
+            "before_sha256": "dd82e8e8fc247a11e62ef0fd50929ad24649b8f40997bb2cbf7dbc69ed5cf76c",
+            "after_sha256": "05cbfe042007e8ae10e13356122c406afa391e76b62006e1d8ff97adbbc4bbfa",
+            "different_pixels": 458,
+            "difference_bounds_inclusive": [
+              544,
+              133,
+              565,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-272-1106x547-p4608.bgra": {
+            "before_sha256": "0e38b78142b83372ac82697c180c7247e51587814d7b11f42d4a86db81afecf4",
+            "after_sha256": "07e0ad3494e3454753f91b4e038386bd5a72a1f30bb453a3363d9e8c647e79ee",
+            "different_pixels": 459,
+            "difference_bounds_inclusive": [
+              544,
+              133,
+              564,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-276-1106x547-p4608.bgra": {
+            "before_sha256": "1e35fc31f3ca17662763293cd9690d993ffff5f04f243d44bd64e2ddd8154220",
+            "after_sha256": "c3bb1cac38356ac1cf9d09b02edb059d7ea8076aad828df6aedd13e4d65a2fe1",
+            "different_pixels": 443,
+            "difference_bounds_inclusive": [
+              544,
+              133,
+              564,
+              172
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-280-1106x547-p4608.bgra": {
+            "before_sha256": "bb9d8b69d3eabc19ebbe6197eba1fae32ad502dc435346f7170a3eb94f8227fe",
+            "after_sha256": "c5a2beb7a796ab5a43d6f60f69d9a7a717abd2a29bc301b256af0e702aa8d291",
+            "different_pixels": 464,
+            "difference_bounds_inclusive": [
+              544,
+              133,
+              565,
+              173
+            ],
+            "bottom_half_exact": true
+          },
+          "frame-284-1106x547-p4608.bgra": {
+            "before_sha256": "755a6e43c0060fff112d2bbe7c199c3c3bc5a05bc08e923cc17d27a50d081e89",
+            "after_sha256": "6ef92883b6a90b4717f5d85545ec2019739c8f7f304a0b3022dfaf50316f37ae",
+            "different_pixels": 489,
+            "difference_bounds_inclusive": [
+              544,
+              133,
+              565,
+              173
+            ],
+            "bottom_half_exact": true
+          }
+        },
+        "capture_scope": "All lower-screen bytes and the static map matched in the settled samples. Early differences include moving elements on the upper screen. From presented frames 260 through 284, all differences remained inside Mario’s idle sprite region. Exact phase-matched upper-screen playback is pending."
+      },
+      "kirby_4x": {
+        "stage": "Kirby: Planet Robobot, Patched Plains Stage 1",
+        "drawable": [
+          1280,
+          509
+        ],
+        "savestate_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057",
+        "before": {
+          "csv_rows_1_based": [
+            201,
+            500
+          ],
+          "samples": 300,
+          "mean_ms": 32.981,
+          "p50_ms": 32.68,
+          "p95_ms": 40.078,
+          "p99_ms": 52.397,
+          "over_33_33_ms": 40,
+          "csv": "kirby-repeat-before-frames-ms.csv"
+        },
+        "after": {
+          "csv_rows_1_based": [
+            201,
+            500
+          ],
+          "samples": 300,
+          "mean_ms": 33.373,
+          "p50_ms": 33.172,
+          "p95_ms": 41.585,
+          "p99_ms": 50.351,
+          "over_33_33_ms": 113,
+          "csv": "kirby-cached-frames-ms.csv"
+        },
+        "captures": {
+          "frame-120-1280x509-p5120.bgra": {
+            "before_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+            "after_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+            "different_pixels": 0
+          },
+          "frame-124-1280x509-p5120.bgra": {
+            "before_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+            "after_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+            "different_pixels": 0
+          },
+          "frame-128-1280x509-p5120.bgra": {
+            "before_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+            "after_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+            "different_pixels": 0
+          },
+          "frame-132-1280x509-p5120.bgra": {
+            "before_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+            "after_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+            "different_pixels": 0
+          },
+          "frame-136-1280x509-p5120.bgra": {
+            "before_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+            "after_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+            "different_pixels": 0
+          },
+          "frame-140-1280x509-p5120.bgra": {
+            "before_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+            "after_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+            "different_pixels": 0
+          },
+          "frame-144-1280x509-p5120.bgra": {
+            "before_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+            "after_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+            "different_pixels": 0
+          },
+          "frame-148-1280x509-p5120.bgra": {
+            "before_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+            "after_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+            "different_pixels": 0
+          },
+          "frame-152-1280x509-p5120.bgra": {
+            "before_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+            "after_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+            "different_pixels": 0
+          },
+          "frame-156-1280x509-p5120.bgra": {
+            "before_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+            "after_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+            "different_pixels": 0
+          },
+          "frame-160-1280x509-p5120.bgra": {
+            "before_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+            "after_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+            "different_pixels": 0
+          },
+          "frame-164-1280x509-p5120.bgra": {
+            "before_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+            "after_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+            "different_pixels": 0
+          }
+        },
+        "repeat_after": {
+          "csv_rows_1_based": [
+            201,
+            500
+          ],
+          "samples": 300,
+          "mean_ms": 33.921,
+          "p50_ms": 32.963,
+          "p95_ms": 51.899,
+          "p99_ms": 61.207,
+          "over_33_33_ms": 100,
+          "csv": "kirby-repeat-after-frames-ms.csv"
+        },
+        "repeat_captures": {
+          "frame-120-1280x509-p5120.bgra": {
+            "before_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+            "after_sha256": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+            "different_pixels": 0
+          },
+          "frame-124-1280x509-p5120.bgra": {
+            "before_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+            "after_sha256": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+            "different_pixels": 0
+          },
+          "frame-128-1280x509-p5120.bgra": {
+            "before_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+            "after_sha256": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+            "different_pixels": 0
+          },
+          "frame-132-1280x509-p5120.bgra": {
+            "before_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+            "after_sha256": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+            "different_pixels": 0
+          },
+          "frame-136-1280x509-p5120.bgra": {
+            "before_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+            "after_sha256": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+            "different_pixels": 0
+          },
+          "frame-140-1280x509-p5120.bgra": {
+            "before_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+            "after_sha256": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+            "different_pixels": 0
+          },
+          "frame-144-1280x509-p5120.bgra": {
+            "before_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+            "after_sha256": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+            "different_pixels": 0
+          },
+          "frame-148-1280x509-p5120.bgra": {
+            "before_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+            "after_sha256": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+            "different_pixels": 0
+          },
+          "frame-152-1280x509-p5120.bgra": {
+            "before_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+            "after_sha256": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+            "different_pixels": 0
+          },
+          "frame-156-1280x509-p5120.bgra": {
+            "before_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+            "after_sha256": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+            "different_pixels": 0
+          },
+          "frame-160-1280x509-p5120.bgra": {
+            "before_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+            "after_sha256": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+            "different_pixels": 0
+          },
+          "frame-164-1280x509-p5120.bgra": {
+            "before_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+            "after_sha256": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+            "different_pixels": 0
+          }
+        }
+      },
+      "mario_1x": {
+        "stage": "Same Mario checkpoint and drawable",
+        "optimized": {
+          "csv_rows_1_based": [
+            401,
+            700
+          ],
+          "samples": 300,
+          "mean_ms": 24.018,
+          "p50_ms": 22.872,
+          "p95_ms": 46.502,
+          "p99_ms": 52.004,
+          "over_33_33_ms": 37,
+          "csv": "mario-native-scale-frames-ms.csv"
+        },
+        "scope": "Resolution-scaling sample using the optimized build. This has no 1× before/after comparison."
+      }
+    },
+    "verification": {
+      "ctest": {
+        "passed": 66,
+        "failed": 0,
+        "skipped_audio_firmware": 5,
+        "evidence": "ctest.log"
+      },
+      "pica200": {
+        "cases": 50,
+        "assertions": 809,
+        "evidence": "pica.log"
+      },
+      "native_m1_metal_api_validation": {
+        "023_scheduler": "PASS before and after, real GPU overwrite/readback and cached alias/buffer bounds",
+        "027_descriptors": "PASS with a scratch fixture loader compiling the unchanged source with MSL 4",
+        "029_render": "PASS with runtime MSL 4, geometry batching, feedback, clears and MSAA",
+        "evidence": [
+          "native-fixtures.log",
+          "native-fixtures-errors.log",
+          "descriptor-validation.log"
+        ]
+      }
+    }
+  },
+  "regressions": {
+    "ctest": {
+      "passed": 66,
+      "failed": 0,
+      "skipped_audio_firmware": 5,
+      "evidence": "final-ctest.log"
+    },
+    "pica200": {
+      "cases": 50,
+      "assertions": 809,
+      "evidence": "final-pica.log"
+    },
+    "m1_metal_api_validation": {
+      "023_scheduler": "PASS CPU bounds and GPU readback for inferred and explicit backing",
+      "027_descriptors": "PASS exact GPU binding readback, generations and fallback",
+      "029_render": "PASS geometry batching, feedback, clears and MSAA",
+      "evidence": [
+        "typed-fixtures.log",
+        "typed-fixtures-errors.log"
+      ]
+    }
+  },
+  "pending": [
+    "Dense Mario coin, particle and Gold Mario scenes",
+    "Matched Dream Team and Paper Jam replay coverage",
+    "Cache-cold and uncapped paired measurements, 2×, 3× and above 4× scaling",
+    "Post-change CPU and GPU trace, encoder and dispatch statistics, bandwidth, peak memory, energy and thermal measurements",
+    "Other Apple Silicon devices and physical macOS 26 release acceptance"
+  ]
+}

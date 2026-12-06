@@ -45,6 +45,11 @@ constexpr u32 UniformVertexOffset =
 constexpr u32 UniformFragmentOffset =
     UniformVertexOffset + Common::AlignUp<u32>(sizeof(VSUniformData), UniformAlignment);
 constexpr u32 UniformBytes = UniformFragmentOffset + sizeof(FSUniformData);
+constexpr u32 TransformParamsOffset = Common::AlignUp(UniformBytes, UniformAlignment);
+constexpr u32 ExpansionParamsOffset =
+    TransformParamsOffset +
+    Common::AlignUp<u32>(sizeof(MSL::VertexTransformParams), UniformAlignment);
+constexpr u32 GeometryUniformBytes = ExpansionParamsOffset + sizeof(MSL::FixedGeometryParams);
 constexpr u32 LightFogEntries = Pica::LightingRegs::NumLightingSampler * 256 + 128;
 constexpr u32 ProcValueEntries = 3 * 128;
 constexpr u32 ProcColorEntries = 2 * 256;
@@ -87,6 +92,7 @@ struct DrawGeometry {
     std::optional<Buffer> indices;
     u32 index_count{};
     bool uses_pica_uniforms{};
+    std::vector<RenderManager::GeometryWork> compute;
 };
 
 template <typename T>
@@ -329,8 +335,8 @@ struct RasterizerMetal::State {
     }
 
     template <typename T>
-    Buffer Upload(std::span<const T> data) const {
-        const auto buffer = allocator.AllocateBuffer(data.size_bytes(), MemoryPool::Stream);
+    Buffer Upload(std::span<const T> data, MemoryPool pool = MemoryPool::Transient) const {
+        const auto buffer = allocator.AllocateBuffer(data.size_bytes(), pool);
         const auto mapping = buffer.MapWrite({0, data.size_bytes()});
         std::memcpy(mapping.Bytes().data(), data.data(), data.size_bytes());
         return buffer;
@@ -338,7 +344,7 @@ struct RasterizerMetal::State {
 
     template <typename T>
     LutView MakeLut(std::span<const T> source, MTLPixelFormat format) const {
-        const auto buffer = Upload(source);
+        const auto buffer = Upload(source, MemoryPool::Stream);
         const auto use = buffer.AcquireGPUAccess({0, buffer.Size()}, BufferAccess::Read);
         auto descriptor = [MTLTextureDescriptor
             textureBufferDescriptorWithPixelFormat:format
@@ -402,8 +408,9 @@ struct RasterizerMetal::State {
         }
     }
 
-    BufferLease UploadUniforms(bool accelerated) {
-        auto mapping = uniforms.Map(UniformBytes, UniformAlignment);
+    BufferLease UploadUniforms(bool accelerated, const MSL::FixedGeometryParams* expansion) {
+        const u32 size = expansion ? GeometryUniformBytes : UniformBytes;
+        auto mapping = uniforms.Map(size, UniformAlignment);
         if (accelerated) {
             VSPicaUniformData values{};
             values.SetFromRegs(owner.pica.vs_setup);
@@ -412,9 +419,14 @@ struct RasterizerMetal::State {
         }
         CopyBytes(mapping.Bytes(), UniformVertexOffset, owner.vs_data);
         CopyBytes(mapping.Bytes(), UniformFragmentOffset, owner.fs_data);
+        if (expansion) {
+            const MSL::VertexTransformParams transform{expansion->source_vertex_count};
+            CopyBytes(mapping.Bytes(), TransformParamsOffset, transform);
+            CopyBytes(mapping.Bytes(), ExpansionParamsOffset, *expansion);
+        }
         owner.vs_data_dirty = false;
         owner.fs_data_dirty = false;
-        const auto slice = uniforms.Commit(std::move(mapping), UniformBytes);
+        const auto slice = uniforms.Commit(std::move(mapping), size);
         return uniforms.AcquireGPUAccess(slice, BufferAccess::Read);
     }
 
@@ -508,32 +520,30 @@ struct RasterizerMetal::State {
         return buffer.AcquireGPUAccess({0, buffer.Size()}, access);
     }
 
-    void RecordCompute(id<MTLComputePipelineState> pipeline,
-                       DescriptorUpdateQueue::Snapshot arguments, u32 count,
-                       std::vector<BufferLease> uses, std::shared_ptr<BufferLease> uniform = {}) {
-        render_manager.EndRendering();
-        scheduler.Record([pipeline, arguments = std::move(arguments), count, uses = std::move(uses),
-                          uniform = std::move(uniform)](EncodingContext& encoding) mutable {
+    static RenderManager::GeometryWork PrepareCompute(
+        id<MTLComputePipelineState> pipeline, DescriptorUpdateQueue::Snapshot arguments,
+        NSUInteger count, NSUInteger width, std::vector<BufferLease> uses,
+        std::shared_ptr<BufferLease> uniform) {
+        return [pipeline, arguments = std::move(arguments), count, width, uses = std::move(uses),
+                uniform = std::move(uniform)](EncodingContext& encoding) mutable {
             auto encoder = encoding.RequireComputeEncoder();
             [encoder setComputePipelineState:pipeline];
             arguments.BindCompute(encoding, encoder);
-            const auto width = std::max<NSUInteger>(
-                1, std::min(count, static_cast<u32>(pipeline.threadExecutionWidth)));
             [encoder dispatchThreads:MTLSizeMake(count, 1, 1)
                 threadsPerThreadgroup:MTLSizeMake(width, 1, 1)];
             encoding.Retain(pipeline);
-            if (uniform) {
-                encoding.Retain(std::move(uniform));
-            }
+            encoding.Retain(std::move(uniform));
             for (auto& use : uses) {
                 encoding.Retain(std::move(use));
             }
-        });
+        };
     }
 
     DrawGeometry PrepareGeometry(const GuestVertices* guest, const GraphicsPipelineKey& key,
                                  const NativePipelineStates& native,
-                                 const std::shared_ptr<BufferLease>& uniform, u32 count) {
+                                 const std::shared_ptr<BufferLease>& uniform,
+                                 const MSL::FixedGeometryParams& expand) {
+        const u32 count = expand.source_vertex_count;
         DrawGeometry geometry{key.route, key.raster.primitive, count};
         if (!guest) {
             geometry.vertices =
@@ -548,7 +558,7 @@ struct RasterizerMetal::State {
                               guest->first + 1
                         : count;
             auto buffer = allocator.AllocateBuffer(std::size_t{vertices} * sizeof(RegisterBank),
-                                                   MemoryPool::Stream);
+                                                   MemoryPool::Transient);
             {
                 auto mapping = buffer.MapWrite({0, buffer.Size()});
                 for (u32 i = 0; i < vertices; ++i) {
@@ -582,7 +592,8 @@ struct RasterizerMetal::State {
             return geometry;
         }
         auto packed =
-            allocator.AllocateBuffer(std::size_t{count} * sizeof(RegisterBank), MemoryPool::Stream);
+            allocator.AllocateBuffer(std::size_t{count} * sizeof(RegisterBank),
+                                     MemoryPool::Transient);
         {
             auto mapping = packed.MapWrite({0, packed.Size()});
             for (u32 i = 0; i < count; ++i) {
@@ -593,27 +604,25 @@ struct RasterizerMetal::State {
         const auto transformed =
             allocator.AllocateBuffer(std::size_t{count} * sizeof(MSL::TransformedVertex),
                                      MemoryPool::Transient, MTLStorageModePrivate);
-        const MSL::VertexTransformParams data{count};
-        const auto params = Upload(std::span<const MSL::VertexTransformParams>{&data, 1});
         const auto set = descriptors.CreateSet({.buffers = MSL::VertexBindings::Parameters + 1});
         std::vector<BufferLease> uses;
         uses.push_back(Access(packed));
         uses.push_back(Access(transformed, BufferAccess::Write));
-        uses.push_back(Access(params));
         BindRange(set, MSL::VertexBindings::InputVertices, uses[0], 0, packed.Size());
         BindRange(set, MSL::VertexBindings::OutputVertices, uses[1], 0, transformed.Size(),
                   BufferAccess::Write);
-        BindRange(set, MSL::VertexBindings::Parameters, uses[2], 0, params.Size());
+        BindRange(set, MSL::VertexBindings::Parameters, *uniform, TransformParamsOffset,
+                  sizeof(MSL::VertexTransformParams));
         BindRange(set, MSL::VertexBindings::PicaUniforms, *uniform, 0, sizeof(VSPicaUniformData));
-        RecordCompute(native.transform, descriptors.Capture(set), count, std::move(uses), uniform);
+        geometry.compute.reserve(2);
+        const auto transform_width =
+            std::min<NSUInteger>(count, native.transform.threadExecutionWidth);
+        geometry.compute.push_back(PrepareCompute(native.transform, descriptors.Capture(set), count,
+                                                  transform_width, std::move(uses), uniform));
 
-        const u32 primitives = MSL::PrimitiveCount(key.raster.guest_topology, count);
-        const MSL::FixedGeometryParams expand{count, 0, primitives, primitives * 3};
-        const auto expand_params = Upload(std::span<const MSL::FixedGeometryParams>{&expand, 1});
         if (key.route == PipelineRoute::Mesh) {
             geometry.vertices = transformed;
-            geometry.indices = expand_params;
-            geometry.count = primitives;
+            geometry.count = expand.primitive_count;
             return geometry;
         }
         auto expanded = allocator.AllocateBuffer(std::size_t{expand.output_vertex_capacity} *
@@ -627,28 +636,31 @@ struct RasterizerMetal::State {
         std::vector<BufferLease> expand_uses;
         expand_uses.push_back(Access(transformed));
         expand_uses.push_back(Access(expanded, BufferAccess::Write));
-        expand_uses.push_back(Access(expand_params));
         expand_uses.push_back(Access(expand_result, BufferAccess::Write));
         BindRange(expand_set, MSL::VertexBindings::InputVertices, expand_uses[0], 0,
                   transformed.Size());
         BindRange(expand_set, MSL::VertexBindings::OutputVertices, expand_uses[1], 0,
                   expanded.Size(), BufferAccess::Write);
-        BindRange(expand_set, MSL::VertexBindings::Parameters, expand_uses[2], 0,
-                  expand_params.Size());
-        BindRange(expand_set, MSL::VertexBindings::GeometryResult, expand_uses[3], 0,
+        BindRange(expand_set, MSL::VertexBindings::Parameters, *uniform, ExpansionParamsOffset,
+                  sizeof(MSL::FixedGeometryParams));
+        BindRange(expand_set, MSL::VertexBindings::GeometryResult, expand_uses[2], 0,
                   expand_result.Size(), BufferAccess::Write);
-        RecordCompute(native.expand, descriptors.Capture(expand_set), primitives,
-                      std::move(expand_uses));
+        // Fixed expansion shares the earliest failed primitive across one threadgroup. Its
+        // lanes stride over all primitives, so groups beyond the first do no work.
+        const auto workers =
+            std::min<NSUInteger>(expand.primitive_count, native.expand.threadExecutionWidth);
+        geometry.compute.push_back(PrepareCompute(native.expand, descriptors.Capture(expand_set),
+                                                  workers, workers, std::move(expand_uses), uniform));
         geometry.vertices = std::move(expanded);
         geometry.count = expand.output_vertex_capacity;
         return geometry;
     }
 
     void RecordDraw(const PipelineSelection& selection, const PipelineBuild& pipeline,
-                    const PipelineDrawState& draw, const DrawGeometry& geometry,
+                    const PipelineDrawState& draw, DrawGeometry& geometry,
                     const FragmentResources& textures, const TextureResource& feedback,
                     id<MTLTexture> feedback_view, std::shared_ptr<BufferLease> uniform, u32 first,
-                    u32 count, u32 width, u32 height) {
+                    u32 count, u32 width, u32 height, const RenderPass* batch = nullptr) {
         const auto fragments =
             descriptors.CreateSet({.buffers = MSL::FragmentBindings::ShadowBufferInfo + 1,
                                    .textures = FragmentTextureCount,
@@ -707,9 +719,8 @@ struct RasterizerMetal::State {
         std::size_t index_bytes{};
         auto index_buffer = (id<MTLBuffer>)nil;
         if (geometry.route == PipelineRoute::Mesh) {
-            uses.push_back(Access(*geometry.indices));
-            BindRange(vertices, MSL::VertexBindings::Parameters, uses.back(), 0,
-                      geometry.indices->Size());
+            BindRange(vertices, MSL::VertexBindings::Parameters, *uniform, ExpansionParamsOffset,
+                      sizeof(MSL::FixedGeometryParams));
         } else if (geometry.index_count) {
             uses.push_back(Access(*geometry.indices));
             index_buffer = uses.back().GetBuffer();
@@ -730,7 +741,7 @@ struct RasterizerMetal::State {
         const auto route = geometry.route;
         const auto primitive = geometry.primitive;
         auto* context = &instance.GetContext();
-        render_manager.RecordDraw(
+        auto encode_draw =
             [pipeline, draw, arguments, uses = std::move(uses), route, primitive, first, count,
              index_buffer, index_address, index_bytes, context, uniform = std::move(uniform),
              textures, feedback, mesh = selection.key.mesh](
@@ -761,7 +772,13 @@ struct RasterizerMetal::State {
                 for (auto& use : uses) {
                     encoding.Retain(std::move(use));
                 }
-            });
+            };
+        if (batch) {
+            render_manager.RecordDrawWithGeometry(*batch, std::move(geometry.compute),
+                                                  std::move(encode_draw));
+        } else {
+            render_manager.RecordDraw(std::move(encode_draw));
+        }
     }
 
     bool Draw(const GuestVertices* guest, bool indexed) {
@@ -844,8 +861,12 @@ struct RasterizerMetal::State {
         }
 
         SyncLuts();
-        const auto uniform = std::make_shared<BufferLease>(UploadUniforms(guest != nullptr));
-        const auto geometry = PrepareGeometry(guest, selection.key, *native, uniform, count);
+        const MSL::FixedGeometryParams expand{count, 0, primitives, primitives * 3};
+        const auto uniform = std::make_shared<BufferLease>(
+            UploadUniforms(guest != nullptr, selection.key.route == PipelineRoute::Vertex
+                                                 ? nullptr
+                                                 : &expand));
+        auto geometry = PrepareGeometry(guest, selection.key, *native, uniform, expand);
         auto pass = target.MakePass(*area);
         pass.tile_feedback = selection.fragment.feedback == MSL::FragmentFeedback::RasterOrderGroup;
         const PipelineDrawState draw{
@@ -855,6 +876,14 @@ struct RasterizerMetal::State {
             regs.framebuffer.output_merger.blend_const.raw,
             static_cast<u8>(regs.framebuffer.output_merger.stencil_test.reference_value),
         };
+        const bool batch_geometry = !geometry.compute.empty() && !shadow &&
+                                    selection.fragment.feedback == MSL::FragmentFeedback::None;
+        if (!batch_geometry && !geometry.compute.empty()) {
+            render_manager.EndRendering();
+            for (auto& compute : geometry.compute) {
+                scheduler.Record(std::move(compute));
+            }
+        }
         if (selection.fragment.feedback == MSL::FragmentFeedback::TextureCopy) {
             auto& color = cache.GetSurface(target.color_id);
             const auto representation = pass.samples > 1 ? TextureRepresentation::Multisample
@@ -882,9 +911,11 @@ struct RasterizerMetal::State {
                            uniform, vertex, 3, pass.width, pass.height);
             }
         } else {
-            render_manager.BeginRendering(pass);
+            if (!batch_geometry) {
+                render_manager.BeginRendering(pass);
+            }
             RecordDraw(selection, *pipeline, draw, geometry, textures, {}, nil, uniform, 0,
-                       geometry.count, pass.width, pass.height);
+                       geometry.count, pass.width, pass.height, batch_geometry ? &pass : nullptr);
         }
         if (textures.shadow_surface) {
             cache.GetSurface(*textures.shadow_surface).CommitShadowStorage(textures.shadow);

@@ -4,7 +4,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <span>
 #include <stdexcept>
+#include <vector>
 #include "video_core/renderer_metal/mtl_instance.h"
 #include "video_core/renderer_metal/mtl_render_manager.h"
 
@@ -49,13 +51,15 @@ id<MTLTexture> Texture(id<MTLDevice> device, MTLPixelFormat format, MTLStorageMo
 }
 
 id<MTLRenderPipelineState> BuildPipeline(id<MTLDevice> device, id<MTLLibrary> library,
-                                         NSString* fragment, MTLPixelFormat color, u32 samples) {
+                                         NSString* fragment, MTLPixelFormat color, u32 samples,
+                                         NSString* vertex_name = @"full_triangle",
+                                         bool alpha_blending = false) {
     NSError* error = nil;
     auto compiler = [device newCompilerWithDescriptor:[MTL4CompilerDescriptor new] error:&error];
     compiler = CheckResource(compiler, "Create test render compiler", error);
     auto vertex = [MTL4LibraryFunctionDescriptor new];
     vertex.library = library;
-    vertex.name = @"full_triangle";
+    vertex.name = vertex_name;
     auto pixel = [MTL4LibraryFunctionDescriptor new];
     pixel.library = library;
     pixel.name = fragment;
@@ -65,6 +69,14 @@ id<MTLRenderPipelineState> BuildPipeline(id<MTLDevice> device, id<MTLLibrary> li
     descriptor.rasterSampleCount = samples;
     if (color != MTLPixelFormatInvalid) {
         descriptor.colorAttachments[0].pixelFormat = color;
+    }
+    if (alpha_blending) {
+        auto attachment = descriptor.colorAttachments[0];
+        attachment.blendingState = MTL4BlendStateEnabled;
+        attachment.sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
+        attachment.destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+        attachment.sourceAlphaBlendFactor = MTLBlendFactorOne;
+        attachment.destinationAlphaBlendFactor = MTLBlendFactorZero;
     }
     auto pipeline = [compiler newRenderPipelineStateWithDescriptor:descriptor
                                                compilerTaskOptions:nil
@@ -451,20 +463,116 @@ void BenchmarkAreaContinuation(Instance& instance, id<MTLLibrary> library) {
     assert(scheduler.Shutdown(Deadline()));
 }
 
-id<MTLComputePipelineState> BuildKernel(Instance& instance, id<MTLLibrary> library) {
+id<MTLComputePipelineState> BuildKernel(Instance& instance, id<MTLLibrary> library,
+                                        NSString* name = @"noop_kernel") {
     auto device = instance.GetDevice();
     NSError* error = nil;
     auto compiler = [device newCompilerWithDescriptor:[MTL4CompilerDescriptor new] error:&error];
     compiler = CheckResource(compiler, "Create geometry bench compiler", error);
     auto function = [MTL4LibraryFunctionDescriptor new];
     function.library = library;
-    function.name = @"noop_kernel";
+    function.name = name;
     auto descriptor = [MTL4ComputePipelineDescriptor new];
     descriptor.computeFunctionDescriptor = function;
     auto pipeline = [compiler newComputePipelineStateWithDescriptor:descriptor
                                                compilerTaskOptions:nil
                                                              error:&error];
     return CheckResource(pipeline, "Compile geometry bench kernel", error);
+}
+
+void CheckBatchedGeometry(Instance& instance, id<MTLLibrary> library) {
+    auto device = instance.GetDevice();
+    constexpr auto format = MTLPixelFormatRGBA8Unorm;
+    auto target = Texture(device, format, MTLStorageModeShared);
+    auto copied = Texture(device, format, MTLStorageModeShared);
+    auto pipeline = BuildPipeline(device, library, @"geometry_color", format, 1,
+                                  @"geometry_triangle", true);
+    auto blue = BuildKernel(instance, library, @"geometry_blue");
+    auto red = BuildKernel(instance, library, @"geometry_red");
+    Scheduler scheduler(instance.GetContext());
+    MemoryAllocator allocator(device, MemoryBudget(8 * 1024 * 1024));
+    RenderManager manager(instance, scheduler, allocator);
+    RenderPass pass{
+        .color = {.target = {target}, .load_action = MTLLoadActionClear},
+        .area = {0, 0, TestSize, TestSize},
+        .width = TestSize,
+        .height = TestSize,
+    };
+
+    id<MTL4ComputeCommandEncoder> first_compute = nil;
+    id<MTL4RenderCommandEncoder> first_render = nil;
+    std::vector<u32> order;
+    const auto record = [&](id<MTLComputePipelineState> kernel, u32 index) {
+        auto buffer = CheckResource(
+            [device newBufferWithLength:sizeof(float) * 4
+                                options:MTLResourceStorageModePrivate |
+                                        MTLResourceHazardTrackingModeUntracked],
+            "Allocate geometry batch fixture buffer");
+        auto desc = [MTL4ArgumentTableDescriptor new];
+        desc.maxBufferBindCount = 1;
+        NSError* error = nil;
+        auto bindings = [device newArgumentTableWithDescriptor:desc error:&error];
+        bindings = CheckResource(bindings, "Allocate geometry batch fixture arguments", error);
+        [bindings setAddress:buffer.gpuAddress atIndex:0];
+        std::vector<RenderManager::GeometryWork> geometry;
+        geometry.emplace_back([&, kernel, index, buffer, bindings](EncodingContext& ctx) {
+            auto encoder = ctx.RequireComputeEncoder();
+            if (index == 0) {
+                first_compute = encoder;
+            } else if (index == 1) {
+                assert(first_compute && first_compute == encoder);
+            }
+            order.push_back(index);
+            const ResourceUse use{buffer, BufferAccess::Write, MTLStageDispatch};
+            ctx.Synchronize(encoder, std::span{&use, 1});
+            [encoder setComputePipelineState:kernel];
+            [encoder setArgumentTable:bindings];
+            [encoder dispatchThreads:MTLSizeMake(1, 1, 1)
+                threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
+            ctx.Retain(bindings);
+            ctx.Retain(kernel);
+        });
+        manager.RecordDrawWithGeometry(
+            pass, std::move(geometry),
+            [&, index, buffer, bindings](EncodingContext& ctx,
+                                          id<MTL4RenderCommandEncoder> encoder) {
+                if (index == 0) {
+                    first_render = encoder;
+                } else {
+                    assert(first_render && (first_render == encoder) == (index == 1));
+                }
+                order.push_back(index + 10);
+                const ResourceUse use{buffer, BufferAccess::Read, MTLStageVertex};
+                ctx.Synchronize(encoder, std::span{&use, 1});
+                [encoder setArgumentTable:bindings atStages:MTLRenderStageVertex];
+                ctx.Retain(bindings);
+                Triangle(ctx, encoder, pipeline);
+            });
+    };
+    record(blue, 0);
+    pass.color.load_action = MTLLoadActionLoad;
+    manager.BeginRendering(pass);
+    manager.RecordDraw([&](EncodingContext&, id<MTL4RenderCommandEncoder> encoder) {
+        assert(encoder == first_render);
+        order.push_back(20);
+    });
+    record(red, 1);
+    manager.CopyForFeedback({target}, {copied}, pass.area);
+    record(blue, 2);
+    assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+    assert((order == std::vector<u32>{0, 1, 10, 20, 11, 2, 12}));
+    const auto copied_pixel = Pixel(copied, 4, 4);
+    const auto target_pixel = Pixel(target, 4, 4);
+    const auto compare = [](const auto& pixel, const std::array<u8, 4>& expected) {
+        for (size_t i = 0; i < pixel.size(); ++i) {
+            assert(std::abs(int{pixel[i]} - int{expected[i]}) <= 1);
+        }
+    };
+    compare(copied_pixel, {128, 0, 64, 128});
+    compare(target_pixel, {64, 0, 160, 128});
+    assert(scheduler.Shutdown(Deadline()));
+    std::puts("PASS geometry shares native encoders, preserves blend order and drains at copy and "
+              "submit");
 }
 
 /// Mirror the mesh/object route: one short compute dispatch, then one render pass, per draw.
@@ -477,20 +585,30 @@ void BenchmarkDrawAlternation(Instance& instance, id<MTLLibrary> library) {
     auto target = Texture(device, MTLPixelFormatRGBA8Unorm, MTLStorageModeShared);
     auto pipeline = BuildPipeline(device, library, @"solid_color", target.pixelFormat, 1);
     constexpr u32 Draws = 512;
-    const auto record = [&](Scheduler& scheduler, RenderManager& manager, bool transform) {
+    enum class Mode { Alternating, Batched, DrawsOnly };
+    const auto record = [&](Scheduler& scheduler, RenderManager& manager, Mode mode) {
         const auto start = std::chrono::steady_clock::now();
+        id<MTL4ComputeCommandEncoder> last_compute = nil;
+        id<MTL4RenderCommandEncoder> last_render = nil;
+        u32 compute_encoders = 0;
+        u32 render_encoders = 0;
         for (u32 i = 0; i < Draws; ++i) {
             const RenderArea area{static_cast<u32>(i % 4) * 2,
                                   static_cast<u32>((i / 4) % 4) * 2, 2, 2};
-            if (transform) {
+            auto transform = [&, kernel](EncodingContext& ctx) {
+                auto encoder = ctx.RequireComputeEncoder();
+                if (encoder != last_compute) {
+                    ++compute_encoders;
+                    last_compute = encoder;
+                }
+                [encoder setComputePipelineState:kernel];
+                [encoder dispatchThreads:MTLSizeMake(1, 1, 1)
+                    threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
+                ctx.Retain(kernel);
+            };
+            if (mode == Mode::Alternating) {
                 manager.EndRendering();
-                scheduler.Record([kernel](EncodingContext& ctx) mutable {
-                    auto encoder = ctx.RequireComputeEncoder();
-                    [encoder setComputePipelineState:kernel];
-                    [encoder dispatchThreads:MTLSizeMake(1, 1, 1)
-                        threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
-                    ctx.Retain(kernel);
-                });
+                scheduler.Record(transform);
             }
             RenderPass pass{
                 .color = {.target = {target},
@@ -500,36 +618,46 @@ void BenchmarkDrawAlternation(Instance& instance, id<MTLLibrary> library) {
                 .height = TestSize,
                 .clear_color = MTLClearColorMake(1, 0, 0, 1),
             };
-            manager.BeginRendering(pass);
-            manager.RecordDraw([area, pipeline](EncodingContext& ctx,
-                                                id<MTL4RenderCommandEncoder> encoder) {
+            auto draw = [&, area, pipeline](EncodingContext& ctx,
+                                           id<MTL4RenderCommandEncoder> encoder) {
+                if (encoder != last_render) {
+                    ++render_encoders;
+                    last_render = encoder;
+                }
                 [encoder setRenderPipelineState:pipeline];
                 [encoder setViewport:MTLViewport{0, 0, TestSize, TestSize, 0, 1}];
                 [encoder setScissorRect:MTLScissorRect{area.x, area.y, area.width, area.height}];
                 ctx.Retain(pipeline);
                 [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-            });
+            };
+            if (mode == Mode::Batched) {
+                std::vector<RenderManager::GeometryWork> geometry;
+                geometry.emplace_back(std::move(transform));
+                manager.RecordDrawWithGeometry(pass, std::move(geometry), std::move(draw));
+            } else {
+                manager.BeginRendering(pass);
+                manager.RecordDraw(std::move(draw));
+            }
         }
         manager.EndRendering();
         assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
-        return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
-            .count();
+        const auto elapsed = std::chrono::duration<double, std::milli>(
+                                 std::chrono::steady_clock::now() - start)
+                                 .count();
+        std::printf("ALTERNATION-BENCH draws=%u render_encoders=%u compute_encoders=%u ms=%.3f\n",
+                    Draws, render_encoders, compute_encoders, elapsed);
+        if (mode == Mode::Alternating) {
+            assert(compute_encoders == Draws && render_encoders == Draws);
+        } else if (mode == Mode::Batched) {
+            assert(compute_encoders == 8 && render_encoders == 8);
+        }
     };
-    {
+    for (auto mode : {Mode::Alternating, Mode::Batched, Mode::DrawsOnly}) {
         Scheduler scheduler(instance.GetContext());
         MemoryAllocator allocator(device, MemoryBudget(32 * 1024 * 1024));
         RenderManager manager(instance, scheduler, allocator);
-        const auto alternating = record(scheduler, manager, true);
+        record(scheduler, manager, mode);
         assert(scheduler.Shutdown(Deadline()));
-        std::printf("ALTERNATION-BENCH draws=%u with_dispatch_ms=%.3f\n", Draws, alternating);
-    }
-    {
-        Scheduler scheduler(instance.GetContext());
-        MemoryAllocator allocator(device, MemoryBudget(32 * 1024 * 1024));
-        RenderManager manager(instance, scheduler, allocator);
-        const auto draws_only = record(scheduler, manager, false);
-        assert(scheduler.Shutdown(Deadline()));
-        std::printf("ALTERNATION-BENCH draws=%u draws_only_ms=%.3f\n", Draws, draws_only);
     }
 }
 
@@ -546,13 +674,26 @@ int main(int argc, char** argv) {
         }
         Instance instance(0, false);
         NSError* error = nil;
-        auto library = [instance.GetDevice() newLibraryWithURL:[NSURL fileURLWithPath:@(argv[1])]
-                                                         error:&error];
+        auto url = [NSURL fileURLWithPath:@(argv[1])];
+        id<MTLLibrary> library;
+        if ([url.pathExtension isEqualToString:@"metal"]) {
+            auto source = [NSString stringWithContentsOfURL:url
+                                                   encoding:NSUTF8StringEncoding
+                                                      error:&error];
+            source = CheckResource(source, "Load native render fixture source", error);
+            auto options = [MTLCompileOptions new];
+            options.languageVersion = MTLLanguageVersion4_0;
+            options.mathMode = MTLMathModeSafe;
+            library = [instance.GetDevice() newLibraryWithSource:source options:options error:&error];
+        } else {
+            library = [instance.GetDevice() newLibraryWithURL:url error:&error];
+        }
         library = CheckResource(library, "Load native render verification library", error);
         MemoryBudget color_budget(8 * 1024 * 1024);
         BenchmarkAreaContinuation(instance, library);
         BenchmarkDrawAlternation(instance, library);
         CheckColor(instance, library, color_budget);
+        CheckBatchedGeometry(instance, library);
         assert(color_budget.GetUsage().physical_used == 0);
         const u32 samples = instance.SupportsSampleCount(4) ? 4 : 2;
         assert(instance.SupportsSampleCount(samples));

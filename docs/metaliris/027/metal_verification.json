@@ -86,7 +86,52 @@
       "evidence_path": "027/runtime.log",
       "status": "PENDING",
       "actual_result": "Exact remaining verification is recorded in progress.json."
+    },
+    {
+      "id": "MTL-027-KNOWN-BUFFER-BACKING",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_descriptor_update_queue.mm",
+        "sha256": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3",
+        "line": 137,
+        "symbol": "Bindings::Synchronize"
+      },
+      "contract": "Immutable descriptor snapshots retain exact native buffer ranges, texture aliases and active stage masks.",
+      "native_mapping": "Declare the known native buffer as its own backing. Keep texture bindings on existing inferred backing resolution.",
+      "expected_result": "Exact Metal buffer and texel readback, descriptor generation and queue behavior. Measure repeated typed bindings and matched gameplay.",
+      "dependency_owner": "027",
+      "command": "Use Phase 027 native descriptor fixture and Phase 023 range/alias fixture",
+      "status": "PASS",
+      "actual_result": "The descriptor queue declares the already-validated native buffer as its own backing. The unchanged scheduler consumes the same range and stages. On M1, the 2,048-read control improved from 1.105 to 0.167 ms. GPU readback, immutable generations and native rendering fixtures passed validation. The retained descriptor-only build preserves all 12 Kirby checkpoint captures.",
+      "evidence_path": "acceptance/current/dec04/resource-metadata/results.json",
+      "reopening": "REOPEN-027-KNOWN-BUFFER-BACKING",
+      "actual_evidence": [
+        "acceptance/current/dec04/resource-metadata/results.json",
+        "acceptance/current/dec04/resource-metadata/typed-fixtures.log",
+        "acceptance/current/dec04/resource-metadata/final-ctest.log",
+        "acceptance/current/dec04/resource-metadata/final-pica.log"
+      ]
+    },
+    {
+      "id": "MTL-027-TYPED-RESOURCE-USES",
+      "reopening": "REOPEN-027-TYPED-RESOURCE-USES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_descriptor_update_queue.mm",
+        "sha256": "0264fbfb48c6cf1b2117f1d3a1c2b98df6258186e4ea990fc73482f98e71cc50",
+        "line": 137,
+        "symbol": "void Synchronize(EncodingContext& context"
+      },
+      "contract": "Immutable descriptor generations and shader resource access",
+      "native_mapping": "Use Metal-typed descriptor resource uses for backing and buffer validation. Preserve inferred resource resolution for generic callers.",
+      "expected_result": "Maintain exact backing ranges, residency, barrier stages and native GPU readback while removing known-resource protocol queries.",
+      "dependency_owner": "027",
+      "status": "PASS",
+      "evidence_path": "acceptance/current/dec06/typed-resource-uses/results.json",
+      "actual_result": "Apple M1 Metal API Validation passed exact immutable descriptor generations, a capacity-one argument table pool and independent GPU readbacks. All 12 composed Kirby frames matched. Median system frame processing fell from 35.03 to 32.96 ms in one run per build.",
+      "actual_evidence": [
+        "acceptance/current/dec06/typed-resource-uses/results.json",
+        "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+      ]
     }
   ],
-  "owner_sha256_after": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3"
+  "owner_sha256_after": "61c512081bab7cdd24e7275f5d4f5d52cb41af5e5b86d9e2748d3eae87f6e732"
 }

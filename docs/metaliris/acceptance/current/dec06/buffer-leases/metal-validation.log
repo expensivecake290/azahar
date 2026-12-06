@@ -1,0 +1,4 @@
+2026-12-06 12:32:07.737 metal-memory-tests[83816:979678] Metal API Validation Enabled
+PASS unified budget concurrency, overflow, rollback and owned VM range validation
+PASS out-of-order range retirement, moved leases and recycled slot isolation
+PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime

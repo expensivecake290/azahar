@@ -43,6 +43,10 @@ PY
 
 mkdir -p "$output/corpus"
 "$output/metal-geometry-tests" generate "$output/corpus"
+if [[ "${3:-}" == runtime ]]; then
+    env MTL_DEBUG_LAYER=1 "$output/metal-geometry-tests" run-runtime "$output/corpus"
+    exit
+fi
 for shader in "$output"/corpus/*.metal; do
     xcrun --sdk macosx metal -std=metal4.0 -mmacosx-version-min=26.0 -fno-fast-math \
         -fpreserve-invariance "-fmodules-cache-path=$output/modules" -Werror -Wno-unused-variable -Wno-unused-function \

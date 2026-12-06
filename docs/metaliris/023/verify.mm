@@ -182,6 +182,99 @@ void CheckFailures(id<MTLDevice> native) {
   }
 }
 
+void CheckReadHistory(id<MTLDevice> native) {
+  constexpr u32 range_size = 64;
+  constexpr u32 range_count = 2048;
+  DeviceContext device(native);
+  Scheduler scheduler(device);
+  MemoryAllocator memory(native, MemoryBudget(4 * 1024 * 1024));
+  auto source = memory.AllocateBuffer(range_size * range_count, MemoryPool::Stream);
+  auto result = memory.AllocateBuffer(range_size * 3, MemoryPool::Readback);
+  {
+    const auto map = source.MapWrite({0, source.Size()});
+    std::ranges::fill(map.Bytes(), std::byte{0x52});
+  }
+  scheduler.Record([input = source.AcquireGPUAccess({0, source.Size()}, BufferAccess::ReadWrite),
+                    output = result.AcquireGPUAccess({0, result.Size()}, BufferAccess::Write)](
+                       EncodingContext& ctx) mutable {
+    auto compute = ctx.RequireComputeEncoder();
+    const auto src = input.GetBuffer();
+    const auto dst = output.GetBuffer();
+    const auto start = std::chrono::steady_clock::now();
+    for (u32 i = 0; i < range_count; ++i) {
+      const ResourceUse read{src, BufferAccess::Read, MTLStageBlit,
+                             {range_size * i, range_size}};
+      ctx.Synchronize(compute, {&read, 1});
+    }
+    const auto duration = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - start);
+    std::printf("Read history %u independent ranges: %.3f ms\n", range_count,
+                duration.count());
+
+    const ResourceUse invalid{src, BufferAccess::Read, MTLStageBlit,
+                              {src.length, 1}};
+    assert(Throws<std::out_of_range>(
+        [&] { ctx.Synchronize(compute, {&invalid, 1}); }));
+    const auto invalid_typed =
+        ResourceUse::ForBuffer(src, BufferAccess::Read, MTLStageBlit, invalid.range);
+    assert(Throws<std::out_of_range>(
+        [&] { ctx.Synchronize(compute, {&invalid_typed, 1}); }));
+
+    constexpr auto format = MTLPixelFormatR32Uint;
+    const auto device = src.device;
+    const auto row_bytes = [device minimumTextureBufferAlignmentForPixelFormat:format];
+    auto descriptor = [MTLTextureDescriptor
+        textureBufferDescriptorWithPixelFormat:format
+                                         width:1
+                               resourceOptions:MTLResourceStorageModeShared |
+                                               MTLResourceHazardTrackingModeUntracked
+                                         usage:MTLTextureUsageShaderRead];
+    const auto view = [src newTextureWithDescriptor:descriptor offset:0 bytesPerRow:row_bytes];
+    assert(view && view.buffer == src);
+    // An inferred texture-buffer alias describes the whole allocation. Supplying a
+    // backing explicitly preserves the caller's byte range, even after an implicit bind.
+    const ResourceUse implicit{view, BufferAccess::Read, MTLStageBlit, invalid.range};
+    const auto typed_view = ResourceUse::ForTexture(view, BufferAccess::Read, MTLStageBlit);
+    const ResourceUse explicit_range{view, BufferAccess::Read, MTLStageBlit, {0, 4}, src};
+    const ResourceUse invalid_alias{view, BufferAccess::Read, MTLStageBlit, invalid.range, src};
+    ctx.Synchronize(compute, {&implicit, 1});
+    ctx.Synchronize(compute, {&typed_view, 1});
+    ctx.Synchronize(compute, {&explicit_range, 1});
+    assert(Throws<std::out_of_range>(
+        [&] { ctx.Synchronize(compute, {&invalid_alias, 1}); }));
+    ctx.Synchronize(compute, {&implicit, 1});
+    std::puts("PASS repeated buffer bounds and explicit versus inferred texture-buffer aliases");
+
+    const auto copy = [&](u32 from, u32 to) {
+      const std::array uses{
+          ResourceUse{src, BufferAccess::Read, MTLStageBlit, {from, range_size}},
+          ResourceUse{dst, BufferAccess::Write, MTLStageBlit, {to, range_size}},
+      };
+      ctx.Synchronize(compute, uses);
+      [compute copyFromBuffer:src sourceOffset:from
+                     toBuffer:dst destinationOffset:to size:range_size];
+    };
+    copy(0, 0);
+    ctx.EndComputePass();
+    compute = ctx.RequireComputeEncoder();
+    const ResourceUse overwrite{src, BufferAccess::Write, MTLStageBlit, {0, range_size}};
+    ctx.Synchronize(compute, {&overwrite, 1});
+    [compute fillBuffer:src range:NSMakeRange(0, range_size) value:0xA7];
+    copy(0, range_size);
+    copy(range_size * (range_count - 1), range_size * 2);
+    ctx.Retain(std::move(input));
+    ctx.Retain(std::move(output));
+  });
+  assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
+  const auto map = result.MapRead({0, result.Size()});
+  constexpr std::array expected{std::byte{0x52}, std::byte{0xA7}, std::byte{0x52}};
+  for (u32 i = 0; i < expected.size(); ++i) {
+    assert(std::ranges::all_of(map.Bytes().subspan(i * range_size, range_size),
+                               [&](std::byte value) { return value == expected[i]; }));
+  }
+  assert(scheduler.Shutdown(Deadline()));
+}
+
 } // Anonymous namespace
 
 int main() {
@@ -197,6 +290,7 @@ int main() {
     CheckScheduling(native);
     CheckVisibility(native, 1);
     CheckVisibility(native, 2);
+    CheckReadHistory(native);
     CheckFailures(native);
     std::puts("PASS scheduler FIFO, hazards, capacity-one retirement, "
               "visibility, checkpoints, "

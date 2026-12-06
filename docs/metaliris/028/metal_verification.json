@@ -103,7 +103,30 @@
       "evidence_path": "028/reopen-033.log",
       "status": "PENDING",
       "actual_result": "Native same-sample copy and readback compiled as MSL4, linked and passed PICA regression. GPU samples remain unverified."
+    },
+    {
+      "id": "MTL-028-INDEPENDENT-GEOMETRY-BATCHES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_render_manager.h",
+        "sha256": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee",
+        "line": 1,
+        "symbol": "mtl_render_manager"
+      },
+      "contract": "Preserve guest primitive, attachment and resource visibility ordering while removing per-draw encoder breaks for independent geometry.",
+      "native_mapping": "Declare move-only native geometry preparation and draw work with explicit independence, ordering, lifecycle and drain contracts.",
+      "expected_result": "Exact pixels and encoder identity across compatible draws. Real splits remain at dependencies and submission.",
+      "dependency_owner": "028",
+      "command": "zsh docs/metaliris/028/verify.sh <native-build-dir> <scratch-dir>",
+      "evidence_path": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+      "status": "PASS",
+      "actual_result": "Move-only native ARC consumer, render-area arithmetic and pass continuation contracts passed. The physical M1 fixture consumed the new callbacks, retained encoder identities and drained at copy and submission.",
+      "reopening": "REOPEN-028-INDEPENDENT-GEOMETRY-BATCHES",
+      "actual_evidence": [
+        "acceptance/current/dec03/render-contract.log",
+        "acceptance/current/dec03/encoder-fixtures.log",
+        "acceptance/current/dec03/encoder-batching.json"
+      ]
     }
   ],
-  "owner_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee"
+  "owner_sha256_after": "92c586b3e8deb7366fe918d51ba94cc97715c859d9b7c2dfc52ae25ccba6d0ba"
 }

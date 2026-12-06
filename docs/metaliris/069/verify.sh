@@ -35,10 +35,14 @@ compile_check = command.copy()
 compile_check[compile_check.index("-c") + 1] = str(owner)
 compile_check[compile_check.index("-o") + 1] = str(output / "cache.o")
 run(compile_check + ["-MD", "-MF", str(output / "cache.d")])
-command[command.index("-c") + 1] = str(here.parent / "068/verify.mm")
-command[command.index("-o") + 1] = str(fixture_object)
-run(command + ["-UNDEBUG", "-DMETALIRIS_USE_PRODUCTION_CACHE", "-MD", "-MF",
-               str(output / "consumer.d")])
+spec = importlib.util.spec_from_file_location("phase007", here.parent / "007/verify.py")
+phase007 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(phase007)
+fixture_command = phase007.without_cmake_pch(command)
+fixture_command[fixture_command.index("-c") + 1] = str(here.parent / "068/verify.mm")
+fixture_command[fixture_command.index("-o") + 1] = str(fixture_object)
+run(fixture_command + ["-UNDEBUG", "-DMETALIRIS_USE_PRODUCTION_CACHE", "-MD", "-MF",
+                       str(output / "consumer.d")])
 
 native = build / "src/video_core/libvideo_core.a"
 symbols = subprocess.check_output(["xcrun", "nm", "-gUj", str(output / "cache.o")],
@@ -53,9 +57,6 @@ members = subprocess.check_output(["ar", "-t", str(native)], text=True)
 assert members.splitlines().count("mtl_rasterizer_cache.mm.o") == 1
 assert all("vk_" not in entry for entry in members.splitlines())
 
-spec = importlib.util.spec_from_file_location("phase007", here.parent / "007/verify.py")
-phase007 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(phase007)
 link = phase007.link_command(build, [fixture_object], output / "metal-rasterizer-cache-tests")
 run(link)
 print("PASS 12 native shared cache entry points, single CMake archive owner and real consumer link")

@@ -95,6 +95,42 @@ void CheckHostRange() {
     assert(munmap(addr, 2 * page) == 0);
 }
 
+void CheckRangeSlotReuse(const MemoryAllocator& allocator) {
+    const auto buffer = allocator.AllocateBuffer(4096, MemoryPool::Stream);
+    std::array<std::optional<MemoryAllocator::GPUBufferAccess>, 64> leases;
+    for (std::size_t i = 0; i < leases.size(); ++i) {
+        leases[i].emplace(buffer.AcquireGPUAccess({i * 32, 16}, BufferAccess::Read));
+    }
+    for (std::size_t i = 1; i < leases.size(); i += 2) {
+        leases[i].reset();
+    }
+    for (std::size_t i = 1; i < leases.size(); i += 2) {
+        const auto offset = i * 32;
+        {
+            const auto mapping = buffer.MapWrite({offset, 16});
+            Reject<std::logic_error>(
+                [&] { (void)buffer.AcquireGPUAccess({offset + 15, 2}, BufferAccess::Read); });
+            Reject<std::logic_error>([&] { (void)buffer.MapRead({offset, 16}); });
+            const auto adjacent = buffer.AcquireGPUAccess({offset + 16, 16}, BufferAccess::Write);
+            assert(adjacent.GetBuffer());
+        }
+        leases[i].emplace(buffer.AcquireGPUAccess({offset, 16}, BufferAccess::Write));
+    }
+    for (std::size_t i = 0; i < leases.size(); i += 2) {
+        const auto offset = i * 32;
+        const auto mapping = buffer.MapRead({offset, 16});
+        assert(mapping.Bytes().size() == 16);
+        Reject<std::logic_error>([&] { (void)buffer.MapWrite({offset, 1}); });
+        Reject<std::logic_error>([&] { (void)buffer.MapRead({offset + 32, 16}); });
+    }
+    auto retained = std::move(leases.back());
+    leases.back().reset();
+    Reject<std::logic_error>([&] { (void)buffer.MapRead({63 * 32, 16}); });
+    retained.reset();
+    assert(buffer.MapRead({63 * 32, 16}).Bytes().size() == 16);
+    std::puts("PASS out-of-order range retirement, moved leases and recycled slot isolation");
+}
+
 void CheckDevice(id<MTLDevice> device) {
     const auto page = Common::GetPageSize();
     const auto cap = 32 * page;
@@ -120,6 +156,7 @@ void CheckDevice(id<MTLDevice> device) {
         Reject<std::out_of_range>([&] { (void)buffer.MapWrite({page, 1}); });
     }
     assert(budget.GetUsage().physical_used == 0);
+    CheckRangeSlotReuse(allocator);
     {
         const auto buffer = allocator.AllocateBuffer(page, MemoryPool::Transient,
                                                      MTLStorageModePrivate);
@@ -149,6 +186,32 @@ void CheckDevice(id<MTLDevice> device) {
                budget.GetUsage().logical_used[2] == page);
     }
     assert(imported_memory.expired() && budget.GetUsage().logical_used[2] == 0);
+
+    {
+        id<MTLBuffer> first = nil;
+        id<MTLBuffer> second = nil;
+        {
+            const auto active = [&] {
+                const auto upload = allocator.AllocateBuffer(page, MemoryPool::Transient);
+                return upload.AcquireGPUAccess({0, page}, BufferAccess::Read);
+            }();
+            first = active.GetBuffer();
+            const auto concurrent = allocator.AllocateBuffer(page, MemoryPool::Transient);
+            const auto other = concurrent.AcquireGPUAccess({0, page}, BufferAccess::Read);
+            second = other.GetBuffer();
+            assert(first != second);
+        }
+        const auto reused = allocator.AllocateBuffer(page, MemoryPool::Transient);
+        const auto active = reused.AcquireGPUAccess({0, page}, BufferAccess::Read);
+        assert(active.GetBuffer() == first || active.GetBuffer() == second);
+        Reject<std::logic_error>([&] { (void)reused.MapWrite({0, 1}); });
+
+        const auto scratch =
+            allocator.AllocateBuffer(page, MemoryPool::Transient, MTLStorageModePrivate);
+        const auto scratch_use = scratch.AcquireGPUAccess({0, page}, BufferAccess::Write);
+        assert(scratch_use.GetBuffer().storageMode == MTLStorageModePrivate);
+        assert(scratch_use.GetBuffer() != first && scratch_use.GetBuffer() != second);
+    }
 
     MemoryBudget tight_budget(cached_bytes);
     {

@@ -1,0 +1,8 @@
+BUILD records=580 elapsed=174.359 ms
+PROGRESS records=100/580 elapsed=11492.204 ms
+PROGRESS records=200/580 elapsed=22810.934 ms
+PROGRESS records=300/580 elapsed=35084.107 ms
+PROGRESS records=400/580 elapsed=49777.787 ms
+PROGRESS records=500/580 elapsed=69635.409 ms
+PROGRESS records=580/580 elapsed=80452.186 ms
+RESULT total_ms=80454.442 build_ms=80280.083 save_ms=0.001 records=580 failed=0 canceled=0 status=0 save_status=3

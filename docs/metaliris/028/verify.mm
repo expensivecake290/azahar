@@ -35,6 +35,18 @@ void CheckConsumer(RenderManager &manager, id<MTLTexture> target,
       });
   manager.EndRendering();
 }
+
+void CheckGeometryConsumer(RenderManager& manager, const RenderPass& pass) {
+    std::vector<RenderManager::GeometryWork> preparations;
+    preparations.emplace_back([lease = std::make_unique<u32>(1)](EncodingContext&) {
+        assert(*lease == 1);
+    });
+    manager.RecordDrawWithGeometry(
+        pass, std::move(preparations),
+        [lease = std::make_unique<u32>(2)](EncodingContext&, id<MTL4RenderCommandEncoder>) {
+            assert(*lease == 2);
+        });
+}
 #else
 int main() {
   constexpr auto max = std::numeric_limits<u32>::max();

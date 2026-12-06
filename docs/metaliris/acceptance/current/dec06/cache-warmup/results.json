@@ -1,0 +1,148 @@
+{
+  "revision": "Metaliris Native Metal 4 Engineering Master — Corrected Revision 12",
+  "phase": "062",
+  "reopening": "REOPEN-062-BOUNDED-CACHE-WARMUP",
+  "head": "750b1e0802c1e01e2dc3afb74a5ceeff7f7473b0",
+  "owner": "src/video_core/renderer_metal/mtl_pipeline_cache.mm",
+  "owner_before_sha256": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
+  "owner_after_sha256": "6aafec0d10da38b9cbab9739b08bb4cf087951c634fcd0c3f7462716971f52c6",
+  "platform": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "sdk": "macOS 27.0",
+    "configuration": "arm64 Release",
+    "metal": true,
+    "vulkan": false
+  },
+  "shader_cache": {
+    "title": "Kirby: Planet Robobot",
+    "title_id": "0004000000183600",
+    "cold_recipe_method": "Copy zero-based indexes 2 + 7n for n in [0, 63] from 580 decoded title records into an empty per-run cache directory with no native archives. Append an equivalent, distinct unused kernel to each run’s source to separate host compiler cache identities. Run two configured pipeline workers with async shaders enabled and swap build order for the repeat.",
+    "timing_scope": "Warmup read and build only. archive save is timed separately. The first unpaired launch had uncontrolled host cache state and is not used for the speedup estimate.",
+    "runs": {
+      "cold-before": {
+        "total_ms": 14909.635,
+        "build_ms": 14903.05,
+        "save_ms": 136.116,
+        "records": 64,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 0
+      },
+      "cold-after": {
+        "total_ms": 8810.829,
+        "build_ms": 8803.868,
+        "save_ms": 135.649,
+        "records": 64,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 0
+      },
+      "cold-after-repeat": {
+        "total_ms": 8891.07,
+        "build_ms": 8883.882,
+        "save_ms": 145.623,
+        "records": 64,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 0
+      },
+      "cold-before-repeat": {
+        "total_ms": 14506.732,
+        "build_ms": 14499.593,
+        "save_ms": 134.852,
+        "records": 64,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 0
+      },
+      "before-repeat": {
+        "total_ms": 342.505,
+        "build_ms": 196.377,
+        "save_ms": 0.006,
+        "records": 580,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 3
+      },
+      "after-repeat": {
+        "total_ms": 243.654,
+        "build_ms": 160.549,
+        "save_ms": 0.103,
+        "records": 580,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 3
+      },
+      "before": {
+        "total_ms": 80454.442,
+        "build_ms": 80280.083,
+        "save_ms": 0.001,
+        "records": 580,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 3
+      },
+      "after": {
+        "total_ms": 355.414,
+        "build_ms": 188.133,
+        "save_ms": 0.168,
+        "records": 580,
+        "failed": 0,
+        "canceled": 0,
+        "status": 0,
+        "save_status": 3
+      }
+    }
+  },
+  "kirby_replay": {
+    "settings": "Patched Plains Stage 1, same slot 1 state, 4× internal scale, async shaders and VSync enabled, MetalFX Spatial off, 1280×509 composed output",
+    "exact_bgra_frames": 12,
+    "frame_sha256": {
+      "frame-120-1280x509-p5120.bgra": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+      "frame-124-1280x509-p5120.bgra": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+      "frame-128-1280x509-p5120.bgra": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+      "frame-132-1280x509-p5120.bgra": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+      "frame-136-1280x509-p5120.bgra": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+      "frame-140-1280x509-p5120.bgra": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+      "frame-144-1280x509-p5120.bgra": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+      "frame-148-1280x509-p5120.bgra": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+      "frame-152-1280x509-p5120.bgra": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+      "frame-156-1280x509-p5120.bgra": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+      "frame-160-1280x509-p5120.bgra": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+      "frame-164-1280x509-p5120.bgra": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1"
+    },
+    "frame_timing_scope": "System frame times from separate desktop sessions, rows 201–500 in each CSV, inclusive. Compare for context only.",
+    "before": {
+      "source_sample_count": 546,
+      "source_sha256": "04c86e4384e480f6a49736ace669cde10dec9a76ad5f411be6102accf31c4d13",
+      "mean_ms": 33.247451,
+      "p50_ms": 32.63105,
+      "p95_ms": 40.9758,
+      "p99_ms": 62.489213999999954
+    },
+    "after": {
+      "source_sample_count": 990,
+      "source_sha256": "4d6ebe273ce3b1ea460c291ca64daecab65a21f8702850fc2e4b12e4ef5aea19",
+      "mean_ms": 34.0319,
+      "p50_ms": 33.34805,
+      "p95_ms": 46.97614,
+      "p99_ms": 56.467956999999956
+    }
+  },
+  "verification": {
+    "ctest_passed": 66,
+    "ctest_skipped_audio_firmware": 5,
+    "pica200_cases": 50,
+    "pica200_assertions": 809,
+    "native_fixture": "Passed on physical M1 with Metal API Validation. Includes cold compilation, archive save and replay, and draw readback.",
+    "offline_msl_compilation": "Unavailable because the Xcode Metal Toolchain component is missing."
+  }
+}

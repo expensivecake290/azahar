@@ -13,6 +13,7 @@
 #include <limits>
 #include <unordered_map>
 #include <vector>
+#include <boost/container/small_vector.hpp>
 #include "common/microprofile.h"
 #include "common/thread.h"
 #include "video_core/renderer_metal/mtl_scheduler.h"
@@ -61,7 +62,6 @@ NSError* DescribeException(SubmissionStage stage, std::exception_ptr error) {
 }
 
 struct TrackedUse {
-    id<MTLResource> identity;
     id<MTLResource> resource;
     BufferRange range;
     BufferAccess access;
@@ -70,13 +70,55 @@ struct TrackedUse {
     u64 pass;
     QueueType queue;
 };
-using ResourceHistory = std::unordered_map<const void*, std::vector<TrackedUse>>;
+
+bool SameUse(const TrackedUse& a, const TrackedUse& b) {
+    return a.resource == b.resource && a.tick == b.tick && a.pass == b.pass &&
+           a.range.offset == b.range.offset && a.range.length == b.range.length &&
+           a.access == b.access;
+}
+
+struct BackingHistory {
+    id<MTLResource> backing;
+    std::vector<TrackedUse> reads;
+    std::vector<TrackedUse> writes;
+
+    void Record(TrackedUse use) {
+        if (use.access == BufferAccess::Read) {
+            // Exact adjacent reads share one record. Keep older ranges for a later write
+            // without walking the stream's read history on every binding.
+            if (!reads.empty() && SameUse(reads.back(), use)) {
+                reads.back().stages |= use.stages;
+            } else {
+                reads.push_back(std::move(use));
+            }
+        } else {
+            const auto match = std::ranges::find_if(writes.rbegin(), writes.rend(),
+                                                   [&](const auto& prior) {
+                                                       return SameUse(prior, use);
+                                                   });
+            if (match == writes.rend()) {
+                writes.push_back(std::move(use));
+            } else {
+                match->stages |= use.stages;
+            }
+        }
+    }
+
+    bool Retire(u64 tick) {
+        const auto retired = [tick](const TrackedUse& use) { return use.tick <= tick; };
+        std::erase_if(reads, retired);
+        std::erase_if(writes, retired);
+        return reads.empty() && writes.empty();
+    }
+};
+using ResourceHistory = std::unordered_map<const void*, BackingHistory>;
 
 id<MTLResource> GetBacking(const ResourceUse& use) {
     if (use.backing) {
         return use.backing;
     }
-    if (![use.resource conformsToProtocol:@protocol(MTLTexture)]) {
+    if (use.kind != ResourceUse::Kind::Texture &&
+        ![use.resource conformsToProtocol:@protocol(MTLTexture)]) {
         return use.resource;
     }
     id<MTLTexture> texture = static_cast<id<MTLTexture>>(use.resource);
@@ -224,10 +266,14 @@ ResourcePool& EncodingContext::GetResourcePool() const noexcept {
 }
 
 void EncodingContext::MakeResident(id<MTLResource> resource) {
+    const void* identity = (__bridge const void*)resource;
+    if (impl->residency.contains(identity)) {
+        return;
+    }
     if (!resource || resource.device != GetCommandBuffer().device) {
         throw std::invalid_argument("Metal residency requires a same-device resource");
     }
-    impl->residency.try_emplace((__bridge const void*)resource, resource);
+    impl->residency.try_emplace(identity, resource);
 }
 
 id<MTL4ComputeCommandEncoder> EncodingContext::RequireComputeEncoder() {
@@ -258,8 +304,8 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
     if (impl->compute && encoder != (id<MTL4CommandEncoder>)impl->compute) {
         EndComputePass();
     }
-    if (!encoder || encoder.commandBuffer != GetCommandBuffer() ||
-        (impl->active && impl->active != encoder)) {
+    if (!encoder || (impl->active ? impl->active != encoder
+                                  : encoder.commandBuffer != GetCommandBuffer())) {
         throw std::logic_error("Metal synchronization requires the current submission encoder");
     }
     if (!impl->active) {
@@ -282,8 +328,11 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
     };
     Barrier within_pass;
     Barrier across_passes;
-    std::vector<TrackedUse> current;
-    current.reserve(uses.size());
+    struct PendingUse {
+        BackingHistory* history;
+        TrackedUse use;
+    };
+    boost::container::small_vector<PendingUse, 16> current;
     for (const auto& use : uses) {
         if (!use.resource || use.stages == 0 || use.stages == MTLStageAll) {
             throw std::invalid_argument("Metal resource use requires a resource and stages");
@@ -294,27 +343,38 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
         }
         MakeResident(use.resource);
         id<MTLResource> backing = GetBacking(use);
-        MakeResident(backing);
+        if (backing != use.resource) {
+            MakeResident(backing);
+        }
         const auto range = backing != use.resource && !use.backing ? BufferRange{} : use.range;
-        if (range.length != 0 && [backing conformsToProtocol:@protocol(MTLBuffer)] &&
+        if (range.length != 0 &&
+            (use.kind == ResourceUse::Kind::Buffer ||
+             [backing conformsToProtocol:@protocol(MTLBuffer)]) &&
             !range.Fits(static_cast<id<MTLBuffer>>(backing).length)) {
             throw std::out_of_range("Metal resource access exceeds the backing allocation");
         }
-        auto& previous = impl->history[(__bridge const void*)backing];
-        for (const auto& prior : previous) {
-            if (!ResourceUse::Conflicts(prior.access, prior.range, use.access, range)) {
-                continue;
+        auto& previous =
+            impl->history.try_emplace((__bridge const void*)backing, backing).first->second;
+        const auto check = [&](const std::vector<TrackedUse>& tracked) {
+            for (const auto& prior : tracked) {
+                if (!ResourceUse::Conflicts(prior.access, prior.range, use.access, range)) {
+                    continue;
+                }
+                if (prior.queue != impl->queue) {
+                    impl->cross_queue_tick = std::max(impl->cross_queue_tick, prior.tick);
+                } else if (prior.tick == impl->tick && prior.pass == impl->pass) {
+                    within_pass.Include(prior, use);
+                } else {
+                    across_passes.Include(prior, use);
+                }
             }
-            if (prior.queue != impl->queue) {
-                impl->cross_queue_tick = std::max(impl->cross_queue_tick, prior.tick);
-            } else if (prior.tick == impl->tick && prior.pass == impl->pass) {
-                within_pass.Include(prior, use);
-            } else {
-                across_passes.Include(prior, use);
-            }
+        };
+        check(previous.writes);
+        if (use.access != BufferAccess::Read) {
+            check(previous.reads);
         }
-        current.push_back({backing, use.resource, range, use.access, use.stages, impl->tick,
-                           impl->pass, impl->queue});
+        current.push_back({&previous, {use.resource, range, use.access, use.stages, impl->tick,
+                                      impl->pass, impl->queue}});
     }
 
     if (across_passes.after) {
@@ -328,18 +388,8 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
                          visibilityOptions:within_pass.visibility];
     }
 
-    for (auto& use : current) {
-        auto& previous = impl->history.at((__bridge const void*)use.identity);
-        auto match = std::ranges::find_if(previous, [&](const TrackedUse& item) {
-            return item.resource == use.resource && item.tick == use.tick &&
-                   item.pass == use.pass && item.range.offset == use.range.offset &&
-                   item.range.length == use.range.length && item.access == use.access;
-        });
-        if (match == previous.end()) {
-            previous.push_back(std::move(use));
-        } else {
-            match->stages |= use.stages;
-        }
+    for (auto& [history, use] : current) {
+        history->Record(std::move(use));
     }
 }
 
@@ -478,8 +528,7 @@ struct Scheduler::State {
     void Begin(const Packet& packet, std::stop_token stop) {
         const auto retired = completion->Timeline().RetiredTick();
         for (auto it = history.begin(); it != history.end();) {
-            std::erase_if(it->second, [&](const TrackedUse& use) { return use.tick <= retired; });
-            if (it->second.empty()) {
+            if (it->second.Retire(retired)) {
                 it = history.erase(it);
             } else {
                 ++it;

@@ -40,8 +40,8 @@ using namespace std::chrono_literals;
 }
 @property(nonatomic, weak) id<MTLDevice> device;
 @property(nonatomic) id<MTL4PipelineDataSetSerializer> pipelineDataSetSerializer;
-@property(nonatomic) MTL4PipelineDescriptor* lastRender;
-@property(nonatomic) MTLDepthStencilDescriptor* lastDepth;
+@property(atomic) MTL4PipelineDescriptor* lastRender;
+@property(atomic) MTLDepthStencilDescriptor* lastDepth;
 @property(nonatomic) bool failRender;
 - (void)waitForRender;
 - (void)unblockRender;

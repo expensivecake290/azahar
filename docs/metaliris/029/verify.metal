@@ -36,6 +36,27 @@ fragment float4 distinct_color(uint sample [[sample_id]]) {
 
 kernel void noop_kernel() {}
 
+struct GeometryVertex {
+    float4 position [[position]];
+    float4 color;
+};
+
+vertex GeometryVertex geometry_triangle(uint vid [[vertex_id]], constant float4& color [[buffer(0)]]) {
+    return {float4(vid == 1 ? 3.0f : -1.0f, vid == 2 ? 3.0f : -1.0f, 0.0f, 1.0f), color};
+}
+
+fragment float4 geometry_color(GeometryVertex in [[stage_in]]) {
+    return in.color;
+}
+
+kernel void geometry_blue(device float4& output [[buffer(0)]]) {
+    output = float4(0, 0, 1, 0.5);
+}
+
+kernel void geometry_red(device float4& output [[buffer(0)]]) {
+    output = float4(1, 0, 0, 0.5);
+}
+
 kernel void read_samples(texture2d_ms<float, access::read> texture [[texture(0)]],
                          device uint* values [[buffer(0)]], uint sample [[thread_position_in_grid]]) {
     values[sample] = uint(round(texture.read(uint2(4), sample).r * 255.0f));

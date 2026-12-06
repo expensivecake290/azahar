@@ -1,0 +1,5 @@
+(kernel) Failed to query kext info (MAC policy error 0x1).
+Failed to read loaded kext info from kernel - (libkern/kext) internal error.
+Assertion failed: (_coreForNextRun != core), function -[XRAugmentationManager resetAnalysisCoreForPreflight:], file XRAugmentationManager.m, line 90.
+
+Exit status: 134

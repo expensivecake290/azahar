@@ -1624,7 +1624,7 @@
         "013",
         "016"
       ],
-      "source_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608",
+      "source_sha256_after": "a39889ee15bfcaf308342cd3aeb0cc21aadeb30e3f0b13a2d74a1fdd126fad23",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [],
@@ -1643,6 +1643,30 @@
             "acceptance/current/hardware/029.log"
           ],
           "source_sha256_after": "9ac32cdb088ba22251727096c27ec23c2f6782c4c1355c6b87cce6a7be933608"
+        },
+        {
+          "id": "REOPEN-017-BUFFER-RANGE-LIFETIME",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "reason": "Apple M1 Time Profiler sampled shared-buffer acquisition and completion-path range retirement. Admission and removal scan all live ranges even when the common GPU-only use needs no CPU collision check.",
+          "source_sha256_before": "df64aa35a2380d00ac8fda9e72fda7dad2012ba55bd66f002b9e11a1e346ace8",
+          "affected_dependents": [
+            "023",
+            "025",
+            "029",
+            "068"
+          ],
+          "targeted_retests": [
+            "Live adjacent and overlapping access, moved leases, out-of-order release and reuse",
+            "Physical M1 allocator and stream upload and readback with Metal API Validation",
+            "Alternating range-lifetime benchmark and matched Kirby replay"
+          ],
+          "evidence": "acceptance/current/dec06/buffer-leases/results.json",
+          "source_sha256_after": "a39889ee15bfcaf308342cd3aeb0cc21aadeb30e3f0b13a2d74a1fdd126fad23",
+          "actual_result": "Apple M1 Metal API Validation passed overlap, out-of-order release, moved leases, slot reuse and zero-copy lifetime. In the isolated 2,048-lease run, median no-CPU-map acquisition fell from 2.61 ms to 0.026 ms and retirement from 0.963 ms to 0.021 ms. All 12 Kirby frames matched. The baseline quit without exporting gameplay timings.",
+          "actual_evidence": [
+            "acceptance/current/dec06/buffer-leases/results.json",
+            "acceptance/current/dec06/buffer-leases/metal-validation.log"
+          ]
         }
       ],
       "verification_updates": [
@@ -2011,7 +2035,7 @@
         "021",
         "023"
       ],
-      "source_sha256_after": "d9ebf7424af2d76c6a0ebec3ac79d58fc2a22da93084c19e054fccd9e52d1bba",
+      "source_sha256_after": "8bbfc7fd31963c2db4a0a7661ea3c64fc121ba4b3a2eef73b829d98cde126324",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
@@ -2075,6 +2099,31 @@
             "023/reopen-026-build.log"
           ],
           "source_sha256_after": "d9ebf7424af2d76c6a0ebec3ac79d58fc2a22da93084c19e054fccd9e52d1bba"
+        },
+        {
+          "id": "REOPEN-022-TYPED-RESOURCE-USES",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "reason": "Metal System Trace captured 649 worker samples under Objective-C protocol checks during resource synchronization. Typed descriptor slots already carry the Metal buffer or texture interface.",
+          "source_sha256_before": "1db8d6b9a969e9e63c5834ca5a5cf570eceea880862ade95dcca6d3e1823cf1e",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "affected_dependents": [
+            "023",
+            "027",
+            "029",
+            "068"
+          ],
+          "targeted_retests": [
+            "Typed and inferred aliases, typed buffer bounds, and stage-scoped readback on the native Metal 4 device",
+            "Exact immutable descriptor generations and pooled or transient native argument tables with Metal API Validation",
+            "Matched Kirby 4× replay and isolated scheduler encoding comparison"
+          ],
+          "evidence": "acceptance/current/dec06/typed-resource-uses/results.json",
+          "source_sha256_after": "8bbfc7fd31963c2db4a0a7661ea3c64fc121ba4b3a2eef73b829d98cde126324",
+          "actual_result": "The native Objective-C++ scheduler consumer compiles and links. Native fixtures verify typed and inferred aliases and range bounds.",
+          "actual_evidence": [
+            "acceptance/current/dec06/typed-resource-uses/results.json",
+            "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+          ]
         }
       ]
     },
@@ -2097,7 +2146,7 @@
         "021",
         "022"
       ],
-      "source_sha256_after": "bc005db6fbe2b972a12c5d3a08a41be31a8e23a11130394d24475063a08f7204",
+      "source_sha256_after": "95cfe7a836303d68e0fd491c725dd71d9211d23ead1f9545071c06f355318a0d",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
@@ -2136,6 +2185,92 @@
             "023/reopen-026-build.log"
           ],
           "source_sha256_after": "bc005db6fbe2b972a12c5d3a08a41be31a8e23a11130394d24475063a08f7204"
+        },
+        {
+          "id": "REOPEN-023-READ-HAZARD-HISTORY",
+          "status": "PASS",
+          "reason": "The 4× Kirby M1 trace spends 2290 of 4428 MetalWorker samples in native synchronization. Uniform and streamed buffers accumulate distinct read ranges and the existing lookup scans read history for every read.",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "source_sha256_before": "d80caee3591c2964df9ba22af257b6fd9e1bfceaa3ebfe481d73105c30bb79d8",
+          "affected_dependents": [
+            "026",
+            "028",
+            "029",
+            "068",
+            "069",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Previous throughput samples do not verify the revised hazard tracking."
+          ],
+          "targeted_retests": [
+            "Phase 023 Metal 4 hazard and lifecycle fixture",
+            "Independent read ranges followed by write and exact capture",
+            "Real 4× checkpoint performance and byte comparison"
+          ],
+          "source_sha256_after": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+          "actual_evidence": [
+            "acceptance/current/dec03/hazard-history/results.json",
+            "acceptance/current/dec03/hazard-history/ctest.log",
+            "acceptance/current/dec03/hazard-history/metal-validation.log",
+            "acceptance/current/dec03/hazard-history/metal-validation-errors.log"
+          ],
+          "actual_result": "Both schedulers passed exact overwrite readback. Native geometry batching and shared rasterizer cache dependents passed Metal API Validation. Twelve 4× replay frames were byte-identical. Median frame time was 32.176 vs 32.274 ms."
+        },
+        {
+          "id": "REOPEN-023-RESOURCE-METADATA",
+          "status": "FAILED",
+          "reason": "The existing Kirby 4× M1 trace attributes 649 of 4,427 MetalWorker samples to Objective-C protocol checks beneath EncodingContext::Synchronize. The pre-change scheduler resolves backing identity and rechecks buffer kind for repeated bindings in the same submission.",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "source_sha256_before": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+          "affected_dependents": [
+            "026",
+            "028",
+            "029",
+            "068",
+            "069",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Prior timings do not verify the revised residency lookup."
+          ],
+          "targeted_retests": [
+            "Native scheduler range/alias and residency fixture with Metal API Validation",
+            "Matched Metal 4 checkpoint captures and frame-time comparison",
+            "Native CTest and PICA200 regression"
+          ],
+          "actual_result": "Discarded only the scheduler cache trial. The 2,048-read native fixture improved from 1.100 to 0.088 ms and Kirby frames matched. Kirby 4× p95 increased from 40.08 ms to 41.58 ms and 51.90 ms in the two optimized runs. The earlier scheduler was retained byte-for-byte.",
+          "actual_evidence": [
+            "acceptance/current/dec04/resource-metadata/results.json",
+            "acceptance/current/dec04/resource-metadata/native-fixtures.log"
+          ],
+          "source_sha256_after": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+          "discarded_trial_sha256": "8b36886b61d32637b64636d4ee5bd3ddfe65178ae1ceb68d4be6f088b3185c18"
+        },
+        {
+          "id": "REOPEN-023-TYPED-RESOURCE-USES",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "reason": "Metal System Trace captured 649 worker samples under Objective-C protocol checks during resource synchronization. Typed descriptor slots already carry the Metal buffer or texture interface.",
+          "source_sha256_before": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "affected_dependents": [
+            "022",
+            "027",
+            "029",
+            "068"
+          ],
+          "targeted_retests": [
+            "Typed and inferred aliases, typed buffer bounds, and stage-scoped readback on the native Metal 4 device",
+            "Exact immutable descriptor generations and pooled or transient native argument tables with Metal API Validation",
+            "Matched Kirby 4× replay and isolated scheduler encoding comparison"
+          ],
+          "evidence": "acceptance/current/dec06/typed-resource-uses/results.json",
+          "source_sha256_after": "95cfe7a836303d68e0fd491c725dd71d9211d23ead1f9545071c06f355318a0d",
+          "actual_result": "Apple M1 Metal API Validation passed scoped ranges, aliased resources, FIFO, cross-queue GPU visibility and retirement. Mixed-resource synchronization fell from 0.642 to 0.299 ms per 1,024 calls across 16 alternating runs per route.",
+          "actual_evidence": [
+            "acceptance/current/dec06/typed-resource-uses/results.json",
+            "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+          ]
         }
       ],
       "verification_updates": [
@@ -2401,7 +2536,7 @@
         "023",
         "026"
       ],
-      "source_sha256_after": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3",
+      "source_sha256_after": "61c512081bab7cdd24e7275f5d4f5d52cb41af5e5b86d9e2748d3eae87f6e732",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
@@ -2449,6 +2584,53 @@
           ],
           "actual_result": "Phase-local native fixture passed on Apple M1 under Metal API Validation. PASS exact immutable descriptor generations, native table fallback and device identity"
         }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-027-KNOWN-BUFFER-BACKING",
+          "status": "PASS",
+          "reason": "The descriptor queue has already validated the native buffer type and exact range when writing each slot. Repeated texture protocol checks for those known buffer uses appear in the native worker trace.",
+          "source_sha256_before": "5eb2ba27a8e52afce970564c4c588693b53916926e05b22fe3819f2ef861d9d3",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "targeted_retests": [
+            "Phase 027 exact GPU descriptor readback and stale generation rejection",
+            "Phase 023 explicit and inferred alias/range control and CPU timing",
+            "Matched 4× Kirby checkpoint and frame-time comparison"
+          ],
+          "actual_result": "The descriptor queue declares the already-validated native buffer as its own backing. The unchanged scheduler consumes the same range and stages. On M1, the 2,048-read control improved from 1.105 to 0.167 ms. GPU readback, immutable generations and native rendering fixtures passed validation. The retained descriptor-only build preserves all 12 Kirby checkpoint captures.",
+          "actual_evidence": [
+            "acceptance/current/dec04/resource-metadata/results.json",
+            "acceptance/current/dec04/resource-metadata/typed-fixtures.log",
+            "acceptance/current/dec04/resource-metadata/final-ctest.log",
+            "acceptance/current/dec04/resource-metadata/final-pica.log"
+          ],
+          "source_sha256_after": "0264fbfb48c6cf1b2117f1d3a1c2b98df6258186e4ea990fc73482f98e71cc50"
+        },
+        {
+          "id": "REOPEN-027-TYPED-RESOURCE-USES",
+          "status": "CORRECTED_SCOPED_RETEST_PASS",
+          "reason": "Metal System Trace captured 649 worker samples under Objective-C protocol checks during resource synchronization. Typed descriptor slots already carry the Metal buffer or texture interface.",
+          "source_sha256_before": "0264fbfb48c6cf1b2117f1d3a1c2b98df6258186e4ea990fc73482f98e71cc50",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "affected_dependents": [
+            "022",
+            "023",
+            "029",
+            "068"
+          ],
+          "targeted_retests": [
+            "Typed and inferred aliases, typed buffer bounds, and stage-scoped readback on the native Metal 4 device",
+            "Exact immutable descriptor generations and pooled or transient native argument tables with Metal API Validation",
+            "Matched Kirby 4× replay and isolated scheduler encoding comparison"
+          ],
+          "evidence": "acceptance/current/dec06/typed-resource-uses/results.json",
+          "source_sha256_after": "61c512081bab7cdd24e7275f5d4f5d52cb41af5e5b86d9e2748d3eae87f6e732",
+          "actual_result": "Apple M1 Metal API Validation passed exact immutable descriptor generations, a capacity-one argument table pool and independent GPU readbacks. All 12 composed Kirby frames matched. Median system frame processing fell from 35.03 to 32.96 ms in one run per build.",
+          "actual_evidence": [
+            "acceptance/current/dec06/typed-resource-uses/results.json",
+            "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+          ]
+        }
       ]
     },
     {
@@ -2471,7 +2653,7 @@
         "066",
         "068"
       ],
-      "source_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee",
+      "source_sha256_after": "92c586b3e8deb7366fe918d51ba94cc97715c859d9b7c2dfc52ae25ccba6d0ba",
       "owned_implementation_complete": true,
       "interface_version": 4,
       "pending_tests": [
@@ -2562,6 +2744,34 @@
             "029/runtime.log"
           ],
           "source_sha256_after": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee"
+        },
+        {
+          "id": "REOPEN-028-INDEPENDENT-GEOMETRY-BATCHES",
+          "status": "PASS",
+          "reason": "A matched Apple M1 Kirby Stage 1 checkpoint sampled 227 render and 222 compute encoders per frame. The rasterizer splits the pass for each input-only geometry computation, even when adjacent draws share attachments. Preserve the correctness and synchronization proved under Phases 035 and 062.",
+          "source_sha256_before": "188b6013f92a005ce5c52a38a7a6e0c79203210392926c011dae0b16f3a538ee",
+          "failure_evidence": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "affected_dependents": [
+            "029",
+            "068"
+          ],
+          "invalidated_evidence": [
+            "Existing per-draw fixtures did not check repeated independent preparation across a shared render pass. Earlier unrelated readbacks remain valid."
+          ],
+          "targeted_retests": [
+            "zsh docs/metaliris/028/verify.sh <native-build-dir> <scratch-dir>",
+            "Verify actual compute-to-render visibility, FIFO color/depth order, copy/surface/clear/feedback and submission boundaries, and motion/pixel parity. Compare native encoder counts and frame times on the same checkpoint."
+          ],
+          "source_sha256_after": "92c586b3e8deb7366fe918d51ba94cc97715c859d9b7c2dfc52ae25ccba6d0ba",
+          "actual_result": "Move-only native ARC consumer, render-area arithmetic and pass continuation contracts passed. The physical M1 fixture consumed the new callbacks, retained encoder identities and drained at copy and submission.",
+          "actual_evidence": [
+            "acceptance/current/dec03/render-contract.log",
+            "acceptance/current/dec03/encoder-fixtures.log",
+            "acceptance/current/dec03/encoder-batching.json",
+            "acceptance/current/dec03/pica.log",
+            "acceptance/current/dec03/ctest.log",
+            "acceptance/current/dec03/encoder-dependencies.log"
+          ]
         }
       ]
     },
@@ -2592,7 +2802,7 @@
           "status": "COMPILE_LINK_PASS_GPU_PENDING"
         }
       ],
-      "source_sha256_after": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72",
+      "source_sha256_after": "e35194935a37b694a42fbaeb95082c39c5785238bbbb1e4ae990f163520e0872",
       "owned_implementation_complete": true,
       "interface_version": 2,
       "pending_tests": [
@@ -2627,6 +2837,37 @@
             "029/reopen-033-build.log"
           ],
           "source_sha256_after": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72"
+        },
+        {
+          "id": "REOPEN-029-INDEPENDENT-GEOMETRY-BATCHES",
+          "status": "PASS",
+          "reason": "A matched Apple M1 Kirby Stage 1 checkpoint sampled 227 render and 222 compute encoders per frame. The rasterizer splits the pass for each input-only geometry computation, even when adjacent draws share attachments. Preserve the correctness and synchronization proved under Phases 035 and 062.",
+          "source_sha256_before": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9",
+          "failure_evidence": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "affected_dependents": [
+            "022",
+            "028",
+            "064",
+            "066",
+            "068",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Existing per-draw fixtures did not check repeated independent preparation across a shared render pass. Earlier unrelated readbacks remain valid."
+          ],
+          "targeted_retests": [
+            "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir>",
+            "Verify actual compute-to-render visibility, FIFO color/depth order, copy/surface/clear/feedback and submission boundaries, and motion/pixel parity. Compare native encoder counts and frame times on the same checkpoint."
+          ],
+          "source_sha256_after": "e35194935a37b694a42fbaeb95082c39c5785238bbbb1e4ae990f163520e0872",
+          "actual_result": "Physical M1 with Metal API Validation passed encoder reuse, separate compute outputs visible to vertex stage, FIFO guest draw and blend order, explicit feedback copy and implicit submit drain. Both encoder counts dropped from 512 to 8 in the fixture. The full pipeline consumer gate and in-game profiling remain open.",
+          "actual_evidence": [
+            "acceptance/current/dec03/encoder-fixtures.log",
+            "acceptance/current/dec03/encoder-batching.json",
+            "acceptance/current/dec03/pica.log",
+            "acceptance/current/dec03/ctest.log",
+            "acceptance/current/dec03/encoder-dependencies.log"
+          ]
         }
       ],
       "verification_updates": [
@@ -6079,7 +6320,7 @@
         "060",
         "061"
       ],
-      "source_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
+      "source_sha256_after": "6aafec0d10da38b9cbab9739b08bb4cf087951c634fcd0c3f7462716971f52c6",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
@@ -6110,7 +6351,8 @@
         "062/reopen-barycentric-native-ctest.log",
         "062/reopen-barycentric-software-pica.log",
         "062/reopen-barycentric-software-ctest.log",
-        "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+        "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+        "acceptance/current/dec06/cache-warmup/results.json"
       ],
       "controlled_reopening_owners": [
         "055",
@@ -6175,6 +6417,27 @@
           "source_sha256_after": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
           "result": "Apple M1 on macOS 27.2 reproduced the native per-vertex oracle failure before correction. The corrected pipeline fixture passed device profile routing, direct unlit fans, ordered lit list and fan shaders, native sync/async rendering and cold archive creation and warm replay. The workspace Qt replay of Kirby's map kept the previously affected pixel constant across 32 frames at 1× synchronous and 32 at 4× asynchronous.",
           "remaining_scope": "Repeat the independent vertex value oracle on other supported runtime and GPU combinations before extending or removing the device profile condition. Phase-wide pending PICA draw and index tests remain active."
+        },
+        {
+          "id": "REOPEN-062-BOUNDED-CACHE-WARMUP",
+          "status": "PASS",
+          "reason": "The physical M1 Kirby cache baseline entered build in 174 ms for 580 validated cache records, then required 49.8 s to finish the first 400. The serial Require/Preload loop waits before admitting each recipe and cannot fill the configured asynchronous compiler concurrency.",
+          "source_sha256_before": "9b0a42b9c189143bd5bf201096b929df1fce0f0b09467e95349a695b0ae4c723",
+          "affected_dependents": [
+            "058",
+            "060",
+            "068",
+            "091"
+          ],
+          "targeted_retests": [
+            "Phase 062 host deterministic concurrency, ordered callback and cancellation",
+            "Phase 062 native shader and pipeline archive warm replay and render readback",
+            "Independent M1 copied-cache warmup timing, cold launch and same Kirby checkpoint"
+          ],
+          "source_sha256_after": "6aafec0d10da38b9cbab9739b08bb4cf087951c634fcd0c3f7462716971f52c6",
+          "evidence": "acceptance/current/dec06/cache-warmup/results.json",
+          "result": "Two order-controlled Apple M1 trials with 64 Kirby recipe-cache misses completed without errors. Warmup fell from 14.91 s to 8.81 s and from 14.51 s to 8.89 s. Native Metal API Validation, ordered cancellation and retry, and all 12 composed Kirby frame comparisons passed.",
+          "remaining_scope": "First-launch time with uncontrolled system cache state, other Apple GPU generations, offline MSL compilation, and repeatable steady gameplay measurements remain open."
         }
       ]
     },
@@ -6821,7 +7084,7 @@
         "066",
         "067"
       ],
-      "source_sha256_after": "e6d859e35d5bba877ff91d44d5fae8f9ea1c2eaa89fb6edde9359f8b48e60644",
+      "source_sha256_after": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c",
       "owned_implementation_complete": true,
       "interface_version": 1,
       "pending_tests": [
@@ -6858,6 +7121,61 @@
           "source_sha256": "ad225eac93d256b1b93400c17779f2225008309b6821a56daa6c3c09f114b326",
           "evidence": "acceptance/current/dec02/068.log",
           "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
+        }
+      ],
+      "reopenings": [
+        {
+          "id": "REOPEN-068-INDEPENDENT-GEOMETRY-BATCHES",
+          "status": "PASS",
+          "reason": "A matched Apple M1 Kirby Stage 1 checkpoint sampled 227 render and 222 compute encoders per frame. The rasterizer splits the pass for each input-only geometry computation, even when adjacent draws share attachments. Preserve the correctness and synchronization proved under Phases 035 and 062.",
+          "source_sha256_before": "ad225eac93d256b1b93400c17779f2225008309b6821a56daa6c3c09f114b326",
+          "failure_evidence": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "affected_dependents": [
+            "028",
+            "029",
+            "035",
+            "062",
+            "069",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Existing per-draw fixtures did not check repeated independent preparation across a shared render pass. Earlier unrelated readbacks remain valid."
+          ],
+          "targeted_retests": [
+            "zsh docs/metaliris/068/verify.sh <native-build-dir> <scratch-dir>",
+            "Verify actual compute-to-render visibility, FIFO color/depth order, copy/surface/clear/feedback and submission boundaries, and motion/pixel parity. Compare native encoder counts and frame times on the same checkpoint."
+          ],
+          "source_sha256_after": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c",
+          "actual_result": "Physical M1 passed exact PICA viewport, scissor and framebuffer readbacks with both compiler modes. A matched 4× Kirby Stage 1 replay produced 12 byte-identical composed frames. Median system frame time improved from 52.500 to 33.091 ms over 236 samples per variant, and Stage 1 remained below full speed.",
+          "actual_evidence": [
+            "acceptance/current/dec03/encoder-fixtures.log",
+            "acceptance/current/dec03/encoder-batching.json",
+            "acceptance/current/dec03/pica.log",
+            "acceptance/current/dec03/ctest.log",
+            "acceptance/current/dec03/encoder-dependencies.log"
+          ]
+        },
+        {
+          "id": "REOPEN-068-FIXED-EXPANSION-DISPATCH",
+          "status": "REOPENED",
+          "reason": "Fixed expansion unconditionally exits every group beyond group 0, yet the rasterizer dispatches enough groups for all primitives. Per-draw compute constants also allocate two shared buffers on the tracked allocation path.",
+          "failure_evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+          "source_sha256_before": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c",
+          "affected_dependents": [
+            "029",
+            "035",
+            "062",
+            "069",
+            "091"
+          ],
+          "invalidated_evidence": [
+            "Prior render timings and pixel captures do not exercise revised bindings and launch dimensions."
+          ],
+          "targeted_retests": [
+            "Phase 035 ordered fixed geometry with exact failure and untouched suffix",
+            "Phase 069 physical PICA/cache fixture in both compiler modes",
+            "Same Apple M1 Kirby Stage 1 checkpoint, 4× and matched captures"
+          ]
         }
       ]
     },
@@ -6931,6 +7249,11 @@
           "source_sha256": "1b0233ac4e2cb74887b8084a8ff2e81223a3ef9a70b4edfb91c6478c7bfdd566",
           "evidence": "acceptance/current/dec02/069.log",
           "result": "Scoped phase fixture passed on the physical Apple M1 with Metal API Validation."
+        },
+        {
+          "status": "PASS",
+          "scope": "Post-batching production-cache consumer retest with synchronous and asynchronous shaders.",
+          "actual_evidence": "acceptance/current/dec03/encoder-dependencies.log"
         }
       ]
     },
@@ -8582,7 +8905,18 @@
       "acceptance/current/069-packed-color-after.log",
       "acceptance/current/native-packed-color-retest.log",
       "acceptance/current/dream-team-packed-color-retest.log",
-      "acceptance/current/source-hashes-packed-color.json"
+      "acceptance/current/source-hashes-packed-color.json",
+      "acceptance/current/dec03/encoder-batching.json",
+      "acceptance/current/dec03/encoder-fixtures.log",
+      "acceptance/current/dec03/pica.log",
+      "acceptance/current/dec03/ctest.log",
+      "acceptance/current/dec03/encoder-dependencies.log",
+      "acceptance/current/dec03/kirby-stage1-instruments.json",
+      "acceptance/current/dec03/kirby-stage1-instruments.log",
+      "acceptance/current/dec03/hazard-history/results.json",
+      "acceptance/current/dec03/hazard-history/ctest.log",
+      "acceptance/current/dec03/hazard-history/metal-validation.log",
+      "acceptance/current/dec03/hazard-history/metal-validation-errors.log"
     ],
     "observed": {
       "shell_metal_devices": 0,
@@ -8866,11 +9200,19 @@
       },
       {
         "id": "KIRBY-STAGE-1-ENCODER-OVERHEAD",
-        "status": "REPRODUCED",
+        "status": "MITIGATED_OPEN_PERFORMANCE",
         "evidence": [
-          "acceptance/current/dec02/kirby-guest-attachment-trace.json"
+          "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+          "acceptance/current/dec03/encoder-batching.json",
+          "acceptance/current/dec03/kirby-stage1-instruments.json"
         ],
-        "retest": "The optimized native Metal 4 Qt app rendered Stage 1 at 4× on M1. The HUD sampled 227–228 render and 222–223 compute encoders per frame, with 39.94–41.25 ms GPU time. Isolate independent geometry work from render-dependent operations and compare encoder counts, guest pixels and frame times on the same scene. Retain pass boundaries for readback, framebuffer feedback, clears, surface changes and submission."
+        "retest": "The optimized native Metal 4 Qt app rendered Stage 1 at 4× on M1. The HUD sampled 227–228 render and 222–223 compute encoders per frame, with 39.94–41.25 ms GPU time. Isolate independent geometry work from render-dependent operations and compare encoder counts, guest pixels and frame times on the same scene. Retain pass boundaries for readback, framebuffer feedback, clears, surface changes and submission.",
+        "current_retest": "Physical M1 passed exact PICA viewport, scissor and framebuffer readbacks with both compiler modes. A matched 4× Kirby Stage 1 replay produced 12 byte-identical composed frames. Median system frame time improved from 52.500 to 33.091 ms over 236 samples per variant, and Stage 1 remained below full speed. Native 1× median was 30.567 ms. The 4× Metal System Trace captured live GPU execution and no command-buffer error rows. CPU samples concentrate in geometry preparation and buffer allocation on EmuThread and descriptor preparation and resource synchronization on MetalWorker.",
+        "required_followup": {
+          "environment": "Single native arm64 Qt application on physical Apple M1 with a Cocoa display, identical drawable size, same Kirby Stage 1 savestate and matching 4×, VSync, Spatial-off and compilation settings.",
+          "test": "Profile and address the remaining below-full-speed Stage 1 workload. Isolate cost of draw-local allocations and range hazard tracking with matched branch controls, then rerun ordered blend/copy, dependency and pixel fixtures. Obtain verified hardware counters for tile stores and bandwidth, physical macOS 26 validation and a wider release matrix.",
+          "reopen_trigger": "Any draw order, shadow or feedback mismatch, startup or shutdown failure attributable to batching, or replicated CPU/GPU frame-time or memory regression."
+        }
       }
     ],
     "full_phase_acceptance": 13,

@@ -1,0 +1,14 @@
+Cocoa desktop preflight
+{
+  "Hangs" : {
+    "detectPriorityInversions" : false,
+    "hangsThreshold" : 100
+  },
+  "Time Profiler" : {
+    "contextSwitchSampling" : false,
+    "highFrequencySampling" : false,
+    "recordKernelStacks" : false,
+    "recordWaitingThreads" : false
+  }
+}
+Trace preflight process status 0

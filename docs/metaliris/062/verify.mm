@@ -3,6 +3,7 @@
 #undef main
 
 #include <filesystem>
+#include <thread>
 #include <nihstro/shader_bytecode.h>
 #include "video_core/pica/regs_internal.h"
 #include "video_core/pica/shader_setup.h"
@@ -99,6 +100,62 @@ public:
 void SetBlock(PipelineFixtureCompiler* native) {
     std::lock_guard lock(native->mutex);
     native->blockNextSyncRender = true;
+}
+
+void VerifyParallelWarmup(const FS::path& output) {
+    CacheDirectory directory(output);
+    auto holder = [CacheFixtureDevice new];
+    auto native = holder.compiler;
+    DeviceContext context((id<MTLDevice>)holder);
+    constexpr PipelineDeviceProfile profile{true, true, true, true};
+    const PipelineTitle title{201, ""};
+    const ShaderSource source{"host-only warmup overlap fixture", "cache", "", {}};
+    auto key = MakeKey(source, PipelineRoute::Vertex);
+    const auto scope =
+        MakeShaderCacheIdentity(context, title.program_id, "", "metal4/truetruetruetrue");
+    ShaderDiskCache disk(directory.path, scope, true);
+    for (u8 mask : {1, 2, 3}) {
+        key.blend.write_mask = mask;
+        assert(disk.Store(key) == WStatus::Saved);
+    }
+
+    std::atomic_bool stop{};
+    std::vector<std::size_t> completed;
+    PipelineCache cache(context, profile, {directory.path, true, true, 2, 2, 2});
+    SetBlock(native);
+    auto warmup = std::async(std::launch::async, [&] {
+        const auto caller = std::this_thread::get_id();
+        return cache.SwitchTitle(title, stop, [&](auto stage, auto done, auto total, const auto&) {
+            assert(std::this_thread::get_id() == caller);
+            if (stage == VideoCore::LoadCallbackStage::Build) {
+                assert(total == 3);
+                completed.push_back(done);
+            }
+        });
+    });
+    [native waitForRender];
+    const auto deadline = std::chrono::steady_clock::now() + 3s;
+    while (native->renderSync < 2 && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(1ms);
+    }
+    const bool overlapped = native->renderSync >= 2;
+    [native unblockRender];
+    const auto ready = warmup.get();
+    assert(overlapped && ready.completed == 3 && !ready.canceled && ready.failed == 0);
+    assert((completed == std::vector<std::size_t>{0, 1, 2, 3}));
+
+    PipelineCache canceled(context, profile, {directory.path, true, true, 2, 2, 2});
+    const auto interrupted =
+        canceled.SwitchTitle(title, stop, [&](auto stage, auto done, auto, const auto&) {
+            if (stage == VideoCore::LoadCallbackStage::Build && done == 1) {
+                stop = true;
+            }
+        });
+    assert(interrupted.canceled && interrupted.completed == 1 && interrupted.failed == 0);
+    stop = false;
+    const auto retry = canceled.SwitchTitle(title, stop);
+    assert(!retry.canceled && retry.completed == 3 && retry.failed == 0);
+    std::puts("PASS concurrent cache warmup, ordered caller progress and cancel/retry");
 }
 
 void VerifyLifecycle(const FS::path& output) {
@@ -556,6 +613,7 @@ int main(int argc, const char* argv[]) {
         assert(argc == 3);
         std::puts("phase: lifecycle");
         VerifyLifecycle(argv[1]);
+        VerifyParallelWarmup(argv[1]);
         std::puts("phase: selection");
         VerifySelection(argv[1]);
         const auto device = MTLCreateSystemDefaultDevice();

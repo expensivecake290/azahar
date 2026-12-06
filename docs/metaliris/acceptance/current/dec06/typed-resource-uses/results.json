@@ -1,0 +1,181 @@
+{
+  "platform": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "architecture": "arm64",
+    "build": "CMake Release, Vulkan disabled, MSL 4 host payloads reused"
+  },
+  "git_head": "750b1e0802c1e01e2dc3afb74a5ceeff7f7473b0",
+  "owners": {
+    "src/video_core/renderer_metal/mtl_scheduler.h": {
+      "before_sha256": "1db8d6b9a969e9e63c5834ca5a5cf570eceea880862ade95dcca6d3e1823cf1e",
+      "after_sha256": "8bbfc7fd31963c2db4a0a7661ea3c64fc121ba4b3a2eef73b829d98cde126324"
+    },
+    "src/video_core/renderer_metal/mtl_scheduler.mm": {
+      "before_sha256": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+      "after_sha256": "95cfe7a836303d68e0fd491c725dd71d9211d23ead1f9545071c06f355318a0d"
+    },
+    "src/video_core/renderer_metal/mtl_descriptor_update_queue.mm": {
+      "before_sha256": "0264fbfb48c6cf1b2117f1d3a1c2b98df6258186e4ea990fc73482f98e71cc50",
+      "after_sha256": "61c512081bab7cdd24e7275f5d4f5d52cb41af5e5b86d9e2748d3eae87f6e732"
+    }
+  },
+  "isolated_cpu": {
+    "workload": "1024 synchronization calls, each with three buffer ranges, a texture and a texture-buffer alias",
+    "includes": "CPU time in the Metal encoding worker; no API validation; 16 measured alternating trials per route after two warmups",
+    "trials_ms": {
+      "inferred": [
+        0.645959,
+        0.647583,
+        0.641375,
+        0.640375,
+        0.649666,
+        0.641167,
+        0.636583,
+        0.6425,
+        0.641375,
+        0.638417,
+        0.638583,
+        0.643833,
+        0.642334,
+        0.645875,
+        0.64125,
+        0.645125
+      ],
+      "typed": [
+        0.305958,
+        0.301542,
+        0.297542,
+        0.303291,
+        0.300375,
+        0.297625,
+        0.296583,
+        0.296833,
+        0.2965,
+        0.299042,
+        0.300166,
+        0.297792,
+        0.302125,
+        0.298375,
+        0.299708,
+        0.297458
+      ]
+    },
+    "median_ms": {
+      "inferred": 0.641854,
+      "typed": 0.298708
+    }
+  },
+  "gameplay": {
+    "title": "Kirby: Planet Robobot",
+    "stage": "Patched Plains Stage 1",
+    "checkpoint_slot": 1,
+    "checkpoint_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057",
+    "internal_resolution": 4,
+    "drawable": [
+      1280,
+      509
+    ],
+    "vsync": true,
+    "metalfx_spatial": false,
+    "async_shader_compilation": true,
+    "api_validation": false,
+    "instruments": false,
+    "system_frame_samples": [
+      251,
+      850
+    ],
+    "presented_frames": [
+      120,
+      124,
+      128,
+      132,
+      136,
+      140,
+      144,
+      148,
+      152,
+      156,
+      160,
+      164
+    ],
+    "frame_matches": 12,
+    "before": {
+      "frame_times": {
+        "samples": 600,
+        "mean_ms": 35.69455,
+        "median_ms": 35.03175,
+        "p95_ms": 50.549,
+        "p99_ms": 68.323
+      },
+      "frame_hashes": {
+        "frame-120-1280x509-p5120.bgra": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+        "frame-124-1280x509-p5120.bgra": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+        "frame-128-1280x509-p5120.bgra": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+        "frame-132-1280x509-p5120.bgra": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+        "frame-136-1280x509-p5120.bgra": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+        "frame-140-1280x509-p5120.bgra": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+        "frame-144-1280x509-p5120.bgra": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+        "frame-148-1280x509-p5120.bgra": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+        "frame-152-1280x509-p5120.bgra": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+        "frame-156-1280x509-p5120.bgra": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+        "frame-160-1280x509-p5120.bgra": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+        "frame-164-1280x509-p5120.bgra": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1"
+      },
+      "binary_sha256": "36697af430805f5105fcf78eb6b318ecf38e7289b9b13671c8b1bc4e7694c1cd"
+    },
+    "after": {
+      "frame_times": {
+        "samples": 600,
+        "mean_ms": 33.61021,
+        "median_ms": 32.96095,
+        "p95_ms": 43.0149,
+        "p99_ms": 50.8512
+      },
+      "frame_hashes": {
+        "frame-120-1280x509-p5120.bgra": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+        "frame-124-1280x509-p5120.bgra": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+        "frame-128-1280x509-p5120.bgra": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+        "frame-132-1280x509-p5120.bgra": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+        "frame-136-1280x509-p5120.bgra": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+        "frame-140-1280x509-p5120.bgra": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+        "frame-144-1280x509-p5120.bgra": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+        "frame-148-1280x509-p5120.bgra": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+        "frame-152-1280x509-p5120.bgra": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+        "frame-156-1280x509-p5120.bgra": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+        "frame-160-1280x509-p5120.bgra": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+        "frame-164-1280x509-p5120.bgra": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1"
+      },
+      "binary_sha256": "7a9ca600d9d08a73ee7cfb3654664c4b73e7a77b5e2ed84667ac90de08053575"
+    },
+    "optimized_hud_sample": {
+      "command_buffer_cpu_ms": 30.79,
+      "command_buffers": 3,
+      "command_size_mb": 9.9,
+      "render_encoders": 11,
+      "render_encoder_cpu_ms": 2.64,
+      "compute_encoders": 6,
+      "compute_encoder_cpu_ms": 2.08,
+      "app_fps": 30,
+      "emulation_speed_percent": 50
+    }
+  },
+  "verification": {
+    "pica_cases": 50,
+    "pica_assertions": 809,
+    "ctest_pass": 67,
+    "ctest_skip": 5,
+    "ctest_fail": 0,
+    "native_hardware_fixtures": [
+      "scheduler",
+      "descriptor",
+      "memory"
+    ],
+    "early_frame_accounting_regression": "PASS"
+  },
+  "limitations": [
+    "One gameplay run per build",
+    "The single optimized HUD sample has no matched baseline",
+    "Cold-cache throughput, additional titles, energy, bandwidth and deployment OS validation remain open"
+  ]
+}

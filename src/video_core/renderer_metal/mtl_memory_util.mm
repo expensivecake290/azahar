@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <mutex>
 #include <new>
 #include <optional>
@@ -125,22 +126,54 @@ struct MemoryAllocator::BufferPool {
     struct Entry {
         MemoryBudget::Reservation reservation;
         id<MTLBuffer> buffer;
-        std::size_t size{};
         std::size_t physical_size{};
-        MTLStorageMode storage{};
     };
+    using Bins = std::map<std::pair<MTLStorageMode, std::size_t>, std::vector<Entry>>;
 
     static constexpr std::size_t Limit = 256 * 1024 * 1024;
 
     std::mutex mutex;
-    std::vector<Entry> entries;
+    Bins bins;
     std::size_t bytes{};
 
+    std::optional<Entry> Take(MTLStorageMode storage, std::size_t size) {
+        std::scoped_lock lock(mutex);
+        const auto bin = bins.find({storage, size});
+        if (bin == bins.end()) {
+            return {};
+        }
+        auto& entries = bin->second;
+        auto entry = std::move(entries.back());
+        entries.pop_back();
+        bytes -= entry.physical_size;
+        if (entries.empty()) {
+            bins.erase(bin);
+        }
+        return entry;
+    }
+
+    void Recycle(MTLStorageMode storage, std::size_t size, Entry entry) {
+        std::scoped_lock lock(mutex);
+        if (entry.physical_size > Limit - bytes) {
+            return;
+        }
+        const auto bin = bins.try_emplace({storage, size}).first;
+        try {
+            bin->second.push_back(std::move(entry));
+        } catch (...) {
+            if (bin->second.empty()) {
+                bins.erase(bin);
+            }
+            throw;
+        }
+        bytes += bin->second.back().physical_size;
+    }
+
     bool Trim() {
-        std::vector<Entry> retired;
+        Bins retired;
         {
             std::scoped_lock lock(mutex);
-            retired.swap(entries);
+            retired.swap(bins);
             bytes = 0;
         }
         return !retired.empty();
@@ -150,9 +183,9 @@ struct MemoryAllocator::BufferPool {
 struct MemoryAllocator::BufferState {
     struct Use {
         BufferRange range;
-        BufferAccess access;
-        bool gpu;
-        u64 id;
+        std::size_t next_free{};
+        BufferAccess access{};
+        bool gpu{};
     };
 
     BufferState(MemoryBudget::Reservation reservation, id<MTLBuffer> buffer,
@@ -164,15 +197,9 @@ struct MemoryAllocator::BufferState {
         if (!pool_owner) {
             return;
         }
-        const auto physical_size = buffer.allocatedSize;
-        std::scoped_lock lock(pool_owner->mutex);
-        if (physical_size > BufferPool::Limit - pool_owner->bytes) {
-            return;
-        }
         try {
-            pool_owner->entries.push_back(
-                {std::move(reservation), buffer, length, physical_size, storage});
-            pool_owner->bytes += physical_size;
+            pool_owner->Recycle(storage, length,
+                                {std::move(reservation), buffer, buffer.allocatedSize});
         } catch (const std::bad_alloc&) {
             // Backing remains releasable even when the reuse list cannot grow.
         }
@@ -184,7 +211,9 @@ struct MemoryAllocator::BufferState {
     const MTLStorageMode storage;
     std::mutex mutex;
     std::vector<Use> uses;
-    u64 next_id{1};
+    // Live leases own a 1-based slot number. An empty range marks a reusable slot.
+    std::size_t first_free_use{};
+    std::size_t cpu_uses{};
     std::shared_ptr<BufferPool> pool_owner;
 };
 
@@ -195,9 +224,12 @@ MemoryAllocator::BufferUse::BufferUse(BufferUse&& other) noexcept
     : state(std::move(other.state)), id(other.id) {}
 
 MemoryAllocator::BufferUse::~BufferUse() {
-    if (state) {
+    if (state && id != 0) {
         std::scoped_lock lock(state->mutex);
-        std::erase_if(state->uses, [id = id](const auto& use) { return use.id == id; });
+        auto& use = state->uses[id - 1];
+        state->cpu_uses -= !use.gpu;
+        use.range = {};
+        use.next_free = std::exchange(state->first_free_use, id);
     }
 }
 
@@ -227,20 +259,35 @@ MemoryAllocator::BufferUse MemoryAllocator::Buffer::Acquire(BufferRange range, B
         access != BufferAccess::ReadWrite) {
         throw std::invalid_argument("Invalid Metal buffer access");
     }
+    if (state->storage == MTLStorageModePrivate) {
+        // Private buffers cannot have CPU mappings. The lease still owns the backing, and
+        // the scheduler tracks GPU ordering for the submitted range.
+        return {state, 0};
+    }
 
     std::scoped_lock lock(state->mutex);
-    for (const auto& existing : state->uses) {
-        if (range.Overlaps(existing.range) && !(gpu && existing.gpu) &&
-            (existing.access != BufferAccess::Read || access != BufferAccess::Read)) {
-            throw std::logic_error("Overlapping CPU and GPU Metal buffer access");
+    // GPU-only overlaps are ordered by the scheduler. A GPU lease needs to inspect
+    // the range table only while the backing has a live CPU mapping.
+    if (!gpu || state->cpu_uses != 0) {
+        for (const auto& existing : state->uses) {
+            if (!(gpu && existing.gpu) &&
+                (existing.access != BufferAccess::Read || access != BufferAccess::Read) &&
+                range.Overlaps(existing.range)) {
+                throw std::logic_error("Overlapping CPU and GPU Metal buffer access");
+            }
         }
     }
-    if (state->next_id == std::numeric_limits<u64>::max()) {
-        throw std::overflow_error("Metal buffer use identifier exhausted");
+    const BufferState::Use use{.range = range, .access = access, .gpu = gpu};
+    auto id = state->first_free_use;
+    if (id) {
+        auto& reused = state->uses[id - 1];
+        state->first_free_use = reused.next_free;
+        reused = use;
+    } else {
+        state->uses.push_back(use);
+        id = state->uses.size();
     }
-    const auto id = state->next_id;
-    state->uses.push_back({range, access, gpu, id});
-    ++state->next_id;
+    state->cpu_uses += !gpu;
     return {state, id};
 }
 
@@ -294,20 +341,7 @@ MemoryAllocator::Buffer MemoryAllocator::Allocate(std::size_t size, MemoryPool p
     }
     const bool cache_transient = !host_allocation && pool == MemoryPool::Transient;
     if (cache_transient) {
-        std::optional<BufferPool::Entry> reused;
-        {
-            std::scoped_lock lock(this->pool->mutex);
-            for (auto it = this->pool->entries.begin(); it != this->pool->entries.end(); ++it) {
-                if (it->storage != storage || it->size != size) {
-                    continue;
-                }
-                reused.emplace(std::move(*it));
-                this->pool->bytes -= reused->physical_size;
-                this->pool->entries.erase(it);
-                break;
-            }
-        }
-        if (reused) {
+        if (auto reused = this->pool->Take(storage, size)) {
             return Buffer{std::make_shared<BufferState>(std::move(reused->reservation),
                                                         reused->buffer, this->pool)};
         }

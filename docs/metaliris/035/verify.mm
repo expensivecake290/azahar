@@ -210,7 +210,8 @@ void Generate(const std::filesystem::path& output) {
 
 class DeviceFixture {
 public:
-    DeviceFixture() : instance(0, false), scheduler(instance.GetContext()) {
+    explicit DeviceFixture(bool compile_source)
+        : instance(0, false), scheduler(instance.GetContext()), compile_source(compile_source) {
         NSError* error = nil;
         compiler = [Device() newCompilerWithDescriptor:[MTL4CompilerDescriptor new] error:&error];
         compiler = CheckResource(compiler, "Create native shader fixture compiler", error);
@@ -222,6 +223,20 @@ public:
 
     id<MTLLibrary> Library(const std::filesystem::path& path) const {
         NSError* error = nil;
+        if (compile_source) {
+            auto source_path = path;
+            source_path.replace_extension(".metal");
+            auto url = [NSURL fileURLWithPath:@(source_path.c_str())];
+            auto source = [NSString stringWithContentsOfURL:url
+                                                   encoding:NSUTF8StringEncoding
+                                                      error:&error];
+            source = CheckResource(source, "Read generated MSL fixture", error);
+            auto options = [MTLCompileOptions new];
+            options.languageVersion = MTLLanguageVersion4_0;
+            options.mathMode = MTLMathModeSafe;
+            return CheckResource([Device() newLibraryWithSource:source options:options error:&error],
+                                 "Compile generated MSL fixture", error);
+        }
         auto lib = [Device() newLibraryWithURL:[NSURL fileURLWithPath:@(path.c_str())]
                                          error:&error];
         return CheckResource(lib, "Load native shader fixture library", error);
@@ -299,13 +314,15 @@ public:
     Instance instance;
     Scheduler scheduler;
     id<MTL4Compiler> compiler;
+    const bool compile_source;
 };
 
 void CheckParallelFixedExpansion(DeviceFixture& fixture, const std::filesystem::path& directory) {
-    constexpr u32 VertexCount = 96;
-    constexpr u32 PrimitiveCount = 29;
+    constexpr u32 VertexCount = 1024;
+    constexpr u32 PrimitiveCount = 259;
     constexpr u32 FirstPrimitive = 1;
-    constexpr u32 FirstFault = 11;
+    constexpr u32 FirstFault = 143;
+    constexpr u32 GroupWidth = 128;
     std::array<TransformedVertex, VertexCount> rows{};
     for (u32 i = 0; i < VertexCount; ++i) {
         rows[i].attributes[0] = {static_cast<float>(i), -0.5f, -0.5f, 1.0f};
@@ -327,12 +344,12 @@ void CheckParallelFixedExpansion(DeviceFixture& fixture, const std::filesystem::
             std::memcpy(expanded.contents, untouched.data(), sizeof(untouched));
             fixture.Dispatch(compute,
                              FixedGeometryEntryPoints::Export(FixedGeometryEntryPoints::Expand),
-                             PrimitiveCount,
+                             GroupWidth,
                              {{VertexBindings::InputVertices, source, BufferAccess::Read},
                               {VertexBindings::OutputVertices, expanded, BufferAccess::Write},
                               {VertexBindings::Parameters, parameters, BufferAccess::Read},
                               {VertexBindings::GeometryResult, result, BufferAccess::Write}},
-                             8);
+                             GroupWidth);
             return *static_cast<const GeometryResult*>(result.contents);
         };
         const auto check_prefix = [&](u32 length) {
@@ -640,14 +657,14 @@ void CheckFixedStages(DeviceFixture& fixture, const std::filesystem::path& direc
     CheckRaster(fixture, mesh_pipeline, output, fixed_parameters, true, true, allocator);
 }
 
-void Run(const std::filesystem::path& directory) {
+void Run(const std::filesystem::path& directory, bool compile_source) {
     if (!MTLCreateSystemDefaultDevice()) {
         std::puts("PENDING: no process-visible Apple GPU. Native typed transform, "
                   "mesh versus compute clip and interpolation, and programmable geometry "
                   "winding, persistence and overflow replay require Metal 4 hardware.");
         return;
     }
-    DeviceFixture fixture;
+    DeviceFixture fixture(compile_source);
     CheckGeometryModes(fixture, directory);
     CheckFixedStages(fixture, directory);
     CheckParallelFixedExpansion(fixture, directory);
@@ -663,8 +680,9 @@ int main(int argc, char** argv) {
         if (std::string_view(argv[1]) == "generate") {
             Generate(argv[2]);
         } else {
-            assert(std::string_view(argv[1]) == "run");
-            Run(argv[2]);
+            const std::string_view mode = argv[1];
+            assert(mode == "run" || mode == "run-runtime");
+            Run(argv[2], mode == "run-runtime");
         }
     }
 }

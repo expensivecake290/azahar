@@ -1,0 +1,54 @@
+{
+  "capture_seconds": 7,
+  "trace_path": "build/metaliris-benches/checkpoint-metal-trace/stage1-metal.trace",
+  "platform": "Apple M1 macOS 27.2 (26B5086k)",
+  "source": "Same batched workspace build and 4\u00d7 checkpoint, 1280\u00d7509 drawable and native Metal 4. Trace started after the one readback and a two-second settle.",
+  "export": "Stock Xcode Instruments Metal System Trace template. Exported with xctrace from the Cocoa desktop. Filtered process-reported data to the attached workspace app.",
+  "cpu_time_profile": {
+    "EmuThread": {
+      "recorded_samples": 4515,
+      "inclusive_samples": {
+        "Metal::RasterizerMetal::State::PrepareGeometry": 2489,
+        "Metal::MemoryAllocator::AllocateBuffer": 1971,
+        "Metal::MemoryAllocator::Buffer::Acquire": 517
+      }
+    },
+    "MetalWorker": {
+      "recorded_samples": 4428,
+      "inclusive_samples": {
+        "Metal::DescriptorUpdateQueue::SnapshotState::Prepare": 2838,
+        "Metal::EncodingContext::Synchronize": 2290,
+        "Metal::RasterizerMetal::State::RecordDraw": 1665
+      }
+    }
+  },
+  "active_gpu_intervals_by_channel": {
+    "Compute": {
+      "count": 808,
+      "union_ms": 4282.933
+    },
+    "Vertex": {
+      "count": 534,
+      "union_ms": 11.508
+    },
+    "Fragment": {
+      "count": 512,
+      "union_ms": 57.097
+    }
+  },
+  "active_gpu_intervals_union_ms": 4323.787,
+  "observed_present_callbacks": 229,
+  "present_callback_median_interval_ms": 33.333,
+  "metal_allocated_bytes_samples": {
+    "count": 442271,
+    "min": 196231168,
+    "max": 222101504
+  },
+  "residency_set_events": {
+    "AddResidencySet": 459,
+    "ResidencySet": 230
+  },
+  "command_buffer_error_rows": 0,
+  "gpu_counter_samples": 0,
+  "limitations": "CPU inclusive samples overlap and do not measure blocked time. GPU channel intervals overlap. The encoder list mainly identifies Metal HUD commands on this tool/runtime combination. GPU counter tables have zero sample rows. No comparison with the unbatched route was profiled in this recording."
+}

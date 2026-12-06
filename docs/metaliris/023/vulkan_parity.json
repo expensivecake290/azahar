@@ -307,7 +307,74 @@
       "evidence_path": "023/reopen-026.log",
       "status": "PENDING",
       "actual_result": "Exact SDK consumer compiled, linked and passed PICA regression; cross-context native bind remains pending in Phase 027."
+    },
+    {
+      "id": "VK-023-READ-HAZARD-HISTORY",
+      "source": {
+        "path": "src/video_core/renderer_vulkan/vk_scheduler.cpp",
+        "sha256": "058d196bc1a5838def542f5a4b8bdd9bfb8a6c066d73d3ffddbd90d8a966a6ae",
+        "line": 151,
+        "symbol": "Scheduler::SubmitExecution"
+      },
+      "contract": "Preserve queue ordering, exact conflicting backing ranges, alias visibility, and retirement. Prior reads cannot conflict with another read.",
+      "native_mapping": "Store reads and writes separately by native backing identity. A reader checks writer history. A writer checks both histories. Preserve all exact stage and queue contributions, argument snapshots and residency.",
+      "expected_result": "Metal 4 validates write-to-read, read-to-write, overlapping and disjoint ranges, aliases and cross-queue work. Matched gameplay captures are byte-identical and performance is measured.",
+      "dependency_owner": "023",
+      "command": "zsh docs/metaliris/023/verify.sh build/metaliris-native <scratch-dir>",
+      "evidence_path": "acceptance/current/dec03/hazard-history/results.json",
+      "status": "PASS",
+      "actual_result": "Both schedulers passed exact overwrite readback. Native geometry batching and shared rasterizer cache dependents passed Metal API Validation. Twelve 4× replay frames were byte-identical. Median frame time was 32.176 vs 32.274 ms.",
+      "reopening": "REOPEN-023-READ-HAZARD-HISTORY",
+      "actual_evidence": [
+        "acceptance/current/dec03/hazard-history/results.json",
+        "acceptance/current/dec03/hazard-history/ctest.log",
+        "acceptance/current/dec03/hazard-history/metal-validation.log",
+        "acceptance/current/dec03/hazard-history/metal-validation-errors.log"
+      ]
+    },
+    {
+      "id": "VK-023-RESOURCE-METADATA",
+      "source": {
+        "path": "src/video_core/renderer_vulkan/vk_scheduler.cpp",
+        "sha256": "058d196bc1a5838def542f5a4b8bdd9bfb8a6c066d73d3ffddbd90d8a966a6ae",
+        "line": 153,
+        "symbol": "Scheduler::WorkerThread"
+      },
+      "contract": "Worker ordering, same-device residency, explicit backing precedence, inferred texture and buffer aliases, and native buffer range validation.",
+      "native_mapping": "Resolve immutable resource properties once per resource in the existing per-submission residency table. Keep hazards, attachment transitions, queues, ranges and barriers on their existing paths. Vulkan remains a read-only reference.",
+      "expected_result": "Repeated range and alias accesses, out-of-bounds rejections, native GPU readback and deterministic gameplay remain equivalent. The CPU resource-use loop is measured before and after.",
+      "dependency_owner": "023",
+      "command": "zsh docs/metaliris/023/verify.sh build/metaliris-native <scratch-dir>",
+      "evidence_path": "acceptance/current/dec04/resource-metadata/results.json",
+      "status": "FAILED",
+      "actual_result": "Discarded only the scheduler cache trial. The 2,048-read native fixture improved from 1.100 to 0.088 ms and Kirby frames matched. Kirby 4× p95 increased from 40.08 ms to 41.58 ms and 51.90 ms in the two optimized runs. The earlier scheduler was retained byte-for-byte.",
+      "reopening": "REOPEN-023-RESOURCE-METADATA",
+      "actual_evidence": [
+        "acceptance/current/dec04/resource-metadata/results.json",
+        "acceptance/current/dec04/resource-metadata/native-fixtures.log"
+      ]
+    },
+    {
+      "id": "MTL-023-TYPED-RESOURCE-USES",
+      "reopening": "REOPEN-023-TYPED-RESOURCE-USES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_scheduler.mm",
+        "sha256": "859a80bbe368fbe40cdc885a4fb68dcb9be24d664c4ddbb9d55c77b011ddd9b9",
+        "line": 116,
+        "symbol": "id<MTLResource> GetBacking"
+      },
+      "contract": "Native scheduling, texture-buffer aliasing, and bounded buffer ranges",
+      "native_mapping": "Use Metal-typed descriptor resource uses for backing and buffer validation. Preserve inferred resource resolution for generic callers.",
+      "expected_result": "Maintain exact backing ranges, residency, barrier stages and native GPU readback while removing known-resource protocol queries.",
+      "dependency_owner": "023",
+      "status": "PASS",
+      "evidence_path": "acceptance/current/dec06/typed-resource-uses/results.json",
+      "actual_result": "Apple M1 Metal API Validation passed scoped ranges, aliased resources, FIFO, cross-queue GPU visibility and retirement. Mixed-resource synchronization fell from 0.642 to 0.299 ms per 1,024 calls across 16 alternating runs per route.",
+      "actual_evidence": [
+        "acceptance/current/dec06/typed-resource-uses/results.json",
+        "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+      ]
     }
   ],
-  "owner_sha256_after": "bc005db6fbe2b972a12c5d3a08a41be31a8e23a11130394d24475063a08f7204"
+  "owner_sha256_after": "95cfe7a836303d68e0fd491c725dd71d9211d23ead1f9545071c06f355318a0d"
 }

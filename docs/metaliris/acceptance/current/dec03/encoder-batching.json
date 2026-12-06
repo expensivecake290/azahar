@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-03",
+  "source_base": "750b1e0802c1e01e2dc3afb74a5ceeff7f7473b0",
+  "modified_owner_sha256": {
+    "src/video_core/renderer_metal/mtl_render_manager.h": "92c586b3e8deb7366fe918d51ba94cc97715c859d9b7c2dfc52ae25ccba6d0ba",
+    "src/video_core/renderer_metal/mtl_render_manager.mm": "e35194935a37b694a42fbaeb95082c39c5785238bbbb1e4ae990f163520e0872",
+    "src/video_core/renderer_metal/mtl_rasterizer.mm": "e994d0300416f2dd81caa7fe96528449614e20a436d9b9bf70fbdb4ba8dd1d1c"
+  },
+  "configuration": {
+    "gpu": "Apple M1",
+    "os": "macOS 27.2 (26B5086k)",
+    "sdk": "macOS 27.0",
+    "architecture": "arm64",
+    "deployment_target": "macOS 26.0",
+    "qt": "6.12.0",
+    "execution": "Metal 4",
+    "enable_vulkan": false,
+    "host_shader_build": "Offline Metal compiler component unavailable after reboot. Reused 19 unchanged Metal 4 libraries after validating source revisions, depfiles, existing embedded header bytes and hashes. Native fixture independently compiled MSL 4 on the device."
+  },
+  "native_cocoa_fixtures": {
+    "status": "PASS",
+    "api_validation": true,
+    "source": "029/verify.metal",
+    "actual_results": "acceptance/current/dec03/encoder-fixtures.log",
+    "encoder_fixture_draws": 512,
+    "measurements": [
+      {
+        "mode": "alternating",
+        "render_encoders": 512,
+        "compute_encoders": 512,
+        "wall_ms": 97.114
+      },
+      {
+        "mode": "batched",
+        "render_encoders": 8,
+        "compute_encoders": 8,
+        "wall_ms": 8.995
+      },
+      {
+        "mode": "draws_only",
+        "render_encoders": 1,
+        "compute_encoders": 0,
+        "wall_ms": 4.533
+      }
+    ],
+    "timing_scope": "One fixed-order, synthetic wall-clock run from CPU recording through GPU completion, including Metal API Validation. Encoder identities measured in native callbacks.",
+    "blend_order": "Expected BGRA-independent RGBA values for copied and final pixels matched within one UNORM step. Distinct compute outputs were visible at vertex stage and original draw order included an intervening draw with no compute."
+  },
+  "regressions": {
+    "pica_cases": 50,
+    "pica_assertions": 809,
+    "ctest_passed": 66,
+    "ctest_skipped": 5,
+    "ctest_failed": 0,
+    "audio_skips": "Two DSP LLE fixtures require <SDMC>/3ds/dspaudio.cdc. Two HLE SourceStatus fixtures and the biquad test require <SDMC>/3ds/dspfirm.cdc. The five prior skips reproduced with neither firmware present."
+  },
+  "kirby": {
+    "title_id": "0004000000183600",
+    "stage": "Patched Plains Stage 1",
+    "internal_resolution": 4,
+    "metalfx_spatial": false,
+    "async_compilation": true,
+    "vsync": true,
+    "drawable_extent": [
+      1920,
+      987
+    ],
+    "api_validation": false,
+    "checkpoint_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057",
+    "live_exploratory_hud_samples": [
+      {
+        "scene": "initial Stage 1 movement",
+        "render_encoders": 12,
+        "compute_encoders": 6,
+        "gpu_ms": 53.16,
+        "present_fps": 26.19,
+        "command_buffer_cpu_ms": 32.4
+      },
+      {
+        "scene": "Stage 1 near pipe and enemy",
+        "render_encoders": 13,
+        "compute_encoders": 7,
+        "gpu_ms": 83.35,
+        "present_fps": 29.27,
+        "command_buffer_cpu_ms": 26.12
+      }
+    ],
+    "limitations": "The earlier live HUD encoder samples used different guest animation positions from the Dec 2 baseline. The matched replay verified the same presented bytes and improved end-to-end frame times. A cold isolated profile briefly displayed 0 FPS and a black window after previous frames, then rendered on launch with the populated profile. The cause remains unclassified. Stage 1 at 4× still ran below full speed.",
+    "matched_checkpoint": {
+      "status": "PASS",
+      "setup": "Same native Qt source and Metal 4 APIs. Reference differs only at the batch_geometry routing predicate forced false in an isolated renderer object. Same savestate slot, 4× internal resolution, 1280×509 drawable, VSync on, asynchronous compilation, populated disk shader cache and MetalFX Spatial off. Used existing AZAHAR_LOAD_STATE_SLOT and AZAHAR_ETC1_CAPTURE_* diagnostics.",
+      "comparison_method": "Exact bytes of 12 composed BGRA8 readbacks from presented frames 120 through 164, one capture every four frames. Compared equal post-warmup samples of the existing Core::PerfStats system frame duration history, omitting the first 200 CSV rows and using the common range up to the end of the shorter run.",
+      "frame_time_rows_1_based": [
+        201,
+        436
+      ],
+      "frame_time_rows_per_variant": 236,
+      "byte_identical_composed_frames": {
+        "120": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+        "124": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+        "128": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+        "132": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+        "136": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+        "140": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+        "144": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+        "148": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+        "152": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+        "156": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488",
+        "160": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+        "164": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1"
+      },
+      "measurements": {
+        "unbatched": {
+          "hud_sample": {
+            "present_fps": 17.34,
+            "frame_interval_ms": 57.68,
+            "gpu_ms": 56.92,
+            "app_fps": 19,
+            "app_frame_ms": 51.87,
+            "metal_memory_mb": 218.3,
+            "app_memory_gb": 2.37
+          },
+          "frame_times": "acceptance/current/dec03/kirby-stage1-unbatched-frame-times-ms.csv",
+          "desktop_log": "acceptance/current/dec03/kirby-stage1-unbatched-desktop.log",
+          "full_frame_time_rows": 436,
+          "mean_ms": 52.288,
+          "median_ms": 52.5,
+          "p95_ms": 56.82,
+          "p99_ms": 58.064,
+          "frames_over_50_ms": 188
+        },
+        "batched": {
+          "hud_sample": {
+            "present_fps": 29.61,
+            "frame_interval_ms": 33.77,
+            "gpu_ms": 73.73,
+            "app_fps": 31,
+            "app_frame_ms": 33.3,
+            "metal_memory_mb": 210.65,
+            "app_memory_gb": 2.56
+          },
+          "frame_times": "acceptance/current/dec03/kirby-stage1-batched-frame-times-ms.csv",
+          "desktop_log": "acceptance/current/dec03/kirby-stage1-batched-desktop.log",
+          "full_frame_time_rows": 606,
+          "mean_ms": 33.247,
+          "median_ms": 33.091,
+          "p95_ms": 34.805,
+          "p99_ms": 41.923,
+          "frames_over_50_ms": 0
+        }
+      },
+      "limitations": "Single run of each matching configuration on this host. System frame duration is end-to-end emulator timing. HUD values are individual samples with overlapping GPU work. These do not establish an isolated GPU-time, memory, energy or thermal improvement. Timings cover this checkpoint, not a full level or the release matrix."
+    },
+    "native_resolution_checkpoint": {
+      "status": "PASS",
+      "setup": "Same batched workspace app, same slot 1 and 1280×509 drawable, with the internal resolution changed to native 1×. Spatial off, VSync on and async compilation enabled.",
+      "frame_time_rows_1_based": [
+        201,
+        436
+      ],
+      "median_ms": 30.567,
+      "p95_ms": 39.407,
+      "p99_ms": 50.389,
+      "frame_times": "acceptance/current/dec03/kirby-stage1-native-resolution-frame-times-ms.csv",
+      "desktop_log": "acceptance/current/dec03/kirby-stage1-native-resolution-desktop.log",
+      "hud_sample": {
+        "render_encoders": 11,
+        "compute_encoders": 6,
+        "command_buffer_cpu_ms": 24.8,
+        "render_encoder_cpu_ms": 7.75,
+        "compute_encoder_cpu_ms": 6.03,
+        "present_fps": 32.14,
+        "app_fps": 33,
+        "app_frame_ms": 30.13,
+        "metal_memory_mb": 172.31,
+        "app_memory_gb": 2.63,
+        "gpu_ms": 73.69
+      },
+      "interpretation": "The scene remains below full speed even at native resolution. The 1× result alone does not identify a CPU or GPU bottleneck."
+    }
+  },
+  "release_status": "PENDING",
+  "dependency_retests": {
+    "evidence": "acceptance/current/dec03/encoder-dependencies.log",
+    "022": "Native ARC consumer, range hazards and scheduler state flags passed.",
+    "023": "Physical Apple M1 passed FIFO, scoped buffer and render hazards, capacity-one retirement, visibility, checkpoints, failure reporting and shutdown.",
+    "069": "The Release CMake precompiled header defined NDEBUG and could not compile the assertion-enabled fixture. The verification script now uses the existing assertion-compatible compilation helper for the fixture. Production cache compilation and single-owner link passed. Physical GPU readback of range fill and short transfer fallback passed with synchronous and asynchronous compilers."
+  },
+  "profiling": {
+    "shell_preflight": "acceptance/current/dec03/trace-preflight.log",
+    "desktop_preflight": "acceptance/current/dec03/trace-desktop-preflight.log",
+    "actual_result": "The Metal System Trace template is installed. Shell preflight with its explicit path failed under the sandbox with a kernel MAC policy error and Instruments assertion. The same template resolved and returned recording options in the Cocoa desktop context.",
+    "status": "CAPTURED",
+    "evidence": "acceptance/current/dec03/kirby-stage1-instruments.json",
+    "capture_log": "acceptance/current/dec03/kirby-stage1-instruments.log"
+  }
+}

@@ -138,23 +138,23 @@ struct Bindings {
                      MTLStages stages) const {
         std::vector<ResourceUse> uses;
         uses.reserve(buffers.size() + textures.size());
-        auto add = [&](id<MTLResource> resource, BufferAccess access, MTLStages binding_stages,
-                       BufferRange range) {
-            if (!resource) {
+        auto add = [&](ResourceUse use) {
+            if (!use.resource) {
                 return;
             }
-            const auto active = binding_stages ? binding_stages & stages : stages;
-            if (active) {
-                uses.push_back({resource, access, active, range});
+            use.stages = use.stages ? use.stages & stages : stages;
+            if (use.stages) {
+                uses.push_back(std::move(use));
             } else {
-                context.MakeResident(resource);
+                context.MakeResident(use.resource);
             }
         };
         for (const auto& binding : buffers) {
-            add(binding.buffer, binding.access, binding.stages, binding.range);
+            add(ResourceUse::ForBuffer(binding.buffer, binding.access, binding.stages,
+                                       binding.range));
         }
         for (const auto& binding : textures) {
-            add(binding.texture, binding.access, binding.stages, {});
+            add(ResourceUse::ForTexture(binding.texture, binding.access, binding.stages));
         }
         context.Synchronize(encoder, uses);
     }

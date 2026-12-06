@@ -1,0 +1,279 @@
+{
+  "source_before_sha256": "df64aa35a2380d00ac8fda9e72fda7dad2012ba55bd66f002b9e11a1e346ace8",
+  "source_after_sha256": "a39889ee15bfcaf308342cd3aeb0cc21aadeb30e3f0b13a2d74a1fdd126fad23",
+  "platform": "Apple M1, macOS 27.2 (26B5086k)",
+  "synthetic_runs": {
+    "before": {
+      "first": [
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 0.167,
+          "retire_us": 0.125
+        },
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 0.458,
+          "retire_us": 0.125
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 12.083,
+          "retire_us": 5.791
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 30.0,
+          "retire_us": 5.583
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 163.875,
+          "retire_us": 67.083
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 387.417,
+          "retire_us": 67.25
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 2539.5,
+          "retire_us": 955.959
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 5836.958,
+          "retire_us": 957.5
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 9994.292,
+          "retire_us": 3723.166
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 22997.958,
+          "retire_us": 3727.917
+        }
+      ],
+      "second": [
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 0.167,
+          "retire_us": 0.125
+        },
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 0.458,
+          "retire_us": 0.125
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 12.0,
+          "retire_us": 5.584
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 32.667,
+          "retire_us": 5.75
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 164.208,
+          "retire_us": 67.042
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 389.958,
+          "retire_us": 67.417
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 2681.958,
+          "retire_us": 970.125
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 5985.708,
+          "retire_us": 985.792
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 10114.5,
+          "retire_us": 3758.458
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 23171.959,
+          "retire_us": 3763.291
+        }
+      ]
+    },
+    "after": {
+      "first": [
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 0.125,
+          "retire_us": 0.125
+        },
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 0.5,
+          "retire_us": 0.083
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 1.625,
+          "retire_us": 1.333
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 21.875,
+          "retire_us": 1.333
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 6.375,
+          "retire_us": 5.25
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 288.667,
+          "retire_us": 5.25
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 25.917,
+          "retire_us": 20.625
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 4145.166,
+          "retire_us": 20.791
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 52.375,
+          "retire_us": 41.75
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 17020.917,
+          "retire_us": 45.917
+        }
+      ],
+      "second": [
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 0.125,
+          "retire_us": 0.083
+        },
+        {
+          "lease_count": 8,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 0.541,
+          "retire_us": 0.084
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 1.625,
+          "retire_us": 1.291
+        },
+        {
+          "lease_count": 128,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 21.792,
+          "retire_us": 1.291
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 6.375,
+          "retire_us": 5.083
+        },
+        {
+          "lease_count": 512,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 267.792,
+          "retire_us": 5.125
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 25.708,
+          "retire_us": 20.583
+        },
+        {
+          "lease_count": 2048,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 4061.5,
+          "retire_us": 20.583
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": false,
+          "acquire_us": 51.917,
+          "retire_us": 41.375
+        },
+        {
+          "lease_count": 4096,
+          "writes_each_range_before_leasing": true,
+          "acquire_us": 17870.667,
+          "retire_us": 46.0
+        }
+      ]
+    }
+  },
+  "workload": "Independent shared-buffer ranges and out-of-order retirement; median of nine measured iterations per run",
+  "gameplay": {
+    "frame_matches": 12,
+    "frame_hashes": {
+      "frame-136-1280x509-p5120.bgra": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+      "frame-164-1280x509-p5120.bgra": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+      "frame-132-1280x509-p5120.bgra": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+      "frame-160-1280x509-p5120.bgra": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+      "frame-128-1280x509-p5120.bgra": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+      "frame-124-1280x509-p5120.bgra": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+      "frame-120-1280x509-p5120.bgra": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+      "frame-140-1280x509-p5120.bgra": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+      "frame-144-1280x509-p5120.bgra": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+      "frame-148-1280x509-p5120.bgra": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+      "frame-152-1280x509-p5120.bgra": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+      "frame-156-1280x509-p5120.bgra": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488"
+    },
+    "limits": "The baseline quit without a timing CSV. The isolated buffer benchmark quantifies CPU cost."
+  },
+  "native_validation": "PASS exact range and backing lifetime, shared and private buffers and memory pressure"
+}

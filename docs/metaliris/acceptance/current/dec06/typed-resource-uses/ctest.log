@@ -1,0 +1,1584 @@
+Start testing: Dec 06 12:42 EST
+----------------------------------------------------------
+13/72 Testing: HLERequestContext::WriteToOutgoingCommandBuffer
+13/72 Test: HLERequestContext::WriteToOutgoingCommandBuffer
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "HLERequestContext::WriteToOutgoingCommandBuffer"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"HLERequestContext::WriteToOutgoingCommandBuffer" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "HLERequestContext::WriteToOutgoingCommandBuffer"
+Randomness seeded to: 1902601227
+===============================================================================
+All tests passed (19 assertions in 1 test case)
+
+<end of output>
+Test time =   1.38 sec
+----------------------------------------------------------
+Test Passed.
+"HLERequestContext::WriteToOutgoingCommandBuffer" end time: Dec 06 12:42 EST
+"HLERequestContext::WriteToOutgoingCommandBuffer" time elapsed: 00:00:01
+----------------------------------------------------------
+
+12/72 Testing: HLERequestContext::PopulateFromIncomingCommandBuffer
+12/72 Test: HLERequestContext::PopulateFromIncomingCommandBuffer
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "HLERequestContext::PopulateFromIncomingCommandBuffer"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"HLERequestContext::PopulateFromIncomingCommandBuffer" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "HLERequestContext::PopulateFromIncomingCommandBuffer"
+Randomness seeded to: 2795793441
+===============================================================================
+All tests passed (30 assertions in 1 test case)
+
+<end of output>
+Test time =   1.50 sec
+----------------------------------------------------------
+Test Passed.
+"HLERequestContext::PopulateFromIncomingCommandBuffer" end time: Dec 06 12:42 EST
+"HLERequestContext::PopulateFromIncomingCommandBuffer" time elapsed: 00:00:01
+----------------------------------------------------------
+
+15/72 Testing: Memory Basics
+15/72 Test: Memory Basics
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Memory Basics"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Memory Basics" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Memory Basics"
+Randomness seeded to: 335174708
+===============================================================================
+All tests passed (46 assertions in 1 test case)
+
+<end of output>
+Test time =   1.51 sec
+----------------------------------------------------------
+Test Passed.
+"Memory Basics" end time: Dec 06 12:42 EST
+"Memory Basics" time elapsed: 00:00:01
+----------------------------------------------------------
+
+64/72 Testing: Nested Loop - ShaderJitTest
+64/72 Test: Nested Loop - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Nested Loop - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Nested Loop - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Nested Loop - ShaderJitTest"
+Randomness seeded to: 2768252146
+===============================================================================
+All tests passed (32 assertions in 1 test case)
+
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"Nested Loop - ShaderJitTest" end time: Dec 06 12:42 EST
+"Nested Loop - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/72 Testing: Conditional - ShaderJitTest
+66/72 Test: Conditional - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Conditional - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Conditional - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Conditional - ShaderJitTest"
+Randomness seeded to: 2012882700
+===============================================================================
+All tests passed (64 assertions in 1 test case)
+
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"Conditional - ShaderJitTest" end time: Dec 06 12:42 EST
+"Conditional - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/72 Testing: memory.IsValidVirtualAddress
+14/72 Test: memory.IsValidVirtualAddress
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "memory.IsValidVirtualAddress"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"memory.IsValidVirtualAddress" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "memory.IsValidVirtualAddress"
+Randomness seeded to: 1423061863
+===============================================================================
+All tests passed (12 assertions in 1 test case)
+
+<end of output>
+Test time =   0.26 sec
+----------------------------------------------------------
+Test Passed.
+"memory.IsValidVirtualAddress" end time: Dec 06 12:42 EST
+"memory.IsValidVirtualAddress" time elapsed: 00:00:00
+----------------------------------------------------------
+
+31/72 Testing: DP4 - ShaderJitTest
+31/72 Test: DP4 - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DP4 - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DP4 - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DP4 - ShaderJitTest"
+Randomness seeded to: 2787844732
+===============================================================================
+All tests passed (3 assertions in 1 test case)
+
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"DP4 - ShaderJitTest" end time: Dec 06 12:42 EST
+"DP4 - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/72 Testing: float16
+23/72 Test: float16
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "float16"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"float16" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "float16"
+Randomness seeded to: 1629294598
+===============================================================================
+All tests passed (17 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"float16" end time: Dec 06 12:42 EST
+"float16" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/72 Testing: float24
+21/72 Test: float24
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "float24"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"float24" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "float24"
+Randomness seeded to: 2811292224
+===============================================================================
+All tests passed (17 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"float24" end time: Dec 06 12:42 EST
+"float24" time elapsed: 00:00:00
+----------------------------------------------------------
+
+53/72 Testing: RSQ - ShaderJitTest
+53/72 Test: RSQ - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "RSQ - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"RSQ - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "RSQ - ShaderJitTest"
+Randomness seeded to: 333241676
+===============================================================================
+All tests passed (13 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"RSQ - ShaderJitTest" end time: Dec 06 12:42 EST
+"RSQ - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/72 Testing: ADD - ShaderInterpreterTest
+24/72 Test: ADD - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "ADD - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"ADD - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "ADD - ShaderInterpreterTest"
+Randomness seeded to: 150738726
+===============================================================================
+All tests passed (5 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"ADD - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"ADD - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/72 Testing: float20
+22/72 Test: float20
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "float20"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"float20" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "float20"
+Randomness seeded to: 722629295
+===============================================================================
+All tests passed (17 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"float20" end time: Dec 06 12:42 EST
+"float20" time elapsed: 00:00:00
+----------------------------------------------------------
+
+49/72 Testing: MIN - ShaderJitTest
+49/72 Test: MIN - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MIN - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MIN - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MIN - ShaderJitTest"
+Randomness seeded to: 2587599143
+===============================================================================
+All tests passed (7 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"MIN - ShaderJitTest" end time: Dec 06 12:42 EST
+"MIN - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/72 Testing: Uniform Read - ShaderJitTest
+57/72 Test: Uniform Read - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Uniform Read - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Uniform Read - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Uniform Read - ShaderJitTest"
+Randomness seeded to: 68298309
+===============================================================================
+All tests passed (96 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"Uniform Read - ShaderJitTest" end time: Dec 06 12:42 EST
+"Uniform Read - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/72 Testing: ParamPackage
+4/72 Test: ParamPackage
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "ParamPackage"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"ParamPackage" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "ParamPackage"
+Randomness seeded to: 1593731892
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"ParamPackage" end time: Dec 06 12:42 EST
+"ParamPackage" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/72 Testing: tests
+72/72 Test: tests
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"tests" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Randomness seeded to: 183416774
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+DSP LLE vs HLE
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/hle.cpp:17
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/hle.cpp:38: SKIPPED:
+explicitly with message:
+  Test requires dspaudio.cdc
+
+Couldn't find dspfirm
+-------------------------------------------------------------------------------
+Verify SourceStatus::Status::last_buffer_id 1
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:8
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:41: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+Couldn't find dspfirm
+-------------------------------------------------------------------------------
+Verify SourceStatus::Status::last_buffer_id 2
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:168
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:201: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+-------------------------------------------------------------------------------
+DSP LLE Sanity
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/lle/lle.cpp:17
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/lle/lle.cpp:33: SKIPPED:
+explicitly with message:
+  Test requires dspaudio.cdc
+
+Couldn't find dspfirm
+-------------------------------------------------------------------------------
+AudioTest-BiquadFilter
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/merryhime_3ds_audio/audio_test_biquad_filter.cpp:8
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/merryhime_3ds_audio/audio_test_biquad_filter.cpp:36: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+===============================================================================
+test cases:   71 |   66 passed | 5 skipped
+assertions: 1113 | 1113 passed
+
+<end of output>
+Test time =   1.93 sec
+----------------------------------------------------------
+Test Passed.
+"tests" end time: Dec 06 12:42 EST
+"tests" time elapsed: 00:00:01
+----------------------------------------------------------
+
+54/72 Testing: SETEMIT - ShaderInterpreterTest
+54/72 Test: SETEMIT - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SETEMIT - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SETEMIT - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SETEMIT - ShaderInterpreterTest"
+Randomness seeded to: 3903679142
+===============================================================================
+All tests passed (48 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SETEMIT - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"SETEMIT - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/72 Testing: SlotVector contains
+5/72 Test: SlotVector contains
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SlotVector contains"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SlotVector contains" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SlotVector contains"
+Randomness seeded to: 787946895
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SlotVector contains" end time: Dec 06 12:42 EST
+"SlotVector contains" time elapsed: 00:00:00
+----------------------------------------------------------
+
+43/72 Testing: SLT - ShaderJitTest
+43/72 Test: SLT - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SLT - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SLT - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SLT - ShaderJitTest"
+Randomness seeded to: 4009550142
+===============================================================================
+All tests passed (9 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SLT - ShaderJitTest" end time: Dec 06 12:42 EST
+"SLT - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/72 Testing: ADD - ShaderJitTest
+25/72 Test: ADD - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "ADD - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"ADD - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "ADD - ShaderJitTest"
+Randomness seeded to: 3541978253
+===============================================================================
+All tests passed (5 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"ADD - ShaderJitTest" end time: Dec 06 12:42 EST
+"ADD - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/72 Testing: Dest Mask - ShaderJitTest
+61/72 Test: Dest Mask - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Dest Mask - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Dest Mask - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Dest Mask - ShaderJitTest"
+Randomness seeded to: 152999272
+===============================================================================
+All tests passed (15 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"Dest Mask - ShaderJitTest" end time: Dec 06 12:42 EST
+"Dest Mask - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/72 Testing: CALL - ShaderInterpreterTest
+26/72 Test: CALL - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CALL - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CALL - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CALL - ShaderInterpreterTest"
+Randomness seeded to: 3341561920
+===============================================================================
+All tests passed (1 assertion in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"CALL - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"CALL - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/72 Testing: CoreTiming[ChainScheduling]
+9/72 Test: CoreTiming[ChainScheduling]
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CoreTiming\[ChainScheduling\]"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CoreTiming[ChainScheduling]" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CoreTiming\[ChainScheduling\]"
+Randomness seeded to: 1389032760
+===============================================================================
+All tests passed (27 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"CoreTiming[ChainScheduling]" end time: Dec 06 12:42 EST
+"CoreTiming[ChainScheduling]" time elapsed: 00:00:00
+----------------------------------------------------------
+
+29/72 Testing: DP3 - ShaderJitTest
+29/72 Test: DP3 - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DP3 - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DP3 - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DP3 - ShaderJitTest"
+Randomness seeded to: 1742268911
+===============================================================================
+All tests passed (3 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"DP3 - ShaderJitTest" end time: Dec 06 12:42 EST
+"DP3 - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+41/72 Testing: SGE - ShaderJitTest
+41/72 Test: SGE - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SGE - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SGE - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SGE - ShaderJitTest"
+Randomness seeded to: 3861267394
+===============================================================================
+All tests passed (9 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SGE - ShaderJitTest" end time: Dec 06 12:42 EST
+"SGE - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/72 Testing: MAD - ShaderJitTest
+63/72 Test: MAD - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MAD - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MAD - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MAD - ShaderJitTest"
+Randomness seeded to: 3551533593
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MAD - ShaderJitTest" end time: Dec 06 12:42 EST
+"MAD - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+48/72 Testing: MIN - ShaderInterpreterTest
+48/72 Test: MIN - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MIN - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MIN - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MIN - ShaderInterpreterTest"
+Randomness seeded to: 2753347642
+===============================================================================
+All tests passed (7 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MIN - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"MIN - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+40/72 Testing: SGE - ShaderInterpreterTest
+40/72 Test: SGE - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SGE - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SGE - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SGE - ShaderInterpreterTest"
+Randomness seeded to: 2049683394
+===============================================================================
+All tests passed (9 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SGE - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"SGE - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/72 Testing: CoreTiming[PredictableLateness]
+8/72 Test: CoreTiming[PredictableLateness]
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CoreTiming\[PredictableLateness\]"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CoreTiming[PredictableLateness]" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CoreTiming\[PredictableLateness\]"
+Randomness seeded to: 3176713688
+===============================================================================
+All tests passed (10 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"CoreTiming[PredictableLateness]" end time: Dec 06 12:42 EST
+"CoreTiming[PredictableLateness]" time elapsed: 00:00:00
+----------------------------------------------------------
+
+28/72 Testing: DP3 - ShaderInterpreterTest
+28/72 Test: DP3 - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DP3 - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DP3 - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DP3 - ShaderInterpreterTest"
+Randomness seeded to: 2942583970
+===============================================================================
+All tests passed (3 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"DP3 - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"DP3 - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/72 Testing: Dest Mask - ShaderInterpreterTest
+60/72 Test: Dest Mask - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Dest Mask - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Dest Mask - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Dest Mask - ShaderInterpreterTest"
+Randomness seeded to: 2795696011
+===============================================================================
+All tests passed (15 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"Dest Mask - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"Dest Mask - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/72 Testing: SplitFilename83 Sanity
+2/72 Test: SplitFilename83 Sanity
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SplitFilename83 Sanity"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SplitFilename83 Sanity" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SplitFilename83 Sanity"
+Randomness seeded to: 3735353011
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SplitFilename83 Sanity" end time: Dec 06 12:42 EST
+"SplitFilename83 Sanity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+35/72 Testing: LG2 - ShaderJitTest
+35/72 Test: LG2 - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "LG2 - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"LG2 - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "LG2 - ShaderJitTest"
+Randomness seeded to: 816511672
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"LG2 - ShaderJitTest" end time: Dec 06 12:42 EST
+"LG2 - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+55/72 Testing: SETEMIT - ShaderJitTest
+55/72 Test: SETEMIT - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SETEMIT - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SETEMIT - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SETEMIT - ShaderJitTest"
+Randomness seeded to: 2081692887
+===============================================================================
+All tests passed (48 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SETEMIT - ShaderJitTest" end time: Dec 06 12:42 EST
+"SETEMIT - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+30/72 Testing: DP4 - ShaderInterpreterTest
+30/72 Test: DP4 - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DP4 - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DP4 - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DP4 - ShaderInterpreterTest"
+Randomness seeded to: 1832230407
+===============================================================================
+All tests passed (3 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"DP4 - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"DP4 - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+36/72 Testing: EX2 - ShaderInterpreterTest
+36/72 Test: EX2 - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "EX2 - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"EX2 - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "EX2 - ShaderInterpreterTest"
+Randomness seeded to: 1349329587
+===============================================================================
+All tests passed (7 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"EX2 - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"EX2 - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/72 Testing: MUL - ShaderJitTest
+39/72 Test: MUL - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MUL - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MUL - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MUL - ShaderJitTest"
+Randomness seeded to: 3973585569
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"MUL - ShaderJitTest" end time: Dec 06 12:42 EST
+"MUL - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+68/72 Testing: Source Swizzle - ShaderJitTest
+68/72 Test: Source Swizzle - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Source Swizzle - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Source Swizzle - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Source Swizzle - ShaderJitTest"
+Randomness seeded to: 2431428683
+===============================================================================
+All tests passed (21 assertions in 1 test case)
+
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"Source Swizzle - ShaderJitTest" end time: Dec 06 12:42 EST
+"Source Swizzle - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/72 Testing: CoreTiming[SharedSlot]
+7/72 Test: CoreTiming[SharedSlot]
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CoreTiming\[SharedSlot\]"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CoreTiming[SharedSlot]" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CoreTiming\[SharedSlot\]"
+Randomness seeded to: 2768455497
+===============================================================================
+All tests passed (18 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"CoreTiming[SharedSlot]" end time: Dec 06 12:42 EST
+"CoreTiming[SharedSlot]" time elapsed: 00:00:00
+----------------------------------------------------------
+
+56/72 Testing: Uniform Read - ShaderInterpreterTest
+56/72 Test: Uniform Read - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Uniform Read - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Uniform Read - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Uniform Read - ShaderInterpreterTest"
+Randomness seeded to: 2108936184
+===============================================================================
+All tests passed (96 assertions in 1 test case)
+
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"Uniform Read - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"Uniform Read - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/72 Testing: DPH - ShaderJitTest
+33/72 Test: DPH - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DPH - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DPH - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DPH - ShaderJitTest"
+Randomness seeded to: 575198890
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"DPH - ShaderJitTest" end time: Dec 06 12:42 EST
+"DPH - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+45/72 Testing: FLR - ShaderJitTest
+45/72 Test: FLR - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "FLR - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"FLR - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "FLR - ShaderJitTest"
+Randomness seeded to: 4109945781
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"FLR - ShaderJitTest" end time: Dec 06 12:42 EST
+"FLR - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+51/72 Testing: RCP - ShaderJitTest
+51/72 Test: RCP - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "RCP - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"RCP - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "RCP - ShaderJitTest"
+Randomness seeded to: 3616630521
+===============================================================================
+All tests passed (12 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"RCP - ShaderJitTest" end time: Dec 06 12:42 EST
+"RCP - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/72 Testing: NormalizeNFDToNFC Sanity
+3/72 Test: NormalizeNFDToNFC Sanity
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "NormalizeNFDToNFC Sanity"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"NormalizeNFDToNFC Sanity" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "NormalizeNFDToNFC Sanity"
+Randomness seeded to: 765994288
+===============================================================================
+All tests passed (1 assertion in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"NormalizeNFDToNFC Sanity" end time: Dec 06 12:42 EST
+"NormalizeNFDToNFC Sanity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/72 Testing: Address Register Offset - ShaderJitTest
+59/72 Test: Address Register Offset - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Address Register Offset - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Address Register Offset - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Address Register Offset - ShaderJitTest"
+Randomness seeded to: 2599927016
+===============================================================================
+All tests passed (14 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"Address Register Offset - ShaderJitTest" end time: Dec 06 12:42 EST
+"Address Register Offset - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+69/72 Testing: ETC1 differential subblock clamps the 5-bit base plus delta
+69/72 Test: ETC1 differential subblock clamps the 5-bit base plus delta
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "ETC1 differential subblock clamps the 5-bit base plus delta"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"ETC1 differential subblock clamps the 5-bit base plus delta" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "ETC1 differential subblock clamps the 5-bit base plus delta"
+Randomness seeded to: 3475504304
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"ETC1 differential subblock clamps the 5-bit base plus delta" end time: Dec 06 12:42 EST
+"ETC1 differential subblock clamps the 5-bit base plus delta" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/72 Testing: Address Register Offset - ShaderInterpreterTest
+58/72 Test: Address Register Offset - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Address Register Offset - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Address Register Offset - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Address Register Offset - ShaderInterpreterTest"
+Randomness seeded to: 3957095748
+===============================================================================
+All tests passed (14 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"Address Register Offset - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"Address Register Offset - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+38/72 Testing: MUL - ShaderInterpreterTest
+38/72 Test: MUL - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MUL - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MUL - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MUL - ShaderInterpreterTest"
+Randomness seeded to: 2133779812
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MUL - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"MUL - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+44/72 Testing: FLR - ShaderInterpreterTest
+44/72 Test: FLR - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "FLR - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"FLR - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "FLR - ShaderInterpreterTest"
+Randomness seeded to: 4088530278
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"FLR - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"FLR - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+67/72 Testing: Source Swizzle - ShaderInterpreterTest
+67/72 Test: Source Swizzle - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Source Swizzle - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Source Swizzle - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Source Swizzle - ShaderInterpreterTest"
+Randomness seeded to: 904510795
+===============================================================================
+All tests passed (21 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"Source Swizzle - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"Source Swizzle - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+34/72 Testing: LG2 - ShaderInterpreterTest
+34/72 Test: LG2 - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "LG2 - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"LG2 - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "LG2 - ShaderInterpreterTest"
+Randomness seeded to: 4071323334
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"LG2 - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"LG2 - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+46/72 Testing: MAX - ShaderInterpreterTest
+46/72 Test: MAX - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MAX - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MAX - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MAX - ShaderInterpreterTest"
+Randomness seeded to: 821915504
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MAX - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"MAX - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+42/72 Testing: SLT - ShaderInterpreterTest
+42/72 Test: SLT - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "SLT - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"SLT - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "SLT - ShaderInterpreterTest"
+Randomness seeded to: 4152032138
+===============================================================================
+All tests passed (9 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"SLT - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"SLT - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+1/72 Testing: BitField
+1/72 Test: BitField
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "BitField"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"BitField" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "BitField"
+Randomness seeded to: 731348835
+===============================================================================
+All tests passed (14 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"BitField" end time: Dec 06 12:42 EST
+"BitField" time elapsed: 00:00:00
+----------------------------------------------------------
+
+27/72 Testing: CALL - ShaderJitTest
+27/72 Test: CALL - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CALL - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CALL - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CALL - ShaderJitTest"
+Randomness seeded to: 261954290
+===============================================================================
+All tests passed (1 assertion in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"CALL - ShaderJitTest" end time: Dec 06 12:42 EST
+"CALL - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+47/72 Testing: MAX - ShaderJitTest
+47/72 Test: MAX - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MAX - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MAX - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MAX - ShaderJitTest"
+Randomness seeded to: 101634920
+===============================================================================
+All tests passed (6 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MAX - ShaderJitTest" end time: Dec 06 12:42 EST
+"MAX - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/72 Testing: Conditional - ShaderInterpreterTest
+65/72 Test: Conditional - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Conditional - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Conditional - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Conditional - ShaderInterpreterTest"
+Randomness seeded to: 2744137182
+===============================================================================
+All tests passed (64 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"Conditional - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"Conditional - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+52/72 Testing: RSQ - ShaderInterpreterTest
+52/72 Test: RSQ - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "RSQ - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"RSQ - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "RSQ - ShaderInterpreterTest"
+Randomness seeded to: 93189699
+===============================================================================
+All tests passed (13 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"RSQ - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"RSQ - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+32/72 Testing: DPH - ShaderInterpreterTest
+32/72 Test: DPH - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DPH - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DPH - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DPH - ShaderInterpreterTest"
+Randomness seeded to: 3293948669
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"DPH - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"DPH - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/72 Testing: CoreTiming[BasicOrder]
+6/72 Test: CoreTiming[BasicOrder]
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "CoreTiming\[BasicOrder\]"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"CoreTiming[BasicOrder]" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "CoreTiming\[BasicOrder\]"
+Randomness seeded to: 1257220847
+===============================================================================
+All tests passed (30 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"CoreTiming[BasicOrder]" end time: Dec 06 12:42 EST
+"CoreTiming[BasicOrder]" time elapsed: 00:00:00
+----------------------------------------------------------
+
+37/72 Testing: EX2 - ShaderJitTest
+37/72 Test: EX2 - ShaderJitTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "EX2 - ShaderJitTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"EX2 - ShaderJitTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "EX2 - ShaderJitTest"
+Randomness seeded to: 3622589958
+===============================================================================
+All tests passed (7 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"EX2 - ShaderJitTest" end time: Dec 06 12:42 EST
+"EX2 - ShaderJitTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/72 Testing: PathParser - Host file system
+11/72 Test: PathParser - Host file system
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "PathParser - Host file system"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"PathParser - Host file system" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "PathParser - Host file system"
+Randomness seeded to: 4012148120
+===============================================================================
+All tests passed (5 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"PathParser - Host file system" end time: Dec 06 12:42 EST
+"PathParser - Host file system" time elapsed: 00:00:00
+----------------------------------------------------------
+
+50/72 Testing: RCP - ShaderInterpreterTest
+50/72 Test: RCP - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "RCP - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"RCP - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "RCP - ShaderInterpreterTest"
+Randomness seeded to: 2307800396
+===============================================================================
+All tests passed (12 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"RCP - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"RCP - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+70/72 Testing: ETC1 differential subblock keeps in-range base values
+70/72 Test: ETC1 differential subblock keeps in-range base values
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "ETC1 differential subblock keeps in-range base values"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"ETC1 differential subblock keeps in-range base values" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "ETC1 differential subblock keeps in-range base values"
+Randomness seeded to: 709243346
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"ETC1 differential subblock keeps in-range base values" end time: Dec 06 12:42 EST
+"ETC1 differential subblock keeps in-range base values" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/72 Testing: PathParser
+10/72 Test: PathParser
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "PathParser"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"PathParser" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "PathParser"
+Randomness seeded to: 1206199509
+===============================================================================
+All tests passed (9 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"PathParser" end time: Dec 06 12:42 EST
+"PathParser" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/72 Testing: MAD - ShaderInterpreterTest
+62/72 Test: MAD - ShaderInterpreterTest
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "MAD - ShaderInterpreterTest"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"MAD - ShaderInterpreterTest" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "MAD - ShaderInterpreterTest"
+Randomness seeded to: 3939580701
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"MAD - ShaderInterpreterTest" end time: Dec 06 12:42 EST
+"MAD - ShaderInterpreterTest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/72 Testing: PerfStats can stop during frame-time warmup
+16/72 Test: PerfStats can stop during frame-time warmup
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "PerfStats can stop during frame-time warmup"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"PerfStats can stop during frame-time warmup" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "PerfStats can stop during frame-time warmup"
+Randomness seeded to: 1770713218
+===============================================================================
+All tests passed (2 assertions in 1 test case)
+
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"PerfStats can stop during frame-time warmup" end time: Dec 06 12:42 EST
+"PerfStats can stop during frame-time warmup" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/72 Testing: DSP LLE vs HLE
+17/72 Test: DSP LLE vs HLE
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DSP LLE vs HLE"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DSP LLE vs HLE" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DSP LLE vs HLE"
+Randomness seeded to: 3075158819
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+DSP LLE vs HLE
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/hle.cpp:17
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/hle.cpp:38: SKIPPED:
+explicitly with message:
+  Test requires dspaudio.cdc
+
+================================================================================
+test cases: 1 | 1 skipped
+assertions: - none -
+
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"DSP LLE vs HLE" end time: Dec 06 12:42 EST
+"DSP LLE vs HLE" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/72 Testing: Verify SourceStatus::Status::last_buffer_id 1
+18/72 Test: Verify SourceStatus::Status::last_buffer_id 1
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Verify SourceStatus::Status::last_buffer_id 1"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Verify SourceStatus::Status::last_buffer_id 1" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Verify SourceStatus::Status::last_buffer_id 1"
+Randomness seeded to: 958805394
+Couldn't find dspfirm
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Verify SourceStatus::Status::last_buffer_id 1
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:8
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:41: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+================================================================================
+test cases: 1 | 1 skipped
+assertions: 2 | 2 passed
+
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"Verify SourceStatus::Status::last_buffer_id 1" end time: Dec 06 12:42 EST
+"Verify SourceStatus::Status::last_buffer_id 1" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/72 Testing: Verify SourceStatus::Status::last_buffer_id 2
+19/72 Test: Verify SourceStatus::Status::last_buffer_id 2
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "Verify SourceStatus::Status::last_buffer_id 2"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"Verify SourceStatus::Status::last_buffer_id 2" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "Verify SourceStatus::Status::last_buffer_id 2"
+Randomness seeded to: 2657291012
+Couldn't find dspfirm
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Verify SourceStatus::Status::last_buffer_id 2
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:168
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/hle/source.cpp:201: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+================================================================================
+test cases: 1 | 1 skipped
+assertions: 4 | 4 passed
+
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"Verify SourceStatus::Status::last_buffer_id 2" end time: Dec 06 12:42 EST
+"Verify SourceStatus::Status::last_buffer_id 2" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/72 Testing: DSP LLE Sanity
+20/72 Test: DSP LLE Sanity
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "DSP LLE Sanity"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"DSP LLE Sanity" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "DSP LLE Sanity"
+Randomness seeded to: 3100015571
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+DSP LLE Sanity
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/lle/lle.cpp:17
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/lle/lle.cpp:33: SKIPPED:
+explicitly with message:
+  Test requires dspaudio.cdc
+
+================================================================================
+test cases: 1 | 1 skipped
+assertions: - none -
+
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"DSP LLE Sanity" end time: Dec 06 12:42 EST
+"DSP LLE Sanity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+71/72 Testing: AudioTest-BiquadFilter
+71/72 Test: AudioTest-BiquadFilter
+Command: "/Users/anthonygarcia/azahar/build/metaliris-native/bin/Release/tests" "AudioTest-BiquadFilter"
+Directory: /Users/anthonygarcia/azahar/build/metaliris-native/src/tests
+"AudioTest-BiquadFilter" start time: Dec 06 12:42 EST
+Output:
+----------------------------------------------------------
+Filters: "AudioTest-BiquadFilter"
+Randomness seeded to: 3479082938
+Couldn't find dspfirm
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.8.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+AudioTest-BiquadFilter
+-------------------------------------------------------------------------------
+/Users/anthonygarcia/azahar/src/tests/audio_core/merryhime_3ds_audio/audio_test_biquad_filter.cpp:8
+...............................................................................
+
+/Users/anthonygarcia/azahar/src/tests/audio_core/merryhime_3ds_audio/audio_test_biquad_filter.cpp:36: SKIPPED:
+explicitly with message:
+  Couldn't load firmware
+
+================================================================================
+test cases:  1 |  0 passed | 1 skipped
+assertions: 61 | 61 passed
+
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"AudioTest-BiquadFilter" end time: Dec 06 12:42 EST
+"AudioTest-BiquadFilter" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 06 12:42 EST

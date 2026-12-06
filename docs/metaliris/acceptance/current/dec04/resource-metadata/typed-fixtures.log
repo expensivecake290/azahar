@@ -1,0 +1,78 @@
+Read history 2048 independent ranges: 1.136 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 0.494 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+PASS geometry shares native encoders, preserves blend order and drains at copy and submit
+PASS Metal 4 render passes, feedback, rectangular clear and MSAA resolve
+Exit 0 from ./029/metal-render-tests '<repo>/docs/metaliris/029/verify.metal'
+PASS exact immutable descriptor generations, native table fallback and device identity
+Exit 0 from ./typed-descriptor-tests '<repo>/docs/metaliris/027/verify.metal'
+Read history 2048 independent ranges: 1.107 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 0.163 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 0.167 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 1.116 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 1.102 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 0.172 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 0.172 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 1.099 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 1.130 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 0.167 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 0.174 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 1.115 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 1.096 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Read history 2048 independent ranges: 0.165 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 0.160 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./typed-scheduler-tests
+Read history 2048 independent ranges: 1.095 ms
+PASS cached buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./before-scheduler-tests
+Complete status 0

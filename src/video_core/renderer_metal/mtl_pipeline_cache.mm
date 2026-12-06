@@ -401,14 +401,41 @@ public:
             callback(VideoCore::LoadCallbackStage::Build, 0, count, "Metal shaders and pipelines");
         }
 
-        for (const auto& entry : contents.records) {
+        const auto build = [&](const ShaderCacheRecord& entry) {
+            @autoreleasepool {
+                if (const auto* pipeline = std::get_if<GraphicsPipelineKey>(&entry)) {
+                    return Require(*pipeline, true, &stop).GetStatus(context) ==
+                           PipelineBuildStatus::Success;
+                }
+                return Preload(std::get<CachedShaderFunction>(entry), stop);
+            }
+        };
+        const auto concurrency =
+            std::min({count, options.pipeline_workers, options.max_pipeline_jobs});
+        std::optional<Common::ThreadWorker> warmup_workers;
+        std::vector<std::future<bool>> pending;
+        const auto enqueue = [&](std::size_t index) {
+            std::packaged_task<bool()> task([&, index] { return build(contents.records[index]); });
+            auto future = task.get_future();
+            warmup_workers->QueueWork([task = std::move(task)]() mutable { task(); });
+            return future;
+        };
+        if (options.async_shaders && concurrency > 1 && !Canceled(&stop)) {
+            // Keep only as many recipes in flight as the existing pipeline compiler can run.
+            // Results are processed in record order on the caller, including progress callbacks.
+            pending.reserve(concurrency);
+            warmup_workers.emplace(concurrency, "Metaliris cache warmup");
+            for (std::size_t i = 0; i < concurrency; ++i) {
+                pending.emplace_back(enqueue(i));
+            }
+        }
+
+        for (std::size_t i = 0; i < count; ++i) {
             if (Canceled(&stop)) {
                 break;
             }
-            const bool success = std::holds_alternative<GraphicsPipelineKey>(entry)
-                                     ? Require(std::get<GraphicsPipelineKey>(entry), true, &stop)
-                                               .GetStatus(context) == PipelineBuildStatus::Success
-                                     : Preload(std::get<CachedShaderFunction>(entry), stop);
+            const auto& entry = contents.records[i];
+            const bool success = pending.empty() ? build(entry) : pending[i % pending.size()].get();
             if (Canceled(&stop)) {
                 break;
             }
@@ -423,6 +450,9 @@ public:
             if (callback) {
                 callback(VideoCore::LoadCallbackStage::Build, result.completed, count,
                          "Metal shaders and pipelines");
+            }
+            if (!pending.empty() && pending.size() < count - i && !Canceled(&stop)) {
+                pending[i % pending.size()] = enqueue(i + pending.size());
             }
         }
         result.canceled = Canceled(&stop) || contents.status == ShaderCacheReadStatus::Canceled;

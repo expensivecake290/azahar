@@ -171,7 +171,28 @@
       "evidence_path": "022/reopen-026.log",
       "status": "PENDING",
       "actual_result": "Exact SDK consumer compiled, linked and passed PICA regression; cross-context native bind remains pending in Phase 027."
+    },
+    {
+      "id": "MTL-022-TYPED-RESOURCE-USES",
+      "reopening": "REOPEN-022-TYPED-RESOURCE-USES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_scheduler.h",
+        "sha256": "1db8d6b9a969e9e63c5834ca5a5cf570eceea880862ade95dcca6d3e1823cf1e",
+        "line": 34,
+        "symbol": "struct ResourceUse"
+      },
+      "contract": "Typed resource-use contract and generic call sites",
+      "native_mapping": "Use Metal-typed descriptor resource uses for backing and buffer validation. Preserve inferred resource resolution for generic callers.",
+      "expected_result": "Maintain exact backing ranges, residency, barrier stages and native GPU readback while removing known-resource protocol queries.",
+      "dependency_owner": "022",
+      "status": "PASS",
+      "evidence_path": "acceptance/current/dec06/typed-resource-uses/results.json",
+      "actual_result": "The native Objective-C++ scheduler consumer compiles and links. Native fixtures verify typed and inferred aliases and range bounds.",
+      "actual_evidence": [
+        "acceptance/current/dec06/typed-resource-uses/results.json",
+        "acceptance/current/dec06/typed-resource-uses/metal-validation.log"
+      ]
     }
   ],
-  "owner_sha256_after": "d9ebf7424af2d76c6a0ebec3ac79d58fc2a22da93084c19e054fccd9e52d1bba"
+  "owner_sha256_after": "8bbfc7fd31963c2db4a0a7661ea3c64fc121ba4b3a2eef73b829d98cde126324"
 }

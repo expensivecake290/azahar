@@ -124,7 +124,29 @@
       "actual_evidence": [
         "acceptance/current/dec02/029.log"
       ]
+    },
+    {
+      "id": "AZ-029-INDEPENDENT-GEOMETRY-BATCHES",
+      "source": {
+        "path": "src/video_core/renderer_metal/mtl_render_manager.mm",
+        "sha256": "c600564a06f526f0ec50aeff1019ac673f81b632c9a8f6ee829e1024bb1d08c9",
+        "line": 1,
+        "symbol": "mtl_render_manager"
+      },
+      "contract": "Preserve guest primitive, attachment and resource visibility ordering while removing per-draw encoder breaks for independent geometry.",
+      "native_mapping": "Drain bounded compatible work into one native compute encoder and one ordered render pass. Preserve original load/store and incompatible-pass, explicit split, feedback and submit boundaries.",
+      "expected_result": "Exact pixels and encoder identity across compatible draws. Real splits remain at dependencies and submission.",
+      "dependency_owner": "029",
+      "command": "zsh docs/metaliris/029/verify.sh <native-build-dir> <scratch-dir> runtime",
+      "evidence_path": "acceptance/current/dec02/kirby-guest-attachment-trace.json",
+      "status": "PASS",
+      "actual_result": "Physical M1 with Metal API Validation passed encoder reuse, separate compute outputs visible to vertex stage, FIFO guest draw and blend order, explicit feedback copy and implicit submit drain. Both encoder counts dropped from 512 to 8 in the fixture. The full pipeline consumer gate and in-game profiling remain open.",
+      "reopening": "REOPEN-029-INDEPENDENT-GEOMETRY-BATCHES",
+      "actual_evidence": [
+        "acceptance/current/dec03/encoder-fixtures.log",
+        "acceptance/current/dec03/encoder-batching.json"
+      ]
     }
   ],
-  "owner_sha256_after": "a777ba9a63ac1319f543bb2c25879653bca7033665fa7d99a38883a543b7fc72"
+  "owner_sha256_after": "e35194935a37b694a42fbaeb95082c39c5785238bbbb1e4ae990f163520e0872"
 }

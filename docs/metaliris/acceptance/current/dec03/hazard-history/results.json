@@ -1,0 +1,36 @@
+{
+  "checkpoint": "Kirby Planet Robobot Stage 1 save slot 1, Apple M1, 4× internal, 1280×509 output, async shaders, VSync on, Spatial off, post-warmup frame-time rows 201–400.",
+  "baseline": {
+    "samples": 200,
+    "p50_ms": 32.176,
+    "p95_ms": 40.681,
+    "evidence": "acceptance/current/dec03/hazard-history/baseline.csv",
+    "savestate_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057"
+  },
+  "optimized": {
+    "samples": 200,
+    "p50_ms": 32.274,
+    "p95_ms": 35.909,
+    "evidence": "acceptance/current/dec03/hazard-history/optimized.csv",
+    "savestate_sha256": "5024c09b1215db4aa9bf9923482f3da75491078b3baec55d9a8dd2e33e3b8057"
+  },
+  "captures": {
+    "frame-136-1280x509-p5120.bgra": "f3e0340bf5782bf9a125b8cd8396d2dd963d22a1b51dc8e35eaadb1016a599fc",
+    "frame-164-1280x509-p5120.bgra": "f51ca7598c6b16fc21a11c00ce3e0c274c9476fa080a3766b07fd7a1336916f1",
+    "frame-132-1280x509-p5120.bgra": "0f7559d83c0641b552b2c28797dac3fdc444db9d6e12edabf139e819cd9a5a11",
+    "frame-160-1280x509-p5120.bgra": "129aa2fd2af6f90cca3a8f12479b87995eb18a8ca6397a0edc6916eea41ba631",
+    "frame-128-1280x509-p5120.bgra": "51ba92c7f0ce66c070a130a44efcc1b288700965fdf2ef3be85a1fb6092213dd",
+    "frame-124-1280x509-p5120.bgra": "45bda83e5c5d76ab3d5577b29b8dd654e690273168199ddd383b04180dc734d6",
+    "frame-120-1280x509-p5120.bgra": "77c3ee8788c897291362e3262ba6564105e94c1de1700b07dd6fef08d5a46f5f",
+    "frame-140-1280x509-p5120.bgra": "95b9b00e8b0156d015d4047b0388521a8312e61260b87f8851aacfbe6a1f2bf8",
+    "frame-144-1280x509-p5120.bgra": "d2f73070a02da726389399ee80d0bfaae23eb8a8967f59f0261c9330cb658555",
+    "frame-148-1280x509-p5120.bgra": "8ba578677b5ba7f9508aed52f75808b5100becb80e4edf40c953634ab476c75d",
+    "frame-152-1280x509-p5120.bgra": "99baa469f873cc0eb98d2e1252e7893e847004e2b46a6850b0e9df232006efb3",
+    "frame-156-1280x509-p5120.bgra": "ba1710ecf17e8da75ccb28371b40760731384707bf8a8380a5aa001ddbe00488"
+  },
+  "read_range_fixture_ms": {
+    "baseline": 40.994,
+    "optimized": 2.162,
+    "note": "CPU-only synchronization loop, 2048 independent ranges on a single native buffer, phase fixture compiled with default flags and API validation. Both then passed actual GPU write-after-read and read-after-write visibility."
+  }
+}

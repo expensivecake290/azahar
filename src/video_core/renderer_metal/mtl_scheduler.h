@@ -32,6 +32,12 @@ enum class QueueType : u8 {
 };
 
 struct ResourceUse {
+    enum class Kind : u8 {
+        Inferred,
+        Buffer,
+        Texture,
+    };
+
     id<MTLResource> resource;
     BufferAccess access;
     MTLStages stages;
@@ -39,6 +45,17 @@ struct ResourceUse {
     BufferRange range{};
     /// Optional shared backing identity for resources that alias the same allocation.
     id<MTLResource> backing = nil;
+    Kind kind = Kind::Inferred;
+
+    [[nodiscard]] static ResourceUse ForBuffer(id<MTLBuffer> buffer, BufferAccess access,
+                                               MTLStages stages, BufferRange range) {
+        return {buffer, access, stages, range, buffer, Kind::Buffer};
+    }
+
+    [[nodiscard]] static ResourceUse ForTexture(id<MTLTexture> texture, BufferAccess access,
+                                                MTLStages stages) {
+        return {texture, access, stages, {}, nil, Kind::Texture};
+    }
 
     [[nodiscard]] static constexpr bool Conflicts(BufferAccess first, BufferRange first_range,
                                                    BufferAccess second, BufferRange second_range) {

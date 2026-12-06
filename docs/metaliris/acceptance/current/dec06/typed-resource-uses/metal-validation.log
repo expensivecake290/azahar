@@ -1,0 +1,12 @@
+Exit 0 from ./range-bench > range-bench.log
+Read history 2048 independent ranges: 1.526 ms
+PASS repeated buffer bounds and explicit versus inferred texture-buffer aliases
+PASS scheduler FIFO, hazards, capacity-one retirement, visibility, checkpoints, failure and shutdown
+Exit 0 from ./scheduler-tests
+PASS exact immutable descriptor generations, native table fallback and device identity
+Exit 0 from ./descriptor-tests docs/metaliris/027/verify.metal
+PASS unified budget concurrency, overflow, rollback and owned VM range validation
+PASS out-of-order range retirement, moved leases and recycled slot isolation
+PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime
+Exit 0 from ../buffer-leases/017/metal-memory-tests
+Complete status 0

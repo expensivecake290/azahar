@@ -1,0 +1,9 @@
+[   0.199020] Input <Info> input_common/udp/client.cpp:StartCommunication:206: Starting communication with UDP input server on 127.0.0.1:26760
+[   2.827805] Config <Info> common/settings.cpp:operator():87: Renderer_GraphicsAPI: Metal
+[   2.827805] Config <Info> common/settings.cpp:operator():87: Renderer_AsyncShaders: true
+[   2.827812] Config <Info> common/settings.cpp:operator():87: Renderer_UseResolutionFactor: 1
+[   2.827813] Config <Info> common/settings.cpp:operator():87: Renderer_UseMetalFXSpatial: false
+[   2.827819] Config <Info> common/settings.cpp:operator():87: Renderer_VSyncNew: true
+[   3.366664] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969381), Version 27.2 (Build 26B5086k)
+[  84.418531] Core <Info> core/core.cpp:RunLoop:200: Begin load of slot 1
+[  84.919317] Render <Info> video_core/renderer_metal/mtl_instance.mm:Instance:216: Metal 4 device: Apple M1 (registry ID 4294969381), Version 27.2 (Build 26B5086k)
