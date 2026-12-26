@@ -31,6 +31,7 @@
 #include <fmt/format.h>
 #include "citra_qt/citra_qt.h"
 #include "citra_qt/compatibility_list.h"
+#include "citra_qt/game_grid.h"
 #include "citra_qt/game_list.h"
 #include "citra_qt/game_list_p.h"
 #include "citra_qt/game_list_worker.h"
@@ -108,7 +109,11 @@ bool GameListSearchField::KeyReleaseEater::eventFilter(QObject* obj, QEvent* eve
         const auto* press = static_cast<QKeyEvent*>(event);
         if (press->key() == Qt::Key_Up || press->key() == Qt::Key_Down ||
             press->key() == Qt::Key_Tab) {
-            gamelist->tree_view->setFocusFromKeyboard();
+            if (gamelist->grid && gamelist->grid->isVisible()) {
+                gamelist->grid->FocusGames();
+            } else {
+                gamelist->tree_view->setFocusFromKeyboard();
+            }
             return true; // consume so the line edit doesn't also handle it
         }
         return QObject::eventFilter(obj, event);
@@ -322,6 +327,9 @@ void GameList::OnTextChanged(const QString& new_text) {
             }
         }
     }
+    if (grid && !grid->isHidden() && tree_view->isEnabled()) {
+        grid->Refresh();
+    }
 }
 
 void GameList::OnUpdateThemedIcons() {
@@ -460,6 +468,25 @@ GameList::~GameList() {
     emit ShouldCancelWorker();
 }
 
+void GameList::SetGridVisible(bool visible) {
+    UISettings::values.show_game_grid = visible;
+    if (visible && !grid) {
+        grid = new GameGrid(tree_view, this);
+        layout->insertWidget(0, grid);
+        connect(grid, &GameGrid::Activated, this, &GameList::ValidateEntry);
+        connect(grid, &GameGrid::AddDirectory, this, &GameList::AddDirectory);
+        connect(grid, &GameGrid::ContextRequested, this, &GameList::ShowContextMenu);
+    }
+    tree_view->setVisible(!visible);
+    if (grid) {
+        grid->setVisible(visible);
+        grid->setEnabled(tree_view->isEnabled());
+        if (visible && tree_view->isEnabled()) {
+            grid->Refresh();
+        }
+    }
+}
+
 void GameList::SetFilterFocus() {
     if (tree_view->model()->rowCount() > 0) {
         search_field->setFocus();
@@ -582,6 +609,10 @@ void GameList::DonePopulating(const QStringList& watch_list) {
     }
     tree_view->header()->setStretchLastSection(true);
 
+    if (grid && !grid->isHidden()) {
+        grid->setEnabled(true);
+        grid->Refresh();
+    }
     emit PopulatingCompleted();
 }
 
@@ -596,7 +627,11 @@ static void ExecContextMenu(QMenu& menu, const QPoint& global_pos) {
 }
 
 void GameList::PopupContextMenu(const QPoint& menu_location) {
-    QModelIndex item = tree_view->indexAt(menu_location);
+    ShowContextMenu(tree_view->indexAt(menu_location),
+                    tree_view->viewport()->mapToGlobal(menu_location));
+}
+
+void GameList::ShowContextMenu(const QModelIndex& item, const QPoint& global_pos) {
     if (!item.isValid())
         return;
 
@@ -627,7 +662,7 @@ void GameList::PopupContextMenu(const QPoint& menu_location) {
         break;
     }
 
-    ExecContextMenu(context_menu, tree_view->viewport()->mapToGlobal(menu_location));
+    ExecContextMenu(context_menu, global_pos);
 }
 
 void GameList::PopupHeaderContextMenu(const QPoint& menu_location) {
@@ -1150,6 +1185,9 @@ QStandardItemModel* GameList::GetModel() const {
 
 void GameList::PopulateAsync(QVector<UISettings::GameDir>& game_dirs) {
     tree_view->setEnabled(false);
+    if (grid) {
+        grid->setEnabled(false);
+    }
 
     // Update the columns in case UISettings has changed
     UpdateColumnVisibility();
@@ -1234,6 +1272,9 @@ void GameList::ToggleFavorite(u64 program_id) {
         if (UISettings::values.favorited_ids.size() == 0) {
             tree_view->setRowHidden(0, item_model->invisibleRootItem()->index(), true);
         }
+    }
+    if (grid && !grid->isHidden()) {
+        grid->Refresh();
     }
 }
 

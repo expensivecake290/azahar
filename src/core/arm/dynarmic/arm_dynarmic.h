@@ -18,6 +18,10 @@ class MemorySystem;
 
 namespace Core {
 
+namespace Recomp {
+class Library;
+}
+
 class DynarmicUserCallbacks;
 class DynarmicExclusiveMonitor;
 class ExclusiveMonitor;
@@ -29,6 +33,14 @@ public:
                           std::shared_ptr<Core::Timing::Timer> timer,
                           Core::ExclusiveMonitor& exclusive_monitor_);
     ~ARM_Dynarmic() override;
+
+#if defined(__APPLE__) && defined(__aarch64__)
+    void AttachRecompiledLibrary(const std::shared_ptr<Recomp::Library>& library) {
+        if (!recomp) {
+            recomp = library;
+        }
+    }
+#endif
 
     void Run() override;
     void Step() override;
@@ -71,6 +83,11 @@ private:
     Memory::MemorySystem& memory;
     std::unique_ptr<DynarmicUserCallbacks> cb;
     std::unique_ptr<Dynarmic::A32::Jit> MakeJit();
+
+#if defined(__APPLE__) && defined(__aarch64__)
+    std::shared_ptr<Recomp::Library> recomp;
+    void RunRecompiled();
+#endif
 
     u32 fpexc = 0;
     CP15State cp15_state;

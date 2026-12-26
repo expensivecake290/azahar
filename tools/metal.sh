@@ -80,6 +80,21 @@ for src in Path("src/video_core/host_shaders/metal").glob("*.metal"):
 PY
 fi
 
+# Keep Rust and the generator out of the app's launch path. Rebuild only when
+# the helper changes, and keep a working emulator if Cargo is offline.
+recomp_src="$root/tools/azahar-recomp"
+recomp_root="$build_dir/3dsrecomp/730fbac3b104a904d1a3d2faab8b3c903fad7a09"
+recomp_tool="$recomp_root/bin/azahar-recomp"
+if [[ ! -x "$recomp_tool" || "$recomp_src/src/main.rs" -nt "$recomp_tool" ||
+      "$recomp_src/Cargo.toml" -nt "$recomp_tool" ]]; then
+    if command -v cargo >/dev/null && cargo install --path "$recomp_src" \
+        --root "$recomp_root" --target-dir "$recomp_root/target" --force; then
+        configure=true
+    else
+        echo "Could not build azahar-recomp. Azahar can still use Dynarmic." >&2
+    fi
+fi
+
 settings=(
     CMAKE_BUILD_TYPE=Release CMAKE_OSX_ARCHITECTURES=arm64 CMAKE_OSX_DEPLOYMENT_TARGET=26.0
     ENABLE_METAL=ON ENABLE_VULKAN=OFF ENABLE_OPENGL=OFF ENABLE_QT=ON USE_SYSTEM_QT=ON

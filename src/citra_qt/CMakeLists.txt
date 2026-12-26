@@ -125,6 +125,8 @@ add_library(citra_qt STATIC EXCLUDE_FROM_ALL
     debugger/wait_tree.cpp
     debugger/wait_tree.h
     discord.h
+    game_grid.cpp
+    game_grid.h
     game_list.cpp
     game_list.h
     game_list_p.h
@@ -325,6 +327,11 @@ create_target_directory_groups(citra_qt)
 
 target_link_libraries(citra_qt PRIVATE audio_core citra_common citra_core input_common network video_core)
 target_link_libraries(citra_qt PUBLIC Boost::boost Qt6::Widgets)
+if (APPLE AND NOT IOS AND "arm64" IN_LIST ARCHITECTURE)
+    target_sources(citra_qt PRIVATE auto_recomp.cpp auto_recomp.h)
+    target_compile_definitions(citra_qt PRIVATE AZAHAR_AUTO_RECOMP)
+endif()
+
 target_link_libraries(citra_qt PRIVATE nihstro-headers Qt6::Multimedia Qt6::Concurrent)
 target_link_libraries(citra_qt PRIVATE ${PLATFORM_LIBRARIES} Threads::Threads)
 

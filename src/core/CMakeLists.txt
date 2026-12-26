@@ -567,6 +567,13 @@ if ("x86_64" IN_LIST ARCHITECTURE OR "arm64" IN_LIST ARCHITECTURE)
         arm/dynarmic/arm_exclusive_monitor.h
     )
     target_link_libraries(citra_core PRIVATE dynarmic)
+    if (APPLE AND "arm64" IN_LIST ARCHITECTURE)
+        target_sources(citra_core PRIVATE
+            arm/recomp/abi.h
+            arm/recomp/library.cpp
+            arm/recomp/library.h
+        )
+    endif()
 endif()
 
 # FastInterp's dispatch loop requires GCC/Clang computed goto; MSVC builds

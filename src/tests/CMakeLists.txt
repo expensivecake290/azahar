@@ -25,6 +25,15 @@ add_executable(tests
     audio_core/merryhime_3ds_audio/audio_test_biquad_filter.cpp
 )
 
+if (APPLE AND "arm64" IN_LIST ARCHITECTURE)
+    add_library(recomp_fixture SHARED core/recomp_fixture.cpp)
+    set_target_properties(recomp_fixture PROPERTIES PREFIX "" OUTPUT_NAME "0004000000000123"
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures")
+    add_dependencies(tests recomp_fixture)
+    target_sources(tests PRIVATE core/recomp.cpp)
+    target_compile_definitions(tests PRIVATE RECOMP_TEST_LIBRARY="$<TARGET_FILE:recomp_fixture>")
+endif()
+
 create_target_directory_groups(tests)
 
 if (BSD STREQUAL "NetBSD")

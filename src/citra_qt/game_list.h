@@ -18,6 +18,7 @@ namespace Service::FS {
 enum class MediaType : u32;
 }
 
+class GameGrid;
 class GameListWorker;
 class GameListDir;
 class GameListSearchField;
@@ -73,6 +74,7 @@ public:
     QString GetLastFilterResultItem() const;
     void ClearFilter();
     void SetFilterFocus();
+    void SetGridVisible(bool visible);
     void SetFilterVisible(bool visibility);
     void SetDirectoryWatcherEnabled(bool enabled);
     bool IsEmpty() const;
@@ -124,6 +126,7 @@ private:
     void ValidateEntry(const QModelIndex& item);
     void DonePopulating(const QStringList& watch_list);
 
+    void ShowContextMenu(const QModelIndex& item, const QPoint& global_pos);
     void PopupContextMenu(const QPoint& menu_location);
     void PopupHeaderContextMenu(const QPoint& menu_location);
     void AddGamePopup(QMenu& context_menu, const QString& path, const QString& name, u64 program_id,
@@ -141,6 +144,7 @@ private:
     GameListSearchField* search_field;
     GMainWindow* main_window = nullptr;
     QVBoxLayout* layout = nullptr;
+    GameGrid* grid = nullptr;
     GameListTreeView* tree_view = nullptr;
     QStandardItemModel* item_model = nullptr;
     GameListWorker* current_worker = nullptr;

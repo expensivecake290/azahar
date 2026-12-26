@@ -898,6 +898,8 @@ void QtConfig::ReadUIValues() {
         ReadBasicSetting(UISettings::values.fullscreen);
         ReadBasicSetting(UISettings::values.display_titlebar);
         ReadBasicSetting(UISettings::values.show_filter_bar);
+        ReadBasicSetting(UISettings::values.show_game_grid);
+        ReadBasicSetting(UISettings::values.auto_recompile);
         ReadBasicSetting(UISettings::values.show_status_bar);
         ReadBasicSetting(UISettings::values.show_advanced_frametime_info);
         ReadBasicSetting(UISettings::values.confirm_before_closing);
@@ -1449,6 +1451,8 @@ void QtConfig::SaveUIValues() {
         WriteBasicSetting(UISettings::values.fullscreen);
         WriteBasicSetting(UISettings::values.display_titlebar);
         WriteBasicSetting(UISettings::values.show_filter_bar);
+        WriteBasicSetting(UISettings::values.show_game_grid);
+        WriteBasicSetting(UISettings::values.auto_recompile);
         WriteBasicSetting(UISettings::values.show_status_bar);
         WriteBasicSetting(UISettings::values.show_advanced_frametime_info);
         WriteBasicSetting(UISettings::values.confirm_before_closing);

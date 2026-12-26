@@ -81,6 +81,8 @@ struct Values {
     Settings::Setting<bool> single_window_mode{true, Settings::Keys::singleWindowMode};
     Settings::Setting<bool> fullscreen{false, Settings::Keys::fullscreen};
     Settings::Setting<bool> display_titlebar{true, Settings::Keys::displayTitleBars};
+    Settings::Setting<bool> auto_recompile{true, Settings::Keys::autoRecompile};
+    Settings::Setting<bool> show_game_grid{false, Settings::Keys::showGameGrid};
     Settings::Setting<bool> show_filter_bar{true, Settings::Keys::showFilterBar};
     Settings::Setting<bool> show_status_bar{true, Settings::Keys::showStatusBar};
     Settings::Setting<bool> show_advanced_frametime_info{

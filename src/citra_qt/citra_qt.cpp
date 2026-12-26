@@ -43,6 +43,9 @@
 #endif
 #include "citra_meta/common_strings.h"
 #include "citra_qt/aboutdialog.h"
+#ifdef AZAHAR_AUTO_RECOMP
+#include "citra_qt/auto_recomp.h"
+#endif
 #include "citra_qt/applets/mii_selector.h"
 #include "citra_qt/applets/swkbd.h"
 #include "citra_qt/bootmanager.h"
@@ -1075,6 +1078,8 @@ void GMainWindow::RestoreUIState() {
 #endif
 
     game_list->LoadInterfaceLayout();
+    ui->action_Game_Grid->setChecked(UISettings::values.show_game_grid.GetValue());
+    game_list->SetGridVisible(ui->action_Game_Grid->isChecked());
 
     ui->action_Single_Window_Mode->setChecked(UISettings::values.single_window_mode.GetValue());
     ToggleWindowMode();
@@ -1276,6 +1281,14 @@ void GMainWindow::ConnectMenuEvents() {
     connect_menu(ui->action_Open_SDMC_Folder, &GMainWindow::OnOpenSDMCFolder);
 
     // Emulation
+#ifdef AZAHAR_AUTO_RECOMP
+    auto* recompile = ui->menu_Emulation->addAction(tr("Automatic CPU Recompilation"));
+    recompile->setCheckable(true);
+    recompile->setChecked(UISettings::values.auto_recompile.GetValue());
+    recompile->setStatusTip(tr("Build native code in the background on the next game launch."));
+    connect(recompile, &QAction::toggled, this,
+            [](bool enabled) { UISettings::values.auto_recompile = enabled; });
+#endif
     connect_menu(ui->action_Pause, &GMainWindow::OnPauseContinueGame);
     connect_menu(ui->action_Stop, &GMainWindow::OnStopGame);
     connect_menu(ui->action_Restart, [this] { BootGame(QString(game_path)); });
@@ -1289,6 +1302,7 @@ void GMainWindow::ConnectMenuEvents() {
     // View
     connect_menu(ui->action_Single_Window_Mode, &GMainWindow::ToggleWindowMode);
     connect_menu(ui->action_Display_Dock_Widget_Headers, &GMainWindow::OnDisplayTitleBars);
+    connect(ui->action_Game_Grid, &QAction::triggered, game_list, &GameList::SetGridVisible);
     connect_menu(ui->action_Show_Filter_Bar, &GMainWindow::OnToggleFilterBar);
     connect(ui->action_Show_Status_Bar, &QAction::triggered, statusBar(), &QStatusBar::setVisible);
 
@@ -1739,6 +1753,12 @@ void GMainWindow::BootGame(const QString& filename) {
         return;
     }
 
+#ifdef AZAHAR_AUTO_RECOMP
+    const bool auto_recompile = UISettings::values.auto_recompile && !is_artic &&
+                                res == Loader::ResultStatus::Success && gdbport_from_arg == -1 &&
+                                !movie_record_on_start && !movie_playback_on_start;
+#endif
+
     // Set everything up
     if (movie_record_on_start) {
         movie.StartRecording(movie_record_path.toStdString(), movie_record_author.toStdString());
@@ -1769,6 +1789,11 @@ void GMainWindow::BootGame(const QString& filename) {
 
     // Create and start the emulation thread
     emu_thread = std::make_unique<EmuThread>(system, *render_window);
+#ifdef AZAHAR_AUTO_RECOMP
+    if (auto_recompile) {
+        StartAutoRecomp(system, *emu_thread, *statusBar(), filename, title_id);
+    }
+#endif
     emit EmulationStarting(emu_thread.get());
     emu_thread->start();
 

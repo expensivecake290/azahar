@@ -22,6 +22,19 @@ if (APPLE)
     endif()
     target_sources(citra_meta PRIVATE ${APPLE_RESOURCES})
 
+    # A local tool is optional. Do not download or execute Cargo during CMake configuration.
+    if (ENABLE_QT AND NOT IOS AND "arm64" IN_LIST ARCHITECTURE)
+        set(recomp_tool "${CMAKE_BINARY_DIR}/3dsrecomp/730fbac3b104a904d1a3d2faab8b3c903fad7a09/bin/azahar-recomp")
+        if (EXISTS "${recomp_tool}")
+            set_property(TARGET citra_meta APPEND PROPERTY LINK_DEPENDS "${recomp_tool}")
+            add_custom_command(TARGET citra_meta POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_DIR:citra_meta>/Contents/Helpers"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${recomp_tool}"
+                    "$<TARGET_BUNDLE_DIR:citra_meta>/Contents/Helpers/azahar-recomp"
+                VERBATIM)
+        endif()
+    endif()
+
     # Define app bundle metadata.
     include(GenerateBuildInfo)
     set(SRC_DIR "${PROJECT_SOURCE_DIR}")

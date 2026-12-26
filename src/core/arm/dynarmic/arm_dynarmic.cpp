@@ -3,11 +3,13 @@
 // Refer to the LICENSE.txt file included.
 
 #include <csignal>
+#include <cstdlib>
 #include <cstring>
 #include <dynarmic/interface/A32/a32.h>
 #include <dynarmic/interface/optimization_flags.h>
 #include "common/assert.h"
 #include "common/microprofile.h"
+#include "common/settings.h"
 #include "core/arm/dynarmic/arm_dynarmic.h"
 #include "core/arm/dynarmic/arm_dynarmic_cp15.h"
 #include "core/arm/dynarmic/arm_exclusive_monitor.h"
@@ -20,6 +22,11 @@
 #endif
 #include "core/hle/kernel/svc.h"
 #include "core/memory.h"
+#if defined(__APPLE__) && defined(__aarch64__)
+#include "core/arm/recomp/library.h"
+#include "core/hle/kernel/kernel.h"
+#include "core/hle/kernel/process.h"
+#endif
 
 #ifndef SIGILL
 constexpr u32 SIGILL = 4;
@@ -183,6 +190,13 @@ ARM_Dynarmic::ARM_Dynarmic(Core::System& system_, Memory::MemorySystem& memory_,
       cb(std::make_unique<DynarmicUserCallbacks>(*this)),
       exclusive_monitor{dynamic_cast<Core::DynarmicExclusiveMonitor&>(exclusive_monitor_)} {
     SetPageTable(memory.GetCurrentPageTable());
+#if defined(__APPLE__) && defined(__aarch64__)
+    if (core_id_ == 0) {
+        if (const auto* path = std::getenv("AZAHAR_3DSRECOMP"); path && *path) {
+            recomp = Recomp::Library::Open(path);
+        }
+    }
+#endif
 }
 
 ARM_Dynarmic::~ARM_Dynarmic() = default;
@@ -196,8 +210,55 @@ void ARM_Dynarmic::Run() {
         return;
     }
 
+#if defined(__APPLE__) && defined(__aarch64__)
+    if (recomp) [[unlikely]] {
+        RunRecompiled();
+        if (break_flag || GetTimer().GetDowncount() <= 0) {
+            return;
+        }
+    }
+#endif
     jit->Run();
 }
+
+#if defined(__APPLE__) && defined(__aarch64__)
+void Recomp::Attach(System& system, const std::shared_ptr<Library>& library) {
+    if (system.GetNumCores() != 0) {
+        if (auto* cpu = dynamic_cast<ARM_Dynarmic*>(&system.GetCore(0))) {
+            cpu->AttachRecompiledLibrary(library);
+        }
+    }
+}
+
+void ARM_Dynarmic::RunRecompiled() {
+#ifdef ENABLE_GDBSTUB
+    if (GDBStub::IsServerEnabled()) {
+        return;
+    }
+#endif
+    if (Settings::values.cpu_clock_percentage.GetValue() != 100) {
+        return;
+    }
+    const auto process = system.Kernel().GetCurrentProcess();
+    if (!current_page_table || !process || !process->codeset ||
+        process->vm_manager.page_table != current_page_table) {
+        return;
+    }
+    const auto& code = process->codeset->CodeSegment();
+    // Keep the normal Run/Step and reschedule paths in charge of execution.
+    for (int i = 0; i < 32 && !break_flag; ++i) {
+        u32 cpsr = jit->Cpsr();
+        const u64 ticks = recomp->TryRun(process->codeset->program_id, code.addr, code.size,
+                                         current_page_table->GetPointerArray(), jit->Regs(), cpsr,
+                                         GetTimer().GetDowncount());
+        if (!ticks) {
+            break;
+        }
+        jit->SetCpsr(cpsr);
+        GetTimer().AddTicks(ticks);
+    }
+}
+#endif
 
 void ARM_Dynarmic::Step() {
     if (break_flag) [[unlikely]] {

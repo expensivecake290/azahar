@@ -243,6 +243,8 @@ if (ENABLE_QT)
         "fullscreen"
         "displayTitleBars"
         "showFilterBar"
+        "showGameGrid"
+        "autoRecompile"
         "showStatusBar"
         "show_advanced_frametime_info"
         "confirmClose"
