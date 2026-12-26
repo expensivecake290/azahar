@@ -69,6 +69,7 @@ struct TrackedUse {
     u64 tick;
     u64 pass;
     QueueType queue;
+    u64 dispatch_epoch{};
 };
 
 bool SameUse(const TrackedUse& a, const TrackedUse& b) {
@@ -100,6 +101,7 @@ struct BackingHistory {
                 writes.push_back(std::move(use));
             } else {
                 match->stages |= use.stages;
+                match->dispatch_epoch = use.dispatch_epoch;
             }
         }
     }
@@ -236,6 +238,8 @@ struct EncodingContext::Impl {
     id<MTL4CommandEncoder> active = nil;
     id<MTL4ComputeCommandEncoder> compute = nil;
     u64 pass{};
+    u64 dispatch_epoch{};
+    MTLStages dispatch_consumers{};
     u64 cross_queue_tick{};
     bool ended{};
 };
@@ -363,8 +367,22 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
                 if (prior.queue != impl->queue) {
                     impl->cross_queue_tick = std::max(impl->cross_queue_tick, prior.tick);
                 } else if (prior.tick == impl->tick && prior.pass == impl->pass) {
+                    // A device-visible dispatch barrier covers every earlier dispatch in
+                    // this encoder. Only reuse it for a direct read of the same resource.
+                    if (use.access == BufferAccess::Read && prior.resource == use.resource &&
+                        prior.stages == MTLStageDispatch && use.stages == MTLStageDispatch &&
+                        prior.dispatch_epoch < impl->dispatch_epoch) {
+                        continue;
+                    }
                     within_pass.Include(prior, use);
                 } else {
+                    // Earlier encoders cannot add more dispatches once this pass starts.
+                    // Reuse its queue barrier only for stages already covered in this pass.
+                    if (use.access == BufferAccess::Read && prior.resource == use.resource &&
+                        prior.stages == MTLStageDispatch &&
+                        (impl->dispatch_consumers & use.stages) == use.stages) {
+                        continue;
+                    }
                     across_passes.Include(prior, use);
                 }
             }
@@ -381,14 +399,21 @@ void EncodingContext::Synchronize(id<MTL4CommandEncoder> encoder,
         [encoder barrierAfterQueueStages:across_passes.after
                             beforeStages:across_passes.before
                        visibilityOptions:across_passes.visibility];
+        if (across_passes.after & MTLStageDispatch) {
+            impl->dispatch_consumers |= across_passes.before;
+        }
     }
     if (within_pass.after) {
         [encoder barrierAfterEncoderStages:within_pass.after
                        beforeEncoderStages:within_pass.before
                          visibilityOptions:within_pass.visibility];
+        if ((within_pass.after & MTLStageDispatch) && (within_pass.before & MTLStageDispatch)) {
+            ++impl->dispatch_epoch;
+        }
     }
 
     for (auto& [history, use] : current) {
+        use.dispatch_epoch = impl->dispatch_epoch;
         history->Record(std::move(use));
     }
 }
@@ -403,6 +428,7 @@ void EncodingContext::EndPass(id<MTL4CommandEncoder> encoder) {
         impl->compute = nil;
     }
     impl->active = nil;
+    impl->dispatch_consumers = {};
 }
 
 void EncodingContext::Retain(id object) {

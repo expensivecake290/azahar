@@ -4,6 +4,20 @@ This directory contains several scripts which are intended to both document and 
 
 Most of the scripts in this directory assume that your current working directory is the Azahar root directory and the script is being called via `./tools/xxx.sh`.
 
+## Local Metal 4 build on Apple Silicon
+
+Run `./tools/build-metal.sh` from the repository root to build the Release app at
+`build/metaliris-native/bin/Release/azahar.app`. Add `--test` to run CTest or
+`--run` to open the app. You can combine both flags. Set `JOBS=3` to reduce
+memory use or `BUILD_DIR=build/metal-local` to use a separate build directory.
+
+Use macOS 26 or newer, Xcode with the Metal Toolchain, CMake, Ninja, system Qt 6
+with Multimedia, and an initialized submodule checkout. Install a missing Metal
+Toolchain with `xcodebuild -downloadComponent MetalToolchain`. An existing local
+shader cache can serve unchanged host shaders if its verification helper and
+manifest are present. The app uses local Qt libraries. For packaging, see
+`tools/build-macos-app.sh`.
+
 ## Pre-release checklist
 
 - [ ] Update compatibility list

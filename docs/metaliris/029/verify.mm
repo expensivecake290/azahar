@@ -489,6 +489,7 @@ void CheckBatchedGeometry(Instance& instance, id<MTLLibrary> library) {
                                   @"geometry_triangle", true);
     auto blue = BuildKernel(instance, library, @"geometry_blue");
     auto red = BuildKernel(instance, library, @"geometry_red");
+    auto copy = BuildKernel(instance, library, @"geometry_copy");
     Scheduler scheduler(instance.GetContext());
     MemoryAllocator allocator(device, MemoryBudget(8 * 1024 * 1024));
     RenderManager manager(instance, scheduler, allocator);
@@ -503,17 +504,24 @@ void CheckBatchedGeometry(Instance& instance, id<MTLLibrary> library) {
     id<MTL4RenderCommandEncoder> first_render = nil;
     std::vector<u32> order;
     const auto record = [&](id<MTLComputePipelineState> kernel, u32 index) {
-        auto buffer = CheckResource(
-            [device newBufferWithLength:sizeof(float) * 4
-                                options:MTLResourceStorageModePrivate |
-                                        MTLResourceHazardTrackingModeUntracked],
-            "Allocate geometry batch fixture buffer");
+        const auto make_buffer = [&] {
+            return CheckResource([device newBufferWithLength:sizeof(float) * 4
+                                                     options:MTLResourceStorageModePrivate |
+                                                             MTLResourceHazardTrackingModeUntracked],
+                                 "Allocate geometry batch fixture buffer");
+        };
+        auto buffer = make_buffer();
+        auto expanded = make_buffer();
         auto desc = [MTL4ArgumentTableDescriptor new];
-        desc.maxBufferBindCount = 1;
+        desc.maxBufferBindCount = 2;
         NSError* error = nil;
         auto bindings = [device newArgumentTableWithDescriptor:desc error:&error];
         bindings = CheckResource(bindings, "Allocate geometry batch fixture arguments", error);
         [bindings setAddress:buffer.gpuAddress atIndex:0];
+        [bindings setAddress:expanded.gpuAddress atIndex:1];
+        auto vertices = [device newArgumentTableWithDescriptor:desc error:&error];
+        vertices = CheckResource(vertices, "Allocate geometry draw fixture arguments", error);
+        [vertices setAddress:expanded.gpuAddress atIndex:0];
         std::vector<RenderManager::GeometryWork> geometry;
         geometry.emplace_back([&, kernel, index, buffer, bindings](EncodingContext& ctx) {
             auto encoder = ctx.RequireComputeEncoder();
@@ -532,9 +540,25 @@ void CheckBatchedGeometry(Instance& instance, id<MTLLibrary> library) {
             ctx.Retain(bindings);
             ctx.Retain(kernel);
         });
+        // Each expansion reads its own transform. The second expansion and draw can
+        // rely on barriers issued for the first, with a fresh pair after the copy.
+        geometry.emplace_back([&, index, buffer, expanded, bindings](EncodingContext& ctx) {
+            auto encoder = ctx.RequireComputeEncoder();
+            order.push_back(index + 5);
+            const std::array uses{
+                ResourceUse{buffer, BufferAccess::Read, MTLStageDispatch},
+                ResourceUse{expanded, BufferAccess::Write, MTLStageDispatch},
+            };
+            ctx.Synchronize(encoder, uses);
+            [encoder setComputePipelineState:copy];
+            [encoder setArgumentTable:bindings];
+            [encoder dispatchThreads:MTLSizeMake(1, 1, 1)
+                threadsPerThreadgroup:MTLSizeMake(1, 1, 1)];
+            ctx.Retain(copy);
+        });
         manager.RecordDrawWithGeometry(
             pass, std::move(geometry),
-            [&, index, buffer, bindings](EncodingContext& ctx,
+            [&, index, buffer = expanded, bindings = vertices](EncodingContext& ctx,
                                           id<MTL4RenderCommandEncoder> encoder) {
                 if (index == 0) {
                     first_render = encoder;
@@ -560,7 +584,7 @@ void CheckBatchedGeometry(Instance& instance, id<MTLLibrary> library) {
     manager.CopyForFeedback({target}, {copied}, pass.area);
     record(blue, 2);
     assert(scheduler.Finish({}, Deadline()) == CompletionStatus::Complete);
-    assert((order == std::vector<u32>{0, 1, 10, 20, 11, 2, 12}));
+    assert((order == std::vector<u32>{0, 1, 5, 6, 10, 20, 11, 2, 7, 12}));
     const auto copied_pixel = Pixel(copied, 4, 4);
     const auto target_pixel = Pixel(target, 4, 4);
     const auto compare = [](const auto& pixel, const std::array<u8, 4>& expected) {

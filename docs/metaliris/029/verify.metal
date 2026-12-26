@@ -57,6 +57,11 @@ kernel void geometry_red(device float4& output [[buffer(0)]]) {
     output = float4(1, 0, 0, 0.5);
 }
 
+kernel void geometry_copy(device const float4& input [[buffer(0)]],
+                          device float4& output [[buffer(1)]]) {
+    output = input;
+}
+
 kernel void read_samples(texture2d_ms<float, access::read> texture [[texture(0)]],
                          device uint* values [[buffer(0)]], uint sample [[thread_position_in_grid]]) {
     values[sample] = uint(round(texture.read(uint2(4), sample).r * 255.0f));

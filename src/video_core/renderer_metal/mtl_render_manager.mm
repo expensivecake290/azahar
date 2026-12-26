@@ -543,9 +543,17 @@ struct RenderManager::State {
             scheduler.Record(
                 [state, pass, batch = std::move(batch)](EncodingContext& context) mutable {
                     context.Retain(state);
-                    for (auto& work : batch) {
-                        for (auto& prepare : work.geometry) {
-                            prepare(context);
+                    // Draw-local geometry is independent. Issue all transforms before their
+                    // expansions so one dispatch barrier can cover the whole batch.
+                    std::size_t phases = 0;
+                    for (const auto& work : batch) {
+                        phases = std::max(phases, work.geometry.size());
+                    }
+                    for (std::size_t phase = 0; phase < phases; ++phase) {
+                        for (auto& work : batch) {
+                            if (phase < work.geometry.size()) {
+                                work.geometry[phase](context);
+                            }
                         }
                     }
                     state->Begin(context, pass);
