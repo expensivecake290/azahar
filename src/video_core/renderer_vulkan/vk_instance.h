@@ -141,6 +141,32 @@ public:
         return extended_dynamic_state;
     }
 
+    /// Returns true when the driver loses some dynamic states when a new pipeline is bound
+    bool LosesDynamicStateOnPipelineChange() const {
+        return loses_dynamic_state_on_pipeline_change;
+    }
+
+    /// Returns true when the driver clears the dynamic color blend state when a pipeline without
+    /// color attachments is bound
+    bool LosesBlendStateOnColorlessPipeline() const {
+        return loses_blend_state_on_colorless_pipeline;
+    }
+
+    /// Returns true when VK_EXT_vertex_input_dynamic_state is supported
+    bool IsVertexInputDynamicStateSupported() const {
+        return vertex_input_dynamic_state;
+    }
+
+    /// Returns true when the color blend equation can be dynamic (VK_EXT_extended_dynamic_state3)
+    bool IsDynamicBlendEquationSupported() const {
+        return dynamic_blend_equation;
+    }
+
+    /// Returns true when the color write mask can be dynamic (VK_EXT_extended_dynamic_state3)
+    bool IsDynamicColorWriteMaskSupported() const {
+        return dynamic_color_write_mask;
+    }
+
     /// Returns true when VK_EXT_custom_border_color is supported
     bool IsCustomBorderColorSupported() const {
         return custom_border_color;
@@ -184,6 +210,11 @@ public:
     /// Returns true when VK_KHR_fragment_shader_barycentric is supported
     bool IsFragmentShaderBarycentricSupported() const {
         return fragment_shader_barycentric;
+    }
+
+    /// Returns true when VK_KHR_shader_float16_int8 is supported
+    bool IsShaderFloat16Supported() const {
+        return shader_float16;
     }
 
     /// Returns the vendor ID of the physical device
@@ -338,6 +369,11 @@ protected:
     u32 min_vertex_stride_alignment{1};
     bool timeline_semaphores{};
     bool extended_dynamic_state{};
+    bool loses_dynamic_state_on_pipeline_change{};
+    bool loses_blend_state_on_colorless_pipeline{};
+    bool dynamic_blend_equation{};
+    bool vertex_input_dynamic_state{};
+    bool dynamic_color_write_mask{};
     bool custom_border_color{};
     bool index_type_uint8{};
     bool null_descriptor{};
@@ -347,6 +383,7 @@ protected:
     bool depth_stencil_resolve{};
     bool pipeline_creation_cache_control{};
     bool fragment_shader_barycentric{};
+    bool shader_float16{};
     bool shader_stencil_export{};
     bool external_memory_host{};
     u64 min_imported_host_pointer_alignment{};

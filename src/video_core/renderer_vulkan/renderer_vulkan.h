@@ -42,7 +42,6 @@ namespace Vulkan {
 struct TextureInfo {
     u32 width;
     u32 height;
-    Pica::PixelFormat format;
     vk::Image image;
     vk::ImageView image_view;
     VmaAllocation allocation;
@@ -74,6 +73,10 @@ public:
                             Frontend::EmuWindow* secondary_window);
     ~RendererVulkan() override;
 
+    VideoCore::RendererID GetRendererID() override {
+        return VideoCore::RendererID::Vulkan;
+    }
+
     [[nodiscard]] VideoCore::RasterizerInterface* Rasterizer() override {
         return &rasterizer;
     }
@@ -88,8 +91,7 @@ private:
     void CompileShaders();
     void BuildLayouts();
     void BuildPipelines();
-    void ConfigureFramebufferTexture(TextureInfo& texture,
-                                     const Pica::FramebufferConfig& framebuffer);
+    void CreateScreenTextures();
     void ConfigureRenderPipeline();
     void PrepareRendertarget();
     void LimitFramesAheadOfGpu() override;

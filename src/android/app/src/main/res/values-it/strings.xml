@@ -22,6 +22,8 @@
     <string name="driver_already_installed">Driver già installato</string>
     <string name="custom_driver_not_supported">Driver personalizzato non supportato</string>
     <string name="custom_driver_not_supported_description">Il caricamento di driver personalizzati non è supportato su questo dispositivo.\nControlla di nuovo in futuro per verificare eventuali aggiornamenti!</string>
+    <string name="custom_driver_non_adreno_warning">Rilevata GPU non Adreno</string>
+    <string name="custom_driver_non_adreno_warning_description">Molti dei driver personalizzati sono progettati per GPU Qualcomm Adreno: installa solo un driver realizzato per la tua GPU. Se il caricamento di un driver non riesce, Azahar tornerà sul driver di sistema. Se le applicazioni si bloccano, seleziona \"Driver GPU di sistema\".</string>
     <string name="share_log_not_found">Nessun file di log trovato</string>
     <string name="select_games_folder">Seleziona cartella applicazioni</string>
     <string name="select_games_folder_description">Permette ad Azahar di popolare la lista di applicazioni</string>
@@ -55,8 +57,8 @@
 
     <!-- About screen strings -->
     <string name="copied_to_clipboard">Copiato negli appunti</string>
-    <string name="contributors">Contributori</string>
-    <string name="contributors_description">I contributori che hanno reso Azahar possibile</string>
+    <string name="contributors">Collaboratori</string>
+    <string name="contributors_description">I collaboratori che hanno reso Azahar possibile</string>
     <string name="licenses_description">Progetti usati da Azahar per Android</string>
     <string name="build">Build</string>
     <string name="licenses">Licenze</string>
@@ -70,6 +72,8 @@
     <string name="done">Fatto</string>
     <string name="done_description">Adesso sei pronto.\nDivertiti usando l\'emulatore!</string>
     <string name="text_continue">Continua</string>
+    <string name="notifications_permission">Notifiche</string>
+    <string name="notifications_permission_description">Concedi il permesso di notifica usando il pulsante qui sotto.</string>
     <string name="give_permission">Concedi il permesso</string>
     <string name="notification_warning">Vuoi saltare l\'autorizzazione per le notifiche?</string>
     <string name="notification_warning_description">Azahar non avrà il permesso di notificarti con informazioni importanti.</string>
@@ -80,6 +84,9 @@
     <string name="microphone_permission_description">Concedi il permesso all\'utilizzo del microfono per emulare il microfono del 3DS.</string>
     <string name="filesystem_permission">Filesystem</string>
     <string name="filesystem_permission_description">Autorizza l\'accesso al filesystem per consentire il salvataggio dei dati.</string>
+    <string name="lan_permission">Accesso alla rete locale</string>
+    <string name="lan_permission_description">Consenti l\'accesso alla rete locale per connetterti a console 3DS reali per la configurazione di sistema e altre funzionalità.</string>
+    <string name="lan_warning_description">Azahar richiede l\'autorizzazione per accedere alla rete locale per connettersi a console 3DS reali per la configurazione del sistema e altre funzionalità.</string>
     <string name="permission_denied">Permesso negato</string>
     <string name="add_games_warning">Saltare la selezione della cartella applicazioni?</string>
     <string name="add_games_warning_description">Non verrà mostrato alcun software nella lista applicazioni se non viene selezionata alcuna cartella.</string>
@@ -87,6 +94,7 @@
     <string name="select_emulator_data_folders">Cartella dati</string>
     <string name="select_emulator_data_folders_description"><![CDATA[Seleziona la cartella dati<br/>(La cartella utente è richiesta)]]></string>
     <string name="permissions_description">Concedi permessi facoltativi per utilizzare funzionalità specifiche dell\'emulatore</string>
+    <string name="missing_permissions">Permessi mancanti</string>
     <string name="warning_help">Aiuto</string>
     <string name="warning_skip">Salta</string>
     <string name="warning_cancel">Annulla</string>
@@ -102,6 +110,8 @@
     <string name="invalid_selection">Selezione non valida</string>
     <string name="invalid_user_directory">La cartella utente selezionata non è valida.\nSelezionala di nuovo assicurandoti di partire dalla memoria principale del dispositivo.</string>
     <string name="filesystem_permission_lost">Azahar ha perso l\'autorizzazione a gestire i file su questo dispositivo. Ciò può accadere dopo alcuni aggiornamenti dell\' app o di Android. Si prega di concedere nuovamente questa autorizzazione nella schermata successiva per continuare a utilizzare l\'app.</string>
+    <string name="lan_permission_lost">Azahar ha perso l\'autorizzazione per accedere alla rete locale. Questo può succedere dopo alcuni aggiornamenti dell\'app o di Android. Concedi nuovamente questa autorizzazione nella schermata successiva per continuare a usare l\'app.</string>
+    <string name="lan_permission_manual">Concedi l\'autorizzazione \"Dispositivi nelle vicinanze\".</string>
     <string name="set_up_theme_settings">Impostazioni tema</string>
     <string name="setup_theme_settings_description">Configura le impostazioni del tema di Azahar.</string>
     <string name="setup_set_theme">Imposta tema</string>
@@ -120,6 +130,8 @@
     <string name="auto_map_image_description">Schema tasti 3DS con il tasto A evidenziato</string>
     <string name="controller_clear_all">Rimuovi tutte le assegnazioni</string>
     <string name="controller_clear_all_confirm">Tutte le assegnazioni attuali dei controller verranno rimosse.</string>
+    <string name="controller_reset_all">Ripristina tutte le assegnazioni al valore globale</string>
+    <string name="controller_reset_all_confirm">Ripristina tutte le assegnazioni del controller ai valori globali.</string>
     <string name="controller_circlepad">Pad scorrevole</string>
     <string name="controller_c">Levetta C</string>
     <string name="controller_hotkeys">Tasti rapidi</string>
@@ -262,6 +274,8 @@
     <string name="texture_sampling_description">Sovrascrive il filtro di campionamento utilizzato dai giochi. Questo può essere utile in alcuni casi con giochi che gestiscono male l\'upscaling. Se hai dubbi, imposta questa opzione su \"Gestito dal gioco\".</string>
     <string name="use_skip_duplicate_frames">Salta fotogrammi duplicati</string>
     <string name="use_skip_duplicate_frames_description">Rileva e salta la visualizzazione dei fotogrammi non univoci. Consente inoltre agli strumenti esterni di generazione dei fotogrammi di funzionare correttamente con i giochi a 30fps. Funziona sia in OpenGL che in Vulkan</string>
+    <string name="use_limit_frames_ahead_of_gpu">Limita fotogrammi in coda sulla GPU</string>
+    <string name="use_limit_frames_ahead_of_gpu_description">Limita il numero di fotogrammi in anticipo sulla GPU che il thread di emulazione può preparare. Abilitare questa opzione può ridurre l\'input lag, ma potrebbe peggiorare le prestazioni.</string>
     <string name="shaders_accurate_mul">Moltiplicazione accurata</string>
     <string name="shaders_accurate_mul_description">Utilizza una moltiplicazione più accurata degli shader hardware, che potrebbe correggere alcuni bug grafici. Se l\'opzione è abilitata, le prestazioni saranno ridotte.</string>
     <string name="asynchronous_gpu">Abilita l\'emulazione GPU asincrona</string>
@@ -343,6 +357,7 @@
     <string name="simulate_headphones_plugged_description">Simula se le cuffie sono collegate al sistema 3DS emulato.</string>
     <string name="audio_input_type">Dispositivo di input dell\'audio</string>
     <string name="sound_output_mode">Modalità di output del suono</string>
+    <string name="sound_output_mode_surround_description">Nota: l\'audio surround richiede più risorse rispetto a stereo o mono.</string>
 
     <!-- Debug settings strings -->
     <string name="cpu_jit">CPU JIT</string>
@@ -793,11 +808,6 @@
     <string name="anaglyph">Anaglifo</string>
     <string name="interlaced">Interlacciato</string>
     <string name="reverse_interlaced">Interlacciato invertito</string>
-
-    <!-- Texture filters -->
-    <string name="anime4k">Anime4K (solo OpenGL)</string>
-    <string name="incompatible_texture_filter">Filtro texture non compatibile</string>
-    <string name="incompatible_texture_filter_description">Il filtro texture selezionato (Anime4K) non è compatibile con il renderer Vulkan.\nIl filtro texture verrà impostato su Nessuno.</string>
 
     <!-- Texture Sampling names -->
     <string name="game_controlled">Controllata dal gioco</string>

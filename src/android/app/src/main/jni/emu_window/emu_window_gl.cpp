@@ -189,14 +189,18 @@ std::unique_ptr<Frontend::GraphicsContext> EmuWindow_Android_OpenGL::CreateShare
 void EmuWindow_Android_OpenGL::PollEvents() {
     ReportFrameWork();
 
-    if (render_window) {
-        host_window = render_window;
-        render_window = nullptr;
+    {
+        std::scoped_lock lock{window_mutex};
+        if (render_window) {
 
-        DestroyWindowSurface();
-        CreateWindowSurface();
-        OnFramebufferSizeChanged();
-        presenting_state = PresentingState::Initial;
+            host_window = render_window;
+            render_window = nullptr;
+
+            DestroyWindowSurface();
+            CreateWindowSurface();
+            OnFramebufferSizeChanged();
+            presenting_state = PresentingState::Initial;
+        }
     }
 
     {
@@ -225,6 +229,7 @@ void EmuWindow_Android_OpenGL::StopPresenting() {
 }
 
 void EmuWindow_Android_OpenGL::TryPresenting() {
+    std::scoped_lock lock{window_mutex};
     if (!system.IsPoweredOn()) {
         return;
     }

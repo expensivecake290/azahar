@@ -3,7 +3,7 @@
 // Refer to the LICENSE.txt file included.
 
 #include <span>
-#include <boost/container/static_vector.hpp>
+#include <vector>
 #include <fmt/ranges.h>
 
 #include "common/assert.h"
@@ -398,12 +398,15 @@ bool Instance::CreateDevice() {
     const vk::StructureChain feature_chain = physical_device.getFeatures2<
         vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR,
         vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,
+        vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT,
+        vk::PhysicalDeviceVertexInputDynamicStateFeaturesEXT,
         vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR,
         vk::PhysicalDeviceCustomBorderColorFeaturesEXT, vk::PhysicalDeviceIndexTypeUint8FeaturesEXT,
         vk::PhysicalDeviceRobustness2FeaturesEXT,
         vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT,
         vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT,
-        vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+        vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR,
+        vk::PhysicalDeviceShaderFloat16Int8FeaturesKHR>();
     const vk::StructureChain properties_chain =
         physical_device
             .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties,
@@ -421,7 +424,7 @@ bool Instance::CreateDevice() {
         return false;
     }
 
-    boost::container::static_vector<const char*, 16> enabled_extensions;
+    std::vector<const char*> enabled_extensions;
     const auto add_extension = [&](std::string_view extension, bool blacklist = false,
                                    std::string_view reason = "") -> bool {
         const auto result =
@@ -446,7 +449,9 @@ bool Instance::CreateDevice() {
     const bool is_moltenvk = driver_id == vk::DriverIdKHR::eMoltenvk;
     const bool is_arm = driver_id == vk::DriverIdKHR::eArmProprietary;
     const bool is_qualcomm = driver_id == vk::DriverIdKHR::eQualcommProprietary;
+    const bool is_samsung = driver_id == vk::DriverIdKHR::eSamsungProprietary;
     const bool is_turnip = driver_id == vk::DriverIdKHR::eMesaTurnip;
+    const bool is_intel_windows = driver_id == vk::DriverIdKHR::eIntelProprietaryWindows;
 
     add_extension(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     image_format_list = add_extension(VK_KHR_IMAGE_FORMAT_LIST_EXTENSION_NAME);
@@ -461,8 +466,18 @@ bool Instance::CreateDevice() {
                       "it is broken on Qualcomm drivers");
     const bool has_portability_subset = add_extension(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
     const bool has_extended_dynamic_state =
-        add_extension(VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME, is_arm || is_qualcomm,
-                      "it is broken on Qualcomm and ARM drivers");
+        add_extension(VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME);
+    const bool has_extended_dynamic_state3 =
+        add_extension(VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME);
+    const u32 nvidia_version = (properties.driverVersion >> 22) << 16 |
+                               ((properties.driverVersion >> 14) & 0xff) << 8 |
+                               ((properties.driverVersion >> 6) & 0xff);
+    const bool is_nvidia_before_580_119_02 =
+        is_nvidia && nvidia_version < (580 << 16 | 119 << 8 | 2);
+    const bool has_vertex_input_dynamic_state =
+        add_extension(VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME,
+                      is_intel_windows || is_nvidia_before_580_119_02,
+                      "it is broken on Intel Windows and Nvidia drivers older than 580.119.02");
     const bool has_custom_border_color =
         add_extension(VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME, is_qualcomm,
                       "it is broken on most Qualcomm driver versions");
@@ -479,6 +494,7 @@ bool Instance::CreateDevice() {
     const bool has_fragment_shader_barycentric =
         add_extension(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME, is_moltenvk,
                       "the PerVertexKHR attribute is not supported by MoltenVK");
+    const bool has_shader_float16 = add_extension(VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME);
 
     const auto family_properties = physical_device.getQueueFamilyProperties();
     if (family_properties.empty()) {
@@ -534,12 +550,15 @@ bool Instance::CreateDevice() {
         vk::PhysicalDevicePortabilitySubsetFeaturesKHR{},
         vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR{},
         vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT{},
+        vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT{},
+        vk::PhysicalDeviceVertexInputDynamicStateFeaturesEXT{},
         vk::PhysicalDeviceCustomBorderColorFeaturesEXT{},
         vk::PhysicalDeviceIndexTypeUint8FeaturesEXT{},
         vk::PhysicalDeviceRobustness2FeaturesEXT{},
         vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT{},
         vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT{},
         vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR{},
+        vk::PhysicalDeviceShaderFloat16Int8FeaturesKHR{},
     };
 
 #define PROP_GET(structName, prop, property) property = properties_chain.get<structName>().prop;
@@ -593,8 +612,49 @@ bool Instance::CreateDevice() {
     if (has_extended_dynamic_state) {
         FEAT_SET(vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT, extendedDynamicState,
                  extended_dynamic_state)
+
+        // Arm erratum 3809538. ARM driver versions read as r<major>p<minor>
+        const u32 version = properties.driverVersion;
+        loses_dynamic_state_on_pipeline_change =
+            is_arm && (VK_API_VERSION_MAJOR(version) < 44 ||
+                       (VK_API_VERSION_MAJOR(version) == 44 && VK_API_VERSION_MINOR(version) < 1));
+        if (loses_dynamic_state_on_pipeline_change) {
+            LOG_INFO(Render_Vulkan, "Setting dynamic state again on pipeline changes (ARM driver "
+                                    "older than r44p1)");
+        }
     } else {
         device_chain.unlink<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+    }
+
+    if (has_extended_dynamic_state3) {
+        FEAT_SET(vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT,
+                 extendedDynamicState3ColorBlendEquation, dynamic_blend_equation)
+        FEAT_SET(vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT,
+                 extendedDynamicState3ColorWriteMask, dynamic_color_write_mask)
+        if (is_samsung && dynamic_blend_equation) {
+            LOG_WARNING(Render_Vulkan, "Dynamic color blend equation has been blacklisted because "
+                                       "it is broken on Samsung drivers");
+            dynamic_blend_equation = false;
+            device_chain.get<vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT>()
+                .extendedDynamicState3ColorBlendEquation = false;
+        }
+
+        loses_blend_state_on_colorless_pipeline =
+            driver_id == vk::DriverIdKHR::eMesaLlvmpipe &&
+            (dynamic_blend_equation || dynamic_color_write_mask);
+        if (loses_blend_state_on_colorless_pipeline) {
+            LOG_INFO(Render_Vulkan, "Setting color blend state again after pipelines without "
+                                    "color attachments because it is being lost on lavapipe.");
+        }
+    } else {
+        device_chain.unlink<vk::PhysicalDeviceExtendedDynamicState3FeaturesEXT>();
+    }
+
+    if (has_vertex_input_dynamic_state) {
+        FEAT_SET(vk::PhysicalDeviceVertexInputDynamicStateFeaturesEXT, vertexInputDynamicState,
+                 vertex_input_dynamic_state)
+    } else {
+        device_chain.unlink<vk::PhysicalDeviceVertexInputDynamicStateFeaturesEXT>();
     }
 
     if (has_custom_border_color) {
@@ -623,6 +683,12 @@ bool Instance::CreateDevice() {
                  fragment_shader_barycentric)
     } else {
         device_chain.unlink<vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+    }
+
+    if (has_shader_float16) {
+        FEAT_SET(vk::PhysicalDeviceShaderFloat16Int8FeaturesKHR, shaderFloat16, shader_float16)
+    } else {
+        device_chain.unlink<vk::PhysicalDeviceShaderFloat16Int8FeaturesKHR>();
     }
 
 #undef PROP_GET

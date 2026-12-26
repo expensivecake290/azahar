@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <limits>
+
 #include "video_core/rasterizer_cache/framebuffer_base.h"
 #include "video_core/rasterizer_cache/rasterizer_cache_base.h"
 #include "video_core/rasterizer_cache/surface_base.h"
@@ -49,6 +51,13 @@ public:
     /// safely deleted.
     u64 GetResourceFreeTick() {
         return GetResourceTick();
+    }
+
+    /// Gets an opaque tick-value used to indicate to the garbage collector what surfaces can be
+    /// recycled. OpenGL runs all work on a texture in submission order, so a surface can be
+    /// recycled while the GPU still uses it.
+    u64 GetResourceRecycleTick() {
+        return std::numeric_limits<u64>::max();
     }
 
     /// Submits and waits for current GPU work.
@@ -141,6 +150,13 @@ public:
     /// Downloads pixel data to staging from a rectangle region of the surface texture
     void Download(const VideoCore::BufferTextureCopy& download,
                   const VideoCore::StagingData& staging);
+
+#ifdef ENABLE_SURFACE_VIEWER
+    /// Downloads pixel data of the upscaled texture to staging without scaling it down. The
+    /// rectangle is in scaled coordinates. Used by the surface viewer.
+    void DownloadScaledForDebug(const VideoCore::BufferTextureCopy& download,
+                                const VideoCore::StagingData& staging);
+#endif
 
     /// Attaches a handle of surface to the specified framebuffer target
     void Attach(GLenum target, u32 level, u32 layer, u32 handle = 1);

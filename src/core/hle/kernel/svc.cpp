@@ -45,6 +45,8 @@
 #include "core/hle/kernel/wait_object.h"
 #include "core/hle/result.h"
 #include "core/hle/service/plgldr/plgldr.h"
+#include "video_core/gpu.h"
+#include "video_core/renderer_base.h"
 
 namespace Kernel {
 
@@ -294,6 +296,7 @@ enum class SystemInfoEmulatorInformation {
     EMULATOR_ID = 0,       // Always set the output to 1, signaling the app is running on Citra.
     HOST_TICK = 1,         // Tick reference from the host in ns, unaffected by lag or cpu speed.
     EMULATION_SPEED = 2,   // Gets the emulation speed set by the user or by KernelSetState.
+    RENDERER = 3,          // Gets the current renderer (software, opengl or vulkan)
     BUILD_NAME = 10,       // (ie: Nightly, Canary).
     BUILD_VERSION = 11,    // Build version.
     BUILD_PLATFORM = 12,   // Build platform, see SystemInfoCitraPlatform.
@@ -1010,6 +1013,7 @@ Result SVC::ReplyAndReceive(s32* index, VAddr handles_address, s32 handle_count,
         // Error out if there's no request thread or the session was closed.
         // TODO(Subv): Is the same error code (ClosedByRemote) returned for both of these cases?
         if (request_thread == nullptr || session->parent->client == nullptr) {
+            UnmapReplyBuffers(memory, *thread, session->mapped_buffer_context);
             *index = -1;
             return ResultSessionClosed;
         }
@@ -1876,6 +1880,9 @@ Result SVC::GetSystemInfo(s64* out, u32 type, s32 param) {
             break;
         case SystemInfoEmulatorInformation::EMULATION_SPEED:
             *out = static_cast<s64>(Settings::values.frame_limit.GetValue());
+            break;
+        case SystemInfoEmulatorInformation::RENDERER:
+            *out = static_cast<s64>(system.GPU().Renderer().GetRendererID());
             break;
         case SystemInfoEmulatorInformation::BUILD_NAME:
             CopyStringPart(reinterpret_cast<char*>(out), Common::g_build_name, 0, sizeof(s64));

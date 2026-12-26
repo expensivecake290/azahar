@@ -422,13 +422,12 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
                 }
             }
         } else {
-            // Ensure no audio bleeds out while game is paused
-            const float volume = Settings::values.volume.GetValue();
-            SCOPE_EXIT({ Settings::values.volume = volume; });
-            Settings::values.volume = 0;
-
-            std::unique_lock pause_lock{paused_mutex};
-            running_cv.wait(pause_lock, [] { return !pause_emulation || stop_run; });
+            system.DSP().SetOutputPaused(true);
+            {
+                std::unique_lock pause_lock{paused_mutex};
+                running_cv.wait(pause_lock, [] { return !pause_emulation || stop_run; });
+            }
+            system.DSP().SetOutputPaused(false);
             window->PollEvents();
         }
     }
@@ -543,6 +542,8 @@ void Java_org_citra_citra_1emu_NativeLibrary_secondarySurfaceDestroyed(
     std::scoped_lock lock(surface_mutex);
 
     if (s_secondary_surface != nullptr) {
+        if (secondary_window)
+            secondary_window->OnSurfaceChanged(nullptr);
         ANativeWindow_release(s_secondary_surface);
         s_secondary_surface = nullptr;
     }
@@ -555,11 +556,10 @@ void Java_org_citra_citra_1emu_NativeLibrary_surfaceDestroyed([[maybe_unused]] J
     std::scoped_lock lock(surface_mutex);
 
     if (s_surface != nullptr) {
+        if (window)
+            window->OnSurfaceChanged(nullptr);
         ANativeWindow_release(s_surface);
         s_surface = nullptr;
-        if (window) {
-            window->OnSurfaceChanged(s_surface);
-        }
     }
 }
 

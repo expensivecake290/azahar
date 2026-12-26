@@ -39,6 +39,7 @@
 #include "core/hle/kernel/ipc_debugger/recorder.h"
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/process.h"
+#include "core/hle/kernel/shared_page.h"
 #include "core/hle/kernel/thread.h"
 #include "core/hle/service/apt/applet_manager.h"
 #include "core/hle/service/apt/apt.h"
@@ -87,6 +88,19 @@ System::System() : movie{*this}, cheat_engine{*this} {
     frame_limiter.SetWaitCallback([this](std::chrono::steady_clock::time_point deadline) {
         ProcessPendingWorkUntil(deadline);
     });
+    frame_limiter.SetPauseCallback([this](bool paused) {
+        if (dsp_core) {
+            dsp_core->SetOutputPaused(paused);
+        }
+    });
+
+#ifdef ENABLE_GDBSTUB
+    RegisterWork(WorkPoint::CpuSlice | WorkPoint::FrameLimiterWait, [this] {
+        if (GDBStub::IsServerEnabled()) {
+            GDBStub::HandlePackets(*this);
+        }
+    });
+#endif
 }
 
 System::~System() = default;
@@ -130,7 +144,7 @@ System::ResultStatus System::RunLoop(bool tight_loop) {
     }
 #endif
 
-    ProcessPendingWork();
+    ProcessPendingWork(WorkPoint::CpuSlice);
 
     Signal signal{Signal::None};
     u32 param{};
@@ -315,28 +329,27 @@ System::ResultStatus System::RunLoop(bool tight_loop) {
     return status;
 }
 
-void System::ProcessPendingWork() {
-    // Processes work that needs to run on the emulation thread. This function is called from
-    // two places, the RunLoop slice and during the frame limiter wait period.
-    // To wake up the frame limiter so that it processes more work, other threads must call
-    // NotifyPendingWork.
+u32 System::RegisterWork(WorkPoint points, std::function<void()> callback) {
+    const u32 id = next_work_id++;
+    registered_work.push_back({id, points, std::move(callback)});
+    return id;
+}
 
-#ifdef ENABLE_GDBSTUB
-    if (GDBStub::IsServerEnabled()) {
-        GDBStub::HandlePackets(*this);
-    }
-#endif
+void System::UnregisterWork(u32 id) {
+    std::erase_if(registered_work, [id](const RegisteredWork& work) { return work.id == id; });
+}
 
-#ifdef ENABLE_SCRIPTING
-    if (rpc_server) {
-        rpc_server->ProcessCoreRequests();
+void System::ProcessPendingWork(WorkPoint point) {
+    for (const auto& work : registered_work) {
+        if (True(work.points & point)) {
+            work.callback();
+        }
     }
-#endif
 }
 
 void System::ProcessPendingWorkUntil(std::chrono::steady_clock::time_point deadline) {
     do {
-        ProcessPendingWork();
+        ProcessPendingWork(WorkPoint::FrameLimiterWait);
     } while (pending_work_event.WaitUntil(deadline));
 }
 
@@ -479,6 +492,11 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
             apt->GetAppletManager()->SetSysMenuArg(restore_sys_menu_arg.value());
             restore_sys_menu_arg.reset();
         }
+        if (restore_app_jump_parameters.has_value()) {
+            apt->GetAppletManager()->SetApplicationJumpParameters(
+                restore_app_jump_parameters.value());
+            restore_app_jump_parameters.reset();
+        }
         apt->SetWirelessRebootInfoBuffer(restore_wireless_reboot_info);
     }
 
@@ -580,17 +598,17 @@ void System::LoadAMTitles() {
     if (!am) {
         return;
     }
-    bool bundle_registered = false;
-    if (!GetCartridge().empty()) {
-        auto tar = FileUtil::TarArchive::OpenTarArchive(GetCartridge());
+    // The bundle of the booted application is registered first, so that its titles take
+    // precedence over the ones of an inserted cartridge bundle.
+    app_loader->LoadBundle();
+    const auto& cartridge = GetCartridge();
+    // TODO(PabloMK7): This path comparation is a weak check but it shouldn't have any side effects.
+    if (!cartridge.empty() && cartridge != app_loader->GetFilePath()) {
+        auto tar = FileUtil::TarArchive::OpenTarArchive(cartridge);
         if (tar) {
             tar.reset();
-            am->GetBundleCIAHandler()->RegisterBundle(GetCartridge());
-            bundle_registered = true;
+            am->GetBundleCIAHandler()->RegisterBundle(cartridge);
         }
-    }
-    if (!bundle_registered) {
-        app_loader->LoadBundle();
     }
     am->ScanForAllTitles();
 }
@@ -657,7 +675,8 @@ System::ResultStatus System::Init(Frontend::EmuWindow& emu_window,
         dsp_core = std::make_unique<AudioCore::DspHle>(*this);
     } else {
         const bool multithread = audio_emulation == Settings::AudioEmulation::LLEMultithreaded;
-        dsp_core = std::make_unique<AudioCore::DspLle>(*this, multithread);
+        dsp_core = std::make_unique<AudioCore::DspLle>(
+            *this, multithread, Settings::values.enable_dsp_lle_jit.GetValue());
     }
 
     dsp_core->SetSink(Settings::values.output_type.GetValue(),
@@ -851,6 +870,7 @@ void System::Reset() {
     if (auto apt = Service::APT::GetModule(*this)) {
         restore_deliver_arg = apt->GetAppletManager()->ReceiveDeliverArg();
         restore_sys_menu_arg = apt->GetAppletManager()->GetSysMenuArg();
+        restore_app_jump_parameters = apt->GetAppletManager()->GetApplicationJumpParameters();
         restore_wireless_reboot_info = apt->GetWirelessRebootInfoBuffer();
     }
     if (auto plg_ldr = Service::PLGLDR::GetService(*this)) {
@@ -896,6 +916,8 @@ void System::ApplySettings() {
         dsp_core->SetSink(Settings::values.output_type.GetValue(),
                           Settings::values.output_device.GetValue());
         dsp_core->EnableStretching(Settings::values.enable_audio_stretching.GetValue());
+        kernel->GetSharedPageHandler().SetHeadphonesConnected(
+            Settings::values.simulate_headphones_plugged.GetValue());
 
         auto hid = Service::HID::GetModule(*this);
         if (hid) {

@@ -2,6 +2,10 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
+#include <optional>
+#include <fmt/format.h>
+
 #include "common/scope_exit.h"
 #include "common/settings.h"
 #include "video_core/rasterizer_cache/pixel_format.h"
@@ -10,13 +14,13 @@
 #include "video_core/renderer_opengl/gl_state.h"
 #include "video_core/renderer_opengl/gl_texture_runtime.h"
 
+#include "video_core/host_shaders/format_reinterpreter/color16_reinterpret_frag.h"
 #include "video_core/host_shaders/format_reinterpreter/d24s8_to_rgba8_frag.h"
 #include "video_core/host_shaders/format_reinterpreter/d24s8_to_rgba8_ms_frag.h"
-#include "video_core/host_shaders/format_reinterpreter/rgba4_to_rgb5a1_frag.h"
-#include "video_core/host_shaders/format_reinterpreter/rgba4_to_rgb5a1_ms_frag.h"
 #include "video_core/host_shaders/full_screen_triangle_vert.h"
 #include "video_core/host_shaders/texture_filtering/bicubic_frag.h"
 #include "video_core/host_shaders/texture_filtering/mmpx_frag.h"
+#include "video_core/host_shaders/texture_filtering/pass_through_frag.h"
 #include "video_core/host_shaders/texture_filtering/refine_frag.h"
 #include "video_core/host_shaders/texture_filtering/scale_force_frag.h"
 #include "video_core/host_shaders/texture_filtering/x_gradient_frag.h"
@@ -54,12 +58,24 @@ OGLProgram CreateProgram(std::string_view frag, std::string_view debug_name) {
     return program;
 }
 
+constexpr std::array COLOR16_FORMATS = {
+    VideoCore::PixelFormat::RGB565, VideoCore::PixelFormat::RGB5A1, VideoCore::PixelFormat::RGBA4};
+
+std::optional<std::size_t> Color16Index(VideoCore::PixelFormat format) {
+    const auto it = std::find(COLOR16_FORMATS.begin(), COLOR16_FORMATS.end(), format);
+    if (it == COLOR16_FORMATS.end()) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(it - COLOR16_FORMATS.begin());
+}
+
 } // Anonymous namespace
 
 BlitHelper::BlitHelper(const Driver& driver_)
     : driver{driver_}, linear_sampler{CreateSampler(GL_LINEAR)},
       nearest_sampler{CreateSampler(GL_NEAREST)},
       bicubic_program{CreateProgram(HostShaders::BICUBIC_FRAG, "BICUBIC_FRAG")},
+      pass_through_program{CreateProgram(HostShaders::PASS_THROUGH_FRAG, "PASS_THROUGH_FRAG")},
       scale_force_program{CreateProgram(HostShaders::SCALE_FORCE_FRAG, "SCALE_FORCE_FRAG")},
       xbrz_program{CreateProgram(HostShaders::XBRZ_FREESCALE_FRAG, "XBRZ_FREESCALE_FRAG")},
       mmpx_program{CreateProgram(HostShaders::MMPX_FRAG, "MMPX_FRAG")},
@@ -68,10 +84,21 @@ BlitHelper::BlitHelper(const Driver& driver_)
       refine_program{CreateProgram(HostShaders::REFINE_FRAG, "REFINE_FRAG")},
       d24s8_to_rgba8{CreateProgram(HostShaders::D24S8_TO_RGBA8_FRAG, "D24S8_TO_RGBA8_FRAG")},
       d24s8_to_rgba8_ms{
-          CreateProgram(HostShaders::D24S8_TO_RGBA8_MS_FRAG, "D24S8_TO_RGBA8_MS_FRAG")},
-      rgba4_to_rgb5a1{CreateProgram(HostShaders::RGBA4_TO_RGB5A1_FRAG, "RGBA4_TO_RGB5A1_FRAG")},
-      rgba4_to_rgb5a1_ms{
-          CreateProgram(HostShaders::RGBA4_TO_RGB5A1_MS_FRAG, "RGBA4_TO_RGB5A1_MS_FRAG")} {
+          CreateProgram(HostShaders::D24S8_TO_RGBA8_MS_FRAG, "D24S8_TO_RGBA8_MS_FRAG")} {
+    for (std::size_t src = 0; src < COLOR16_FORMATS.size(); src++) {
+        for (std::size_t dst = 0; dst < COLOR16_FORMATS.size(); dst++) {
+            if (src == dst) {
+                continue;
+            }
+            const auto src_name = VideoCore::PixelFormatAsString(COLOR16_FORMATS[src]);
+            const auto dst_name = VideoCore::PixelFormatAsString(COLOR16_FORMATS[dst]);
+            const std::string source =
+                fmt::format("#define SRC_FORMAT {}\n#define DST_FORMAT {}\n{}", src_name, dst_name,
+                            HostShaders::COLOR16_REINTERPRET_FRAG);
+            color16_reinterpret[src][dst] = CreateProgram(
+                source, fmt::format("COLOR16_REINTERPRET_FRAG_{}_TO_{}", src_name, dst_name));
+        }
+    }
     vao.Create();
     read_fbo.Create();
     draw_fbo.Create();
@@ -168,8 +195,15 @@ bool BlitHelper::ConvertDS24S8ToRGBA8(Surface& source, Surface& dest,
     return true;
 }
 
-bool BlitHelper::ConvertRGBA4ToRGB5A1(Surface& source, Surface& dest,
-                                      const VideoCore::TextureCopy& copy) {
+bool BlitHelper::ReinterpretColor16(Surface& source, Surface& dest,
+                                    const VideoCore::TextureCopy& copy) {
+    const auto src_index = Color16Index(source.pixel_format);
+    const auto dst_index = Color16Index(dest.pixel_format);
+    if (!src_index || !dst_index || copy.src_level != 0 || copy.dst_level != 0) {
+        return false;
+    }
+    OGLProgram& program = color16_reinterpret[*src_index][*dst_index];
+
     OpenGLState prev_state = OpenGLState::GetCurState();
     SCOPE_EXIT({ prev_state.Apply(); });
 
@@ -178,13 +212,12 @@ bool BlitHelper::ConvertRGBA4ToRGB5A1(Surface& source, Surface& dest,
     state.texture_units[0].texture_2d = source.Handle(multisample ? 3 : 1);
 
     const Common::Rectangle src_rect{copy.src_offset.x, copy.src_offset.y + copy.extent.height,
-                                     copy.src_offset.x + copy.extent.width, copy.src_offset.x};
+                                     copy.src_offset.x + copy.extent.width, copy.src_offset.y};
     const Common::Rectangle dst_rect{copy.dst_offset.x, copy.dst_offset.y + copy.extent.height,
-                                     copy.dst_offset.x + copy.extent.width, copy.dst_offset.x};
+                                     copy.dst_offset.x + copy.extent.width, copy.dst_offset.y};
 
-    OGLProgram& blit_program = multisample ? rgba4_to_rgb5a1_ms : rgba4_to_rgb5a1;
-    SetParams(blit_program, source.RealExtent(), src_rect);
-    Draw(blit_program, dest.Handle(multisample ? 3 : 1), draw_fbo.handle, 0, dst_rect, multisample);
+    SetParams(program, source.RealExtent(), src_rect);
+    Draw(program, dest.Handle(multisample ? 3 : 1), draw_fbo.handle, 0, dst_rect, multisample);
 
     if (multisample) {
         // Resolve the destination image if needed
@@ -213,6 +246,35 @@ void BlitHelper::ResolveTexture(Surface& surface, u32 level, u32 layer) {
                                        : GL_COLOR_BUFFER_BIT;
     glBlitFramebuffer(0, 0, surface.GetScaledWidth(), surface.GetScaledHeight(), 0, 0,
                       surface.GetScaledWidth(), surface.GetScaledHeight(), buffer_mask, GL_NEAREST);
+}
+
+void BlitHelper::BlitMultisample(Surface& surface, const VideoCore::TextureBlit& blit) {
+    if (surface.sample_count == 1) {
+        LOG_ERROR(Render_OpenGL, "Unable to do a multisample blit to a non-multisample surface");
+        return;
+    }
+
+    const bool is_depth_stencil =
+        surface.type == SurfaceType::Depth || surface.type == SurfaceType::DepthStencil;
+    if (is_depth_stencil) {
+        LOG_ERROR(Render_OpenGL, "Unable to emulate a requested non-multisample depth/stencil blit "
+                                 "to a multisample surface");
+        return;
+        // TODO(wunk): Use GL_ARB_shader_stencil_export to emulate this blit, similar to Vulkan.
+    }
+
+    // Render into the MSAA texture from the base/scaled texture using a simple pass-through shader
+    const OpenGLState prev_state = OpenGLState::GetCurState();
+    SCOPE_EXIT({ prev_state.Apply(); });
+    state.texture_units[0].texture_2d = surface.Handle();
+    state.texture_units[0].target = GL_TEXTURE_2D;
+    state.texture_units[0].sampler = nearest_sampler.handle;
+    // Disable sample shading for the blit, as we want one sample from the source
+    // texture to be used for all samples in the destination texture
+    state.multisample.sample_shading = GL_FALSE;
+    SetParams(pass_through_program, surface.RealExtent(false), blit.src_rect);
+    Draw(pass_through_program, surface.Handle(3), draw_fbo.handle, blit.dst_level, blit.dst_rect,
+         true);
 }
 
 bool BlitHelper::Filter(Surface& surface, const VideoCore::TextureBlit& blit) {
@@ -258,7 +320,8 @@ void BlitHelper::FilterAnime4K(Surface& surface, const VideoCore::TextureBlit& b
     const auto& tuple = surface.Tuple();
     const u32 src_width = blit.src_rect.GetWidth();
     const u32 src_height = blit.src_rect.GetHeight();
-    const auto temp_rect{blit.src_rect * internal_scale_factor};
+    const Common::Rectangle<u32> temp_rect{0, src_height * internal_scale_factor,
+                                           src_width * internal_scale_factor, 0};
 
     const auto setup_temp_tex = [&](GLint internal_format, GLint format, u32 width, u32 height) {
         TempTexture texture;

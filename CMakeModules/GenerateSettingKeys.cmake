@@ -45,6 +45,7 @@ foreach(KEY IN ITEMS
     "use_hw_shader"
     "use_disk_shader_cache"
     "shaders_accurate_mul"
+    "shaders_fast_precision"
     "use_vsync"
     "use_limit_frames_ahead_of_gpu"
     "use_skip_duplicate_frames"
@@ -110,6 +111,7 @@ foreach(KEY IN ITEMS
     "async_custom_loading"
     "disable_right_eye_render"
     "audio_emulation"
+    "enable_dsp_lle_jit"
     "enable_audio_stretching"
     "enable_realtime_audio"
     "volume"
@@ -346,6 +348,7 @@ if (ENABLE_LIBRETRO)
         "enable_touch_pointer_timeout"
         "enable_motion"
         "motion_sensitivity"
+        "frontend_layout"
     )
         string(REPLACE "_" "_1" KEY_JNI_ESCAPED ${KEY})
         set(SETTING_KEY_LIST "${SETTING_KEY_LIST}\n\"${KEY}\",")

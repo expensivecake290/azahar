@@ -359,7 +359,6 @@
     <string name="simulate_headphones_plugged_description">模擬耳機是否已插入模擬的 3DS 主機。</string>
     <string name="audio_input_type">音訊輸入裝置</string>
     <string name="sound_output_mode">聲音輸出模式</string>
-
     <!-- Debug settings strings -->
     <string name="cpu_jit">CPU JIT 即時編譯</string>
     <string name="cpu_jit_description">使用即時編譯 (JIT) 進行 CPU 模擬。啟用後，遊戲效能將顯著提高。</string>
@@ -809,11 +808,6 @@
     <string name="anaglyph">雙色立體（Anaglyph）</string>
     <string name="interlaced">交錯</string>
     <string name="reverse_interlaced">逆向交錯</string>
-
-    <!-- Texture filters -->
-    <string name="anime4k">Anime4K</string>
-    <string name="incompatible_texture_filter">不相容的材質濾鏡</string>
-    <string name="incompatible_texture_filter_description">所選的材質濾鏡（Anime4K）與 Vulkan 算繪器不相容。\n材質濾鏡將重設為「無」。</string>
 
     <!-- Texture Sampling names -->
     <string name="game_controlled">由遊戲控制</string>

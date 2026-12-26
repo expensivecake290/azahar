@@ -24,11 +24,11 @@ endif()
 set(SHADER_FILES
     format_reinterpreter/d24s8_to_rgba8.frag
     format_reinterpreter/d24s8_to_rgba8_ms.frag
-    format_reinterpreter/rgba4_to_rgb5a1.frag
-    format_reinterpreter/rgba4_to_rgb5a1_ms.frag
+    format_reinterpreter/color16_reinterpret.frag
     format_reinterpreter/vulkan_d24s8_to_rgba8.comp
     format_reinterpreter/vulkan_d24s8_to_rgba8_ms.comp
     texture_filtering/bicubic.frag
+    texture_filtering/pass_through.frag
     texture_filtering/refine.frag
     texture_filtering/scale_force.frag
     texture_filtering/xbrz_freescale.frag
