@@ -393,6 +393,51 @@ struct PipelineCompiler::State {
         bool published{};
     };
 
+    struct CacheKey {
+        u64 compiler_generation;
+        u64 title_generation;
+        u64 device_generation;
+        GraphicsPipelineKey pipeline;
+        auto operator<=>(const CacheKey&) const = default;
+    };
+
+    struct CachedNativePipeline {
+        NativePipelineStates states;
+        ShaderLibrary library;
+        ShaderDiagnostic diagnostic;
+        bool captured{};
+    };
+
+    /// Fields that only change encoder or depth-stencil state do not change the compiled native
+    /// pipeline. Canonicalizing them lets one compiled pipeline serve all such state variations.
+    static GraphicsPipelineKey NativeCacheKey(const GraphicsPipelineKey& key) {
+        auto canonical = key;
+        canonical.depth_stencil = {};
+        canonical.raster.cull_mode = Pica::RasterizerRegs::CullMode::KeepAll;
+        canonical.raster.flip_viewport = false;
+        if (canonical.route == PipelineRoute::Vertex) {
+            // Native vertex pipelines take list/fan input as triangles and bind the index buffer
+            // per draw. Only the primitive topology recorded in raster.primitive matters here.
+            canonical.raster.guest_topology = Pica::PipelineRegs::TriangleTopology::List;
+            canonical.raster.index_type = PipelineIndexType::None;
+        }
+        return canonical;
+    }
+
+    std::optional<CachedNativePipeline> FindCached(const CacheKey& key) const {
+        std::lock_guard lock(mutex);
+        const auto it = native_cache.find(key);
+        if (it == native_cache.end()) {
+            return std::nullopt;
+        }
+        return it->second;
+    }
+
+    void StoreCached(const CacheKey& key, CachedNativePipeline entry) const {
+        std::lock_guard lock(mutex);
+        native_cache.insert_or_assign(key, std::move(entry));
+    }
+
     State(DeviceContext& context, ShaderCompiler& shaders, std::size_t worker_count,
           std::size_t max_async_jobs)
         : context(context), shaders(shaders), limit(worker_count ? max_async_jobs : 0),
@@ -432,6 +477,7 @@ struct PipelineCompiler::State {
 
         epoch->generation.store(
             close || generation == std::numeric_limits<u64>::max() ? 0 : generation + 1);
+        native_cache.clear();
         for (const auto& [_, job] : active) {
             if (!job->published) {
                 job->promise.set_value(PipelineBuild{});
@@ -440,9 +486,31 @@ struct PipelineCompiler::State {
         }
     }
 
-    ShaderLibrary Resolve(const ShaderBytecode& binary, const WorkScope& scope, bool async) const {
+    using PrefetchedShaders = std::map<ShaderBytecode, ShaderCompilation>;
+
+    ShaderLibrary Resolve(const ShaderBytecode& binary, const WorkScope& scope, bool async,
+                          PrefetchedShaders* prefetched = nullptr) const {
         if (const auto* source = std::get_if<ShaderSource>(&binary)) {
             if (async) {
+                if (prefetched) {
+                    if (const auto it = prefetched->find(binary); it != prefetched->end()) {
+                        while (IsCurrent(scope)) {
+                            const auto result =
+                                it->second.WaitUntil(Clock::now() + std::chrono::milliseconds(20));
+                            if (!result) {
+                                continue;
+                            }
+                            if (result->GetStatus(context) != ShaderCompileStatus::QueueFull) {
+                                return *result;
+                            }
+                            break;
+                        }
+                        prefetched->erase(binary);
+                        if (!IsCurrent(scope)) {
+                            return {};
+                        }
+                    }
+                }
                 const auto job = shaders.QueueLibrary(*source);
                 while (IsCurrent(scope)) {
                     const auto result = job.WaitUntil(Clock::now() + std::chrono::milliseconds(20));
@@ -476,12 +544,60 @@ struct PipelineCompiler::State {
             result.epoch = epoch;
             result.compiler_generation = scope.compiler_generation;
             result.lease = scope.lease;
+            const CacheKey cache_key{scope.compiler_generation, scope.title_generation,
+                                     scope.lease.Generation(), NativeCacheKey(key)};
+            if (const auto cached = FindCached(cache_key)) {
+                result.states = cached->states;
+                result.states.raster = key.raster;
+                result.states.depth_stencil = nil;
+                result.library = cached->library;
+                result.diagnostic = cached->diagnostic;
+                result.captured = cached->captured;
+                if (key.route != PipelineRoute::Compute) {
+                    auto guard = context.AcquireSubmission(scope.lease);
+                    if (!guard) {
+                        return {};
+                    }
+                    result.states.depth_stencil =
+                        [device newDepthStencilStateWithDescriptor:DepthStencilDescriptor(key)];
+                    if (!result.states.depth_stencil) {
+                        return Failure(PipelineBuildStatus::CompileFailed,
+                                       "Metal depth/stencil state creation failed");
+                    }
+                    if (result.states.depth_stencil.device != device) {
+                        return Failure(PipelineBuildStatus::ForeignDevice,
+                                       "Metal depth/stencil state belongs to another device");
+                    }
+                }
+                if (!IsCurrent(scope)) {
+                    return {};
+                }
+                result.status = PipelineBuildStatus::Success;
+                return result;
+            }
             auto native = shaders.GetNativeCompiler(scope.lease);
             if (!native) {
                 return {};
             }
             auto options = [MTL4CompilerTaskOptions new];
             options.lookupArchives = archives;
+
+            PrefetchedShaders prefetched;
+            if (async) {
+                const std::array<const std::optional<PipelineFunction>*, 6> stages{
+                    &key.shaders.vertex, &key.shaders.fragment, &key.shaders.object,
+                    &key.shaders.mesh, &key.shaders.transform, &key.shaders.expand};
+                for (const auto* stage : stages) {
+                    if (!stage || !*stage ||
+                        !std::holds_alternative<ShaderSource>((*stage)->artifact) ||
+                        prefetched.contains((*stage)->artifact)) {
+                        continue;
+                    }
+                    prefetched.emplace(
+                        (*stage)->artifact,
+                        shaders.QueueLibrary(std::get<ShaderSource>((*stage)->artifact)));
+                }
+            }
 
             std::map<ShaderBytecode, ShaderLibrary> libraries;
             auto lookup = [&](const std::optional<PipelineFunction>& shader,
@@ -495,7 +611,7 @@ struct PipelineCompiler::State {
                 }
                 auto [it, inserted] = libraries.try_emplace(shader->artifact);
                 if (inserted) {
-                    it->second = Resolve(shader->artifact, scope, async);
+                    it->second = Resolve(shader->artifact, scope, async, &prefetched);
                 }
                 const auto& library = it->second;
                 switch (library.GetStatus(context)) {
@@ -627,6 +743,13 @@ struct PipelineCompiler::State {
                 return {};
             }
             result.status = PipelineBuildStatus::Success;
+            CachedNativePipeline entry;
+            entry.states = result.states;
+            entry.states.depth_stencil = nil;
+            entry.library = result.library;
+            entry.diagnostic = result.diagnostic;
+            entry.captured = result.captured;
+            StoreCached(cache_key, std::move(entry));
             return result;
         }
     }
@@ -659,8 +782,9 @@ struct PipelineCompiler::State {
     const std::size_t limit;
     const std::shared_ptr<PipelineCompilationEpoch> epoch =
         std::make_shared<PipelineCompilationEpoch>();
-    std::mutex mutex;
+    mutable std::mutex mutex;
     std::map<Key, std::shared_ptr<Job>> active;
+    mutable std::map<CacheKey, CachedNativePipeline> native_cache;
     Common::ThreadWorker worker;
 };
 

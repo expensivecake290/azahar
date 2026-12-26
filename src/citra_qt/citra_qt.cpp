@@ -622,6 +622,12 @@ void GMainWindow::InitializeWidgets() {
         }
     });
 
+    InputCommon::SetDeviceReloadCallback([this] {
+        if (emulation_running) {
+            system.ApplySettings();
+            config->Save();
+        }
+    });
     InputCommon::Init();
     multiplayer_state = new MultiplayerState(system, this, game_list->GetModel(),
                                              ui->action_Leave_Room, ui->action_Show_Room);

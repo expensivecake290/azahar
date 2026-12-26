@@ -32,6 +32,10 @@ enum class AnalogSubButtons {
     modifier,
 };
 
+static bool IsControllerEngine(const std::string& engine) {
+    return engine == "sdl" || engine == "gamecontroller" || engine == "gcpad";
+}
+
 static QString GetKeyName(int key_code) {
     switch (key_code) {
     case Qt::Key_Shift:
@@ -227,7 +231,7 @@ ConfigureInput::ConfigureInput(Core::System& _system, QWidget* parent)
                     const int slider_value =
                         analog_map_deadzone_and_modifier_slider[analog_id]->value();
                     const auto engine = analogs_param[analog_id].Get("engine", "");
-                    if (engine == "sdl" || engine == "gcpad") {
+                    if (IsControllerEngine(engine)) {
                         analog_map_deadzone_and_modifier_slider_label[analog_id]->setText(
                             tr("Deadzone: %1%").arg(slider_value));
                         analogs_param[analog_id].Set("deadzone", slider_value / 100.0f);
@@ -394,7 +398,8 @@ void ConfigureInput::ApplyConfiguration() {
     std::transform(buttons_param.begin(), buttons_param.end(),
                    Settings::values.current_input_profile.buttons.begin(),
                    [](Common::ParamPackage& param) {
-                       if (param.Get("engine", "keyboard") == "sdl") {
+                       const auto engine = param.Get("engine", "keyboard");
+                       if (engine == "sdl" || engine == "gamecontroller") {
                            if (Settings::values.current_input_profile.maptype ==
                                Settings::InputMappingType::AllControllers)
                                param.Set("maptype", "all");
@@ -411,7 +416,8 @@ void ConfigureInput::ApplyConfiguration() {
     std::transform(analogs_param.begin(), analogs_param.end(),
                    Settings::values.current_input_profile.analogs.begin(),
                    [this](Common::ParamPackage& param) {
-                       if (param.Get("engine", "keyboard") == "sdl") {
+                       const auto engine = param.Get("engine", "keyboard");
+                       if (engine == "sdl" || engine == "gamecontroller") {
                            if (Settings::values.current_input_profile.maptype ==
                                Settings::InputMappingType::AllControllers) {
                                param.Set("maptype", "all");
@@ -655,7 +661,7 @@ void ConfigureInput::UpdateButtonLabels() {
 
         if (param.Has("engine")) {
             const auto engine{param.Get("engine", "")};
-            if (engine == "sdl" || engine == "gcpad") {
+            if (IsControllerEngine(engine)) {
                 if (!param.Has("deadzone")) {
                     param.Set("deadzone", 0.1f);
                 }

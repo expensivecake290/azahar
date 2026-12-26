@@ -374,7 +374,7 @@ void VerifyHost() {
     const auto synchronous = compiler.Build(variant);
     assert(synchronous.GetStatus(context) == PipelineBuildStatus::Success);
     assert(synchronous.GetStatus(foreign) == PipelineBuildStatus::ForeignDevice);
-    assert(!synchronous.GetStates(foreign) && sdk->renderSync == 1 && sdk->sourceSync == 1);
+    assert(!synchronous.GetStates(foreign) && sdk->renderSync == 1 && sdk->sourceSync == 0);
     [sdk unblockRender];
     const auto info = Resolve(initial);
     const auto settings = info.GetStates(context);
@@ -420,15 +420,26 @@ void VerifyHost() {
     BindGraphicsPipeline((id<MTL4RenderCommandEncoder>)calls, reversed, draw);
     assert(calls->winding == MTLWindingClockwise && calls->cull == MTLCullModeBack);
 
+    auto reused = key;
+    reused.depth_stencil.depth_compare = F::CompareFunc::GreaterThan;
+    reused.raster.cull_mode = R::CullMode::KeepAll;
+    reused.raster.flip_viewport = false;
+    const auto prior = sdk->renderSync.load();
+    const auto reused_states = compiler.Build(reused).GetStates(context);
+    assert(reused_states && reused_states->render == settings->render &&
+           sdk->renderSync == prior &&
+           sdk.lastDepth.depthCompareFunction == MTLCompareFunctionGreater);
+
     auto archive = [PipelineFixtureArchive new];
     archive.device = (id<MTLDevice>)device;
-    const auto prior = sdk->renderSync.load();
-    assert(compiler.Build(key, @[ (id<MTL4Archive>)archive ]).GetStates(context) &&
-           archive.reads == 1);
+    auto archived = key;
+    archived.blend.write_mask = 9;
+    assert(compiler.Build(archived, @[ (id<MTL4Archive>)archive ]).GetStates(context) &&
+           archive.reads == 1 && sdk->renderSync == prior + 1);
     archive.hit = true;
-    assert(compiler.Build(key, @[ (id<MTL4Archive>)archive ]).GetStates(context) &&
-           archive.reads == 2);
-    assert(sdk->renderSync == prior + 1);
+    archived.blend.write_mask = 11;
+    assert(compiler.Build(archived, @[ (id<MTL4Archive>)archive ]).GetStates(context) &&
+           archive.reads == 2 && sdk->renderSync == prior + 1);
 
     variant = key;
     variant.shaders.fragment->entry = "missing";
@@ -466,7 +477,9 @@ void VerifyHost() {
         std::lock_guard lock(sdk->mutex);
         sdk->blockRender = true;
     }
-    const auto stale = compiler.Queue(key);
+    auto stale_key = key;
+    stale_key.blend.write_mask = 13;
+    const auto stale = compiler.Queue(stale_key);
     [sdk waitForRender];
     compiler.InvalidateTitle();
     assert(Resolve(stale).GetStatus(context) == PipelineBuildStatus::Canceled);

@@ -30,6 +30,21 @@ if(ENABLE_SDL2)
     target_compile_definitions(input_common PRIVATE HAVE_SDL2)
 endif()
 
+if(ENABLE_GAMECONTROLLER AND APPLE AND NOT IOS)
+    find_library(GAMECONTROLLER_FRAMEWORK GameController REQUIRED)
+    target_sources(input_common PRIVATE
+        gamecontroller/gamecontroller.mm
+        gamecontroller/gamecontroller.h
+    )
+    target_link_libraries(input_common PRIVATE "${GAMECONTROLLER_FRAMEWORK}")
+    target_compile_definitions(input_common PRIVATE HAVE_GAMECONTROLLER)
+    # The shared Objective-C++ precompiled header is built without ARC.
+    set_source_files_properties(gamecontroller/gamecontroller.mm PROPERTIES
+        COMPILE_OPTIONS "-fobjc-arc"
+        SKIP_PRECOMPILE_HEADERS ON
+    )
+endif()
+
 if(ENABLE_LIBUSB)
     target_sources(input_common PRIVATE
         gcadapter/gc_adapter.cpp

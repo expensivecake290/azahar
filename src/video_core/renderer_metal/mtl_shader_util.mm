@@ -162,6 +162,44 @@ struct ShaderCompiler::State {
         }
     }
 
+    struct CachedLibrary {
+        ShaderLibrary library;
+        u64 last_used{};
+    };
+
+    static constexpr std::size_t MaxCachedLibraries = 512;
+
+    bool LookupCached(const Key& key, ShaderLibrary& library) {
+        const auto it = completed.find(key);
+        if (it == completed.end()) {
+            return false;
+        }
+        it->second.last_used = ++cache_clock;
+        library = it->second.library;
+        return true;
+    }
+
+    void Cache(const Key& key, const ShaderLibrary& library) {
+        if (library.status != ShaderCompileStatus::Success) {
+            return;
+        }
+        if (const auto it = completed.find(key); it != completed.end()) {
+            it->second.library = library;
+            it->second.last_used = ++cache_clock;
+            return;
+        }
+        if (completed.size() >= MaxCachedLibraries) {
+            const auto oldest = std::min_element(
+                completed.begin(), completed.end(), [](const auto& first, const auto& second) {
+                    return first.second.last_used < second.second.last_used;
+                });
+            if (oldest != completed.end()) {
+                completed.erase(oldest);
+            }
+        }
+        completed.emplace(key, CachedLibrary{library, ++cache_clock});
+    }
+
     void Complete(const std::shared_ptr<Job>& job, id<MTLLibrary> native, NSError* error) {
         std::lock_guard lock(mutex);
         if (job->finished) {
@@ -170,8 +208,18 @@ struct ShaderCompiler::State {
         job->finished = true;
         if (!job->published) {
             try {
-                Publish(*job, MakeResult(native, error, ShaderCompileStatus::CompileFailed,
-                                         job->lease, job->generation));
+                auto result = MakeResult(native, error, ShaderCompileStatus::CompileFailed,
+                                         job->lease, job->generation);
+                if (result.status == ShaderCompileStatus::Success &&
+                    epoch->generation.load() == job->generation) {
+                    for (const auto& [key, active_job] : active) {
+                        if (active_job == job) {
+                            Cache(key, result);
+                            break;
+                        }
+                    }
+                }
+                Publish(*job, std::move(result));
             } catch (...) {
                 job->promise.set_exception(std::current_exception());
                 job->published = true;
@@ -191,6 +239,7 @@ struct ShaderCompiler::State {
         }
         epoch->generation.store(
             close || previous == std::numeric_limits<u64>::max() ? 0 : previous + 1);
+        completed.clear();
         for (const auto& [_, job] : active) {
             Publish(*job, ShaderLibrary{});
         }
@@ -204,6 +253,8 @@ struct ShaderCompiler::State {
     std::mutex admission;
     std::mutex mutex;
     std::map<Key, std::shared_ptr<Job>> active;
+    std::map<Key, CachedLibrary> completed;
+    u64 cache_clock{};
 };
 
 ShaderCompileStatus ShaderLibrary::GetStatus(const DeviceContext& device) const {
@@ -248,6 +299,14 @@ ShaderLibrary ShaderCompiler::CompileLibrary(const ShaderSource& source) {
             return State::Failure(ShaderCompileStatus::Canceled, "Shader compiler is closed");
         }
 
+        State::Key key{generation, lease.Generation(), source};
+        {
+            std::lock_guard lock(state->mutex);
+            ShaderLibrary cached;
+            if (state->LookupCached(key, cached)) {
+                return cached;
+            }
+        }
         auto descriptor = MakeDescriptor(source);
         if (!descriptor) {
             return State::Failure(ShaderCompileStatus::InvalidSource,
@@ -255,8 +314,16 @@ ShaderLibrary ShaderCompiler::CompileLibrary(const ShaderSource& source) {
         }
         NSError* error = nil;
         auto library = [state->compiler newLibraryWithDescriptor:descriptor error:&error];
-        return state->MakeResult(library, error, ShaderCompileStatus::CompileFailed, lease,
-                                 generation);
+        auto result = state->MakeResult(library, error, ShaderCompileStatus::CompileFailed, lease,
+                                        generation);
+        if (result.status == ShaderCompileStatus::Success &&
+            state->epoch->generation.load() == generation) {
+            std::lock_guard lock(state->mutex);
+            if (state->epoch->generation.load() == generation) {
+                state->Cache(key, result);
+            }
+        }
+        return result;
     }
 }
 
@@ -287,6 +354,10 @@ ShaderCompilation ShaderCompiler::QueueLibrary(ShaderSource source) {
         {
             std::lock_guard lock(retained->mutex);
             State::Key key{generation, lease.Generation(), std::move(source)};
+            ShaderLibrary cached;
+            if (retained->LookupCached(key, cached)) {
+                return State::Ready(std::move(cached));
+            }
             if (const auto previous = retained->active.find(key);
                 previous != retained->active.end()) {
                 return ShaderCompilation(previous->second->result);

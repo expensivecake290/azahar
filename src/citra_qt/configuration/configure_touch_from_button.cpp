@@ -40,7 +40,12 @@ static QString ButtonToText(const Common::ParamPackage& param) {
         return GetKeyName(param.Get("code", 0));
     }
 
-    if (param.Get("engine", "") == "sdl") {
+    if (param.Get("engine", "") == "sdl" || param.Get("engine", "") == "gamecontroller") {
+        if (param.Get("engine", "") == "gamecontroller") {
+            const auto name = param.Get("name", "");
+            if (name != "")
+                return QString::fromStdString(name);
+        }
         if (param.Has("hat")) {
             const QString hat_str = QString::fromStdString(param.Get("hat", ""));
             const QString direction_str = QString::fromStdString(param.Get("direction", ""));

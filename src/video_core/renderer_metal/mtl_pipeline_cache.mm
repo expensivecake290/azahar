@@ -137,33 +137,100 @@ struct PipelineSelectionKey {
     u32 user{};
     GraphicsPipelineKey fixed_state;
     VideoCore::PixelFormat guest_color{};
-    u32 vertex_count{};
+    bool mesh_order_equivalent{};
     bool has_vertex_setup{};
-    bool order_independent{};
     bool force_vertex_expansion{};
     bool native_fan_indices{};
 
     bool operator==(const PipelineSelectionKey&) const = default;
 };
 
+template <typename T>
+void CombineSelectionHash(u64& hash, const T& value) {
+    hash = Common::HashCombine(hash, static_cast<u64>(value));
+}
+
+void HashVertexLayout(u64& hash, const PipelineVertexLayout& layout) {
+    for (const auto& binding : layout.bindings) {
+        CombineSelectionHash(hash, binding.buffer_index);
+        CombineSelectionHash(hash, binding.stride);
+        CombineSelectionHash(hash, binding.step_rate);
+        CombineSelectionHash(hash, binding.step);
+    }
+    for (const auto& attribute : layout.attributes) {
+        CombineSelectionHash(hash, attribute.location);
+        CombineSelectionHash(hash, attribute.buffer_index);
+        CombineSelectionHash(hash, attribute.offset);
+        CombineSelectionHash(hash, attribute.format);
+        CombineSelectionHash(hash, attribute.guest_format);
+        CombineSelectionHash(hash, attribute.components);
+        CombineSelectionHash(hash, attribute.convert_integer_to_float);
+    }
+}
+
+void HashFixedState(u64& hash, const GraphicsPipelineKey& key) {
+    CombineSelectionHash(hash, key.route);
+    CombineSelectionHash(hash, key.attachments.color);
+    CombineSelectionHash(hash, key.attachments.depth);
+    CombineSelectionHash(hash, key.attachments.stencil);
+    CombineSelectionHash(hash, key.attachments.samples);
+    CombineSelectionHash(hash, key.raster.guest_topology);
+    CombineSelectionHash(hash, key.raster.cull_mode);
+    CombineSelectionHash(hash, key.raster.primitive);
+    CombineSelectionHash(hash, key.raster.index_type);
+    CombineSelectionHash(hash, key.raster.flip_viewport);
+    CombineSelectionHash(hash, key.raster.rasterization_enabled);
+    const auto hash_blend = [&](const PipelineBlendChannel& channel) {
+        CombineSelectionHash(hash, channel.source);
+        CombineSelectionHash(hash, channel.destination);
+        CombineSelectionHash(hash, channel.equation);
+        CombineSelectionHash(hash, channel.shader_emulation);
+    };
+    hash_blend(key.blend.rgb);
+    hash_blend(key.blend.alpha);
+    CombineSelectionHash(hash, key.blend.logic_op);
+    CombineSelectionHash(hash, key.blend.write_mask);
+    CombineSelectionHash(hash, key.blend.enabled);
+    CombineSelectionHash(hash, key.depth_stencil.depth_compare);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_compare);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_fail);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_pass);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_depth_fail);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_read_mask);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_write_mask);
+    CombineSelectionHash(hash, key.depth_stencil.depth_test);
+    CombineSelectionHash(hash, key.depth_stencil.depth_write);
+    CombineSelectionHash(hash, key.depth_stencil.stencil_test);
+    CombineSelectionHash(hash, key.fragment.feedback);
+    CombineSelectionHash(hash, key.fragment.shadow);
+    CombineSelectionHash(hash, key.fragment.barycentrics);
+    CombineSelectionHash(hash, key.fragment.writes_color);
+    CombineSelectionHash(hash, key.fragment.writes_depth);
+    CombineSelectionHash(hash, key.mesh.object_threads);
+    CombineSelectionHash(hash, key.mesh.mesh_threads);
+    CombineSelectionHash(hash, key.mesh.max_mesh_threadgroups);
+    CombineSelectionHash(hash, key.mesh.payload_bytes);
+    HashVertexLayout(hash, key.vertex_layout);
+}
+
 u64 SelectionHash(const PipelineSelectionKey& key) {
     u64 hash = key.vertex.Hash();
     hash = Common::HashCombine(hash, key.fragment ? key.fragment->Hash() : 0);
     hash = Common::HashCombine(hash, key.fixed_geometry ? key.fixed_geometry->Hash() : 0);
-    hash = Common::HashCombine(hash, key.user);
-    hash = Common::HashCombine(hash, static_cast<u32>(key.guest_color));
-    hash = Common::HashCombine(hash, key.vertex_count);
-    hash = Common::HashCombine(hash, key.has_vertex_setup);
-    hash = Common::HashCombine(hash, key.order_independent);
-    hash = Common::HashCombine(hash, key.force_vertex_expansion);
-    hash = Common::HashCombine(hash, key.native_fan_indices);
+    CombineSelectionHash(hash, key.user);
+    CombineSelectionHash(hash, key.guest_color);
+    CombineSelectionHash(hash, key.mesh_order_equivalent);
+    CombineSelectionHash(hash, key.has_vertex_setup);
+    CombineSelectionHash(hash, key.force_vertex_expansion);
+    CombineSelectionHash(hash, key.native_fan_indices);
+    HashFixedState(hash, key.fixed_state);
     return hash;
 }
 
 std::optional<PipelineSelectionKey> MakeSelectionKey(const PipelineShaderRequest& request) {
     // Programmed geometry selection needs the full invocation state; those draws are uncommon and
-    // stay on the uncached path for now.
-    if (request.geometry_setup) {
+    // stay on the uncached path. Keep invalid geometry requests uncached so validation still runs.
+    if (request.geometry_setup || request.geometry_config.has_value()) {
         return std::nullopt;
     }
     PipelineSelectionKey key;
@@ -177,17 +244,94 @@ std::optional<PipelineSelectionKey> MakeSelectionKey(const PipelineShaderRequest
     key.fixed_state = request.fixed_state;
     key.fixed_state.shaders = {};
     key.guest_color = request.guest_color;
-    key.vertex_count = request.vertex_count;
-    key.order_independent = request.order_independent;
+    key.mesh_order_equivalent =
+        request.order_independent ||
+        MSL::PrimitiveCount(key.fixed_state.raster.guest_topology, request.vertex_count) <= 1;
     key.force_vertex_expansion = request.force_vertex_expansion;
     key.native_fan_indices = request.native_fan_indices;
     return key;
+}
+
+/// Inputs that actually influence generated MSL. Per-draw depth, cull, flip, blend and attachment
+/// state are copied into the pipeline key after selection, so they must not regenerate shaders.
+struct PipelineGenerationKey {
+    PicaVSConfig vertex;
+    std::optional<Pica::Shader::FSConfig> fragment;
+    std::optional<PicaFixedGSConfig> fixed_geometry;
+    u32 user{};
+    VideoCore::PixelFormat guest_color{};
+    u32 samples{};
+    Pica::PipelineRegs::TriangleTopology guest_topology{Pica::PipelineRegs::TriangleTopology::List};
+    PipelineIndexType index_type{PipelineIndexType::None};
+    PipelineVertexLayout vertex_layout;
+    bool mesh_order_equivalent{};
+    bool has_vertex_setup{};
+    bool force_vertex_expansion{};
+    bool native_fan_indices{};
+
+    bool operator==(const PipelineGenerationKey&) const = default;
+};
+
+PipelineGenerationKey MakeGenerationKey(const PipelineSelectionKey& key) {
+    PipelineGenerationKey generation;
+    generation.vertex = key.vertex;
+    generation.fragment = key.fragment;
+    generation.fixed_geometry = key.fixed_geometry;
+    generation.user = key.user;
+    generation.guest_color = key.guest_color;
+    generation.samples = key.fixed_state.attachments.samples;
+    generation.guest_topology = key.fixed_state.raster.guest_topology;
+    generation.index_type = key.fixed_state.raster.index_type;
+    generation.vertex_layout = key.fixed_state.vertex_layout;
+    generation.mesh_order_equivalent = key.mesh_order_equivalent;
+    generation.has_vertex_setup = key.has_vertex_setup;
+    generation.force_vertex_expansion = key.force_vertex_expansion;
+    generation.native_fan_indices = key.native_fan_indices;
+    return generation;
+}
+
+u64 SelectionGenerationHash(const PipelineGenerationKey& key) {
+    u64 hash = key.vertex.Hash();
+    hash = Common::HashCombine(hash, key.fragment ? key.fragment->Hash() : 0);
+    hash = Common::HashCombine(hash, key.fixed_geometry ? key.fixed_geometry->Hash() : 0);
+    CombineSelectionHash(hash, key.user);
+    CombineSelectionHash(hash, key.guest_color);
+    CombineSelectionHash(hash, key.samples);
+    CombineSelectionHash(hash, key.guest_topology);
+    CombineSelectionHash(hash, key.index_type);
+    HashVertexLayout(hash, key.vertex_layout);
+    CombineSelectionHash(hash, key.mesh_order_equivalent);
+    CombineSelectionHash(hash, key.has_vertex_setup);
+    CombineSelectionHash(hash, key.force_vertex_expansion);
+    CombineSelectionHash(hash, key.native_fan_indices);
+    return hash;
 }
 
 struct PipelineSelectionEntry {
     PipelineSelectionKey key;
     PipelineSelection selection;
 };
+
+struct PipelineGenerationEntry {
+    PipelineGenerationKey key;
+    PipelineSelection selection;
+};
+
+PipelineSelection MergeSelection(const PipelineSelection& cached,
+                                 const PipelineShaderRequest& request) {
+    PipelineSelection result = cached;
+    const auto& state = request.fixed_state;
+    result.key.attachments = state.attachments;
+    result.key.blend = state.blend;
+    result.key.blend.rgb.shader_emulation = cached.key.blend.rgb.shader_emulation;
+    result.key.blend.alpha.shader_emulation = cached.key.blend.alpha.shader_emulation;
+    result.key.depth_stencil = state.depth_stencil;
+    result.key.raster.cull_mode = state.raster.cull_mode;
+    result.key.raster.flip_viewport = state.raster.flip_viewport;
+    result.key.raster.rasterization_enabled = state.raster.rasterization_enabled;
+    result.build_cache = std::make_shared<PipelineSelection::BuildCache>();
+    return result;
+}
 
 std::string DecompileFailure(std::string_view stage, const MSL::DecompiledProgram& program) {
     if (program.diagnostics.empty()) {
@@ -625,6 +769,8 @@ struct PipelineCache::State {
     mutable std::mutex selection_mutex;
     mutable std::unordered_map<u64, std::vector<PipelineSelectionEntry>> selections;
     mutable std::size_t selection_entries{};
+    mutable std::unordered_map<u64, std::vector<PipelineGenerationEntry>> generations;
+    mutable std::size_t generation_entries{};
     std::shared_ptr<TitleCache> current;
     bool closed{};
 };
@@ -670,15 +816,37 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     using enum PipelineSelectionStatus;
 
     const auto selection_key = MakeSelectionKey(request);
+    std::optional<PipelineGenerationKey> generation_key;
+    std::optional<u64> selection_hash;
     if (selection_key) {
-        const u64 hash = SelectionHash(*selection_key);
+        selection_hash = SelectionHash(*selection_key);
+        generation_key = MakeGenerationKey(*selection_key);
+        const u64 generation_hash = SelectionGenerationHash(*generation_key);
         std::lock_guard lock(state->selection_mutex);
-        const auto it = state->selections.find(hash);
-        if (it != state->selections.end()) {
+        if (const auto it = state->selections.find(*selection_hash);
+            it != state->selections.end()) {
             for (const auto& entry : it->second) {
                 if (entry.key == *selection_key) {
                     return entry.selection;
                 }
+            }
+        }
+        if (const auto it = state->generations.find(generation_hash);
+            it != state->generations.end()) {
+            for (const auto& entry : it->second) {
+                if (entry.key != *generation_key) {
+                    continue;
+                }
+                auto merged = MergeSelection(entry.selection, request);
+                if (state->selection_entries >= 2048) {
+                    state->selections.clear();
+                    state->selection_entries = 0;
+                    state->generations.clear();
+                    state->generation_entries = 0;
+                }
+                state->selections[*selection_hash].push_back({*selection_key, merged});
+                ++state->selection_entries;
+                return merged;
             }
         }
     }
@@ -806,14 +974,24 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
     result.build_cache = std::make_shared<PipelineSelection::BuildCache>();
     result.status = Ready;
     if (selection_key) {
-        const u64 hash = SelectionHash(*selection_key);
         std::lock_guard lock(state->selection_mutex);
         if (state->selection_entries >= 2048) {
             state->selections.clear();
             state->selection_entries = 0;
+            state->generations.clear();
+            state->generation_entries = 0;
         }
-        state->selections[hash].push_back({*selection_key, result});
+        state->selections[*selection_hash].push_back({*selection_key, result});
         ++state->selection_entries;
+        if (state->generation_entries >= 2048) {
+            state->generations.clear();
+            state->generation_entries = 0;
+        }
+        PipelineSelection template_selection = result;
+        template_selection.build_cache.reset();
+        state->generations[SelectionGenerationHash(*generation_key)]
+            .push_back({*generation_key, std::move(template_selection)});
+        ++state->generation_entries;
     }
     return result;
 }
@@ -859,6 +1037,8 @@ PipelineWarmup PipelineCache::SwitchTitle(PipelineTitle title, const std::atomic
             std::lock_guard lock(state->selection_mutex);
             state->selections.clear();
             state->selection_entries = 0;
+            state->generations.clear();
+            state->generation_entries = 0;
         }
         auto result = next->Warmup(stop, callback);
         next->warmup_finished =

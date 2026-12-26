@@ -335,6 +335,30 @@ void VerifySelection(const FS::path& output) {
     const auto direct = renderer.Select(request);
     assert(direct && direct.cacheable && direct.key.route == PipelineRoute::Vertex);
     Emit(output, direct.key, "programmable");
+    auto state_variant = request;
+    state_variant.fixed_state.depth_stencil.depth_test = true;
+    state_variant.fixed_state.depth_stencil.depth_write = true;
+    state_variant.fixed_state.depth_stencil.depth_compare =
+        Pica::FramebufferRegs::CompareFunc::GreaterThan;
+    state_variant.fixed_state.raster.cull_mode = Pica::RasterizerRegs::CullMode::KeepClockWise;
+    state_variant.fixed_state.raster.flip_viewport = true;
+    state_variant.fixed_state.blend.write_mask = 3;
+    state_variant.fixed_state.attachments.depth = MTLPixelFormatDepth32Float_Stencil8;
+    const auto selected_variant = renderer.Select(state_variant);
+    assert(selected_variant && selected_variant.key.route == PipelineRoute::Vertex &&
+           selected_variant.key.depth_stencil.depth_test &&
+           selected_variant.key.depth_stencil.depth_write &&
+           selected_variant.key.depth_stencil.depth_compare ==
+               Pica::FramebufferRegs::CompareFunc::GreaterThan &&
+           selected_variant.key.raster.cull_mode ==
+               Pica::RasterizerRegs::CullMode::KeepClockWise &&
+           selected_variant.key.raster.flip_viewport &&
+           selected_variant.key.blend.write_mask == 3 &&
+           selected_variant.key.attachments.depth == MTLPixelFormatDepth32Float_Stencil8 &&
+           selected_variant.build_cache && direct.build_cache &&
+           selected_variant.build_cache != direct.build_cache &&
+           std::get<ShaderSource>(selected_variant.key.shaders.vertex->artifact).text ==
+               std::get<ShaderSource>(direct.key.shaders.vertex->artifact).text);
     request.fixed_state.raster.guest_topology = P::TriangleTopology::Fan;
     const auto mesh = renderer.Select(request);
     assert(mesh && mesh.key.route == PipelineRoute::Mesh && mesh.key.mesh.payload_bytes == 288);

@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -45,6 +46,9 @@ Common::ParamPackage GetControllerAnalogBinds(const Common::ParamPackage& params
 
 /// Reloads the input devices
 void ReloadInputDevices();
+
+/// Sets a callback to reload core input devices after a backend changes controller bindings.
+void SetDeviceReloadCallback(std::function<void()> callback);
 
 struct BatteryState {
     float percentage = 1.0f;

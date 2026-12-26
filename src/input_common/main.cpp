@@ -2,11 +2,16 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <functional>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <thread>
 #include "common/param_package.h"
 #include "input_common/analog_from_button.h"
+#ifdef HAVE_GAMECONTROLLER
+#include "input_common/gamecontroller/gamecontroller.h"
+#endif
 #ifdef ENABLE_GCADAPTER
 #include "input_common/gcadapter/gc_adapter.h"
 #include "input_common/gcadapter/gc_poller.h"
@@ -30,6 +35,10 @@ static std::shared_ptr<Keyboard> keyboard;
 static std::shared_ptr<MotionEmu> motion_emu;
 static std::unique_ptr<CemuhookUDP::State> udp;
 static std::unique_ptr<SDL::State> sdl;
+#ifdef HAVE_GAMECONTROLLER
+static std::unique_ptr<GameController::State> gamecontroller;
+#endif
+static std::function<void()> device_reload_callback;
 
 void Init() {
 #ifdef ENABLE_GCADAPTER
@@ -48,6 +57,13 @@ void Init() {
     Input::RegisterFactory<Input::TouchDevice>("touch_from_button",
                                                std::make_shared<TouchFromButtonFactory>());
 
+#ifdef HAVE_GAMECONTROLLER
+    gamecontroller = GameController::Init([] {
+        if (device_reload_callback) {
+            device_reload_callback();
+        }
+    });
+#endif
     sdl = SDL::Init();
 
     udp = CemuhookUDP::Init();
@@ -67,6 +83,10 @@ void Shutdown() {
     motion_emu.reset();
     Input::UnregisterFactory<Input::TouchDevice>("emu_window");
     Input::UnregisterFactory<Input::TouchDevice>("touch_from_button");
+#ifdef HAVE_GAMECONTROLLER
+    device_reload_callback = nullptr;
+    gamecontroller.reset();
+#endif
     sdl.reset();
     udp.reset();
 }
@@ -104,6 +124,21 @@ std::string ButtonToText(const Common::ParamPackage& param) {
         return {};
     }
 
+    if (engine_str == "gamecontroller") {
+        if (param.Has("button")) {
+            const auto name = param.Get("name", "");
+            if (name != "")
+                return name;
+            return "Button " + param.Get("button", "");
+        } else if (param.Has("axis")) {
+            const auto name = param.Get("name", "");
+            if (name != "")
+                return name + param.Get("direction", "");
+            return "Axis " + param.Get("axis", "") + param.Get("direction", "");
+        }
+        return {};
+    }
+
     if (engine_str == "gcpad") {
         if (param.Has("axis")) {
             const auto axis_str = param.Get("axis", "");
@@ -137,7 +172,7 @@ std::string AnalogToText(const Common::ParamPackage& param, const std::string& d
     const auto name_y_str = param.Get("name_y", "");
     static const auto plus_str = "+";
     static const auto minus_str = "-";
-    if (engine_str == "sdl" || engine_str == "gcpad") {
+    if (engine_str == "sdl" || engine_str == "gamecontroller" || engine_str == "gcpad") {
         if (dir == "modifier") {
             return "[unused]";
         }
@@ -209,6 +244,11 @@ Common::ParamPackage GetControllerButtonBinds(const Common::ParamPackage& params
                                                                                    native_button);
     }
 #endif
+#ifdef HAVE_GAMECONTROLLER
+    if (engine == "gamecontroller") {
+        return GameController::GetButtonBind(params, button);
+    }
+#endif
 #ifdef ENABLE_GCADAPTER
     if (engine == "gcpad") {
         return gcbuttons->GetGcTo3DSMappedButton(params.Get("port", 0), native_button);
@@ -226,6 +266,11 @@ Common::ParamPackage GetControllerAnalogBinds(const Common::ParamPackage& params
             params.Get("guid", "0"), params.Get("port", 0), native_analog);
     }
 #endif
+#ifdef HAVE_GAMECONTROLLER
+    if (engine == "gamecontroller") {
+        return GameController::GetAnalogBind(params, analog);
+    }
+#endif
 #ifdef ENABLE_GCADAPTER
     if (engine == "gcpad") {
         return gcanalog->GetGcTo3DSMappedAnalog(params.Get("port", 0), native_analog);
@@ -239,6 +284,10 @@ void ReloadInputDevices() {
         return;
     }
     udp->ReloadUDPClient();
+}
+
+void SetDeviceReloadCallback(std::function<void()> callback) {
+    device_reload_callback = std::move(callback);
 }
 
 BatteryState GetSystemBatteryState() {
@@ -256,8 +305,17 @@ namespace Polling {
 std::vector<std::unique_ptr<DevicePoller>> GetPollers(DeviceType type) {
     std::vector<std::unique_ptr<DevicePoller>> pollers;
 
+#ifdef HAVE_GAMECONTROLLER
+    if (gamecontroller) {
+        pollers = gamecontroller->GetPollers(type);
+    }
+#endif
 #ifdef HAVE_SDL2
-    pollers = sdl->GetPollers(type);
+    if (sdl) {
+        auto sdl_pollers = sdl->GetPollers(type);
+        pollers.insert(pollers.end(), std::make_move_iterator(sdl_pollers.begin()),
+                       std::make_move_iterator(sdl_pollers.end()));
+    }
 #endif
 #ifdef ENABLE_GCADAPTER
     switch (type) {
