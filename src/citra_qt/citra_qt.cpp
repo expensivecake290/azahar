@@ -1505,12 +1505,24 @@ bool GMainWindow::LoadROM(const QString& filename) {
     const bool use_metal = Settings::GetWorkingGraphicsAPI() == Settings::GraphicsAPI::Metal;
     if (use_metal) {
         const auto devices = MetalUtil::EnumerateDevices();
-        const auto index = Settings::values.physical_device.GetValue();
-        if (index >= devices.size() || !devices[index].supported) {
-            LOG_ERROR(Frontend, "Metal 4 device {} is unavailable or unsupported", index);
+        if (devices.empty()) {
+            LOG_ERROR(Frontend, "No Metal devices are visible to Azahar");
             QMessageBox::critical(this, tr("Metal 4 Device Unavailable"),
-                                  tr("The selected device does not support Metal 4 with unified "
-                                     "memory or is unavailable to Azahar."));
+                                  tr("macOS did not report any Metal devices to Azahar."));
+            return false;
+        }
+        auto& device = Settings::values.physical_device;
+        if (device.GetValue() >= devices.size()) {
+            LOG_WARNING(Frontend, "Metal device index {} is out of range, using the default GPU",
+                        device.GetValue());
+            device.SetValue(device.GetDefault());
+        }
+        const auto index = device.GetValue();
+        if (!devices[index].supported) {
+            LOG_ERROR(Frontend, "Metal 4 device {} ({}) is unsupported", index, devices[index].name);
+            QMessageBox::critical(this, tr("Metal 4 Device Unavailable"),
+                                  tr("%1 does not support Metal 4 with unified memory.")
+                                      .arg(QString::fromStdString(devices[index].name)));
             return false;
         }
         if (Settings::values.use_metalfx_spatial.GetValue() && !devices[index].spatial_scaling) {

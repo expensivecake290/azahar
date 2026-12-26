@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <QKeySequence>
 #include <QSettings>
 #include <QVariant>
@@ -732,6 +733,10 @@ void QtConfig::ReadRendererValues() {
     auto& api = Settings::values.graphics_api;
     auto& device = Settings::values.physical_device;
     const auto working_api = Settings::GetWorkingGraphicsAPI();
+    // Older builds saved a negative combo box index as an unsigned device ordinal.
+    if ((global || !device.UsingGlobal()) && device.GetValue() > std::numeric_limits<int>::max()) {
+        device.SetValue(device.GetDefault());
+    }
     if ((global || !api.UsingGlobal()) && api.GetValue() != working_api) {
         api.SetValue(working_api);
         if (global || !device.UsingGlobal()) {
