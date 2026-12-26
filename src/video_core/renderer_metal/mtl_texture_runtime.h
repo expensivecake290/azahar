@@ -137,6 +137,9 @@ public:
     [[nodiscard]] bool SupportsCustomFormat(VideoCore::CustomPixelFormat format) const;
     [[nodiscard]] u64 GetResourceTick();
     [[nodiscard]] u64 GetResourceFreeTick();
+    [[nodiscard]] u64 GetResourceRecycleTick() {
+        return GetResourceFreeTick();
+    }
 
     void Finish();
     [[nodiscard]] VideoCore::StagingData FindStaging(u32 size, bool upload);
@@ -208,12 +211,21 @@ public:
     void Upload(const VideoCore::BufferTextureCopy& copy, const VideoCore::StagingData& staging);
     void UploadCustom(const VideoCore::Material* material, u32 level);
     void Download(const VideoCore::BufferTextureCopy& copy, const VideoCore::StagingData& staging);
+#ifdef ENABLE_SURFACE_VIEWER
+    void DownloadScaledForDebug(const VideoCore::BufferTextureCopy& copy,
+                                const VideoCore::StagingData& staging);
+#endif
     void ScaleUp(u32 new_scale, u8 new_sample_count);
     [[nodiscard]] u32 GetInternalBytesPerPixel() const;
 
 private:
     friend class TextureRuntime;
     friend class Framebuffer;
+
+    void DownloadTexture(TextureRepresentation representation,
+                         const VideoCore::BufferTextureCopy& copy,
+                         const VideoCore::StagingData& staging);
+
     TextureRuntime* runtime;
     std::shared_ptr<SurfaceStorage> storage;
 };

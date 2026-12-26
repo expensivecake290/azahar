@@ -1287,8 +1287,21 @@ void TextureSurface::UploadCustom(const VideoCore::Material* replacement, u32 le
 
 void TextureSurface::Download(const VideoCore::BufferTextureCopy& copy,
                               const VideoCore::StagingData& staging) {
+    DownloadTexture(TextureRepresentation::Base, copy, staging);
+}
+
+#ifdef ENABLE_SURFACE_VIEWER
+void TextureSurface::DownloadScaledForDebug(const VideoCore::BufferTextureCopy& copy,
+                                            const VideoCore::StagingData& staging) {
+    DownloadTexture(TextureRepresentation::Scaled, copy, staging);
+}
+#endif
+
+void TextureSurface::DownloadTexture(TextureRepresentation representation,
+                                     const VideoCore::BufferTextureCopy& copy,
+                                     const VideoCore::StagingData& staging) {
     auto& state = *runtime->state;
-    const auto target = storage->base;
+    const auto target = Resource(representation);
     const auto area = BlitBounds(copy.texture_rect);
     const Extent extent{area.width, area.height};
     const auto tight = MakeTextureBufferLayout(extent, 1, 1, GetInternalBytesPerPixel(), 1);
@@ -1298,7 +1311,7 @@ void TextureSurface::Download(const VideoCore::BufferTextureCopy& copy,
         throw std::invalid_argument(
             "Metal texture download rectangle or shared staging is invalid");
     }
-    if (storage->scaled) {
+    if (representation == TextureRepresentation::Base && storage->scaled) {
         const auto scaled_extent = Dimensions(storage->scaled.Get(), copy.texture_level);
         const auto sx = std::min(u64{area.x} * res_scale, u64{scaled_extent.width});
         const auto sy = std::min(u64{area.y} * res_scale, u64{scaled_extent.height});

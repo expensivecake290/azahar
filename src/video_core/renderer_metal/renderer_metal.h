@@ -19,6 +19,10 @@ public:
                            Frontend::EmuWindow* secondary_window);
     ~RendererMetal() override;
 
+    VideoCore::RendererID GetRendererID() override {
+        return VideoCore::RendererID::Metal;
+    }
+
     [[nodiscard]] VideoCore::RasterizerInterface* Rasterizer() override;
 
     void NotifySurfaceChanged(bool is_secondary) override;

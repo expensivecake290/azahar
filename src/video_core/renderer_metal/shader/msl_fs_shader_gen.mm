@@ -57,6 +57,7 @@ struct Light {
     alignas(16) packed_float3 spot_direction;
     float dist_atten_bias;
     float dist_atten_scale;
+    int spot_atten_enable;
 };
 
 struct Uniforms {
@@ -90,10 +91,15 @@ struct Uniforms {
     alignas(16) packed_float3 tex_lod_bias;
     float4 tex_border_color[3];
     float4 blend_color;
+    float4 lighting_lut_scale[2];
+    float4 tev_scale[3];
 };
 
 static_assert(sizeof(Light) == 112, "PICA light layout");
-static_assert(sizeof(Uniforms) == 0x530, "PICA fragment uniforms");
+static_assert(__builtin_offsetof(Light, spot_atten_enable) == 100, "PICA spot attenuation");
+static_assert(__builtin_offsetof(Uniforms, lighting_lut_scale) == 1328, "PICA LUT scales");
+static_assert(__builtin_offsetof(Uniforms, tev_scale) == 1360, "PICA TEV scales");
+static_assert(sizeof(Uniforms) == 0x580, "PICA fragment uniforms");
 static_assert(__builtin_offsetof(Uniforms, light_src) == 240, "PICA light array");
 static_assert(__builtin_offsetof(Uniforms, const_color) == 1136, "PICA TEV constants");
 static_assert(__builtin_offsetof(Uniforms, blend_color) == 1312, "PICA blend uniform");
@@ -110,7 +116,10 @@ inline float4 SamplePicaTexture(texture2d<float> tex, sampler state, float2 uv, 
 }
 )MSL";
 
-static_assert(sizeof(FSUniformData) == 0x530);
+static_assert(sizeof(FSUniformData) == 0x580);
+static_assert(offsetof(LightSrc, spot_atten_enable) == 100);
+static_assert(offsetof(FSUniformData, lighting_lut_scale) == 1328);
+static_assert(offsetof(FSUniformData, tev_scale) == 1360);
 static_assert(offsetof(FSUniformData, light_src) == 240);
 static_assert(offsetof(FSUniformData, const_color) == 1136);
 static_assert(offsetof(FSUniformData, blend_color) == 1312);
@@ -778,7 +787,8 @@ void FragmentModule::WriteLighting() {
         Emit("    const float4 shadow(1.0f);\n");
     }
 
-    const auto lut_value = [&](const LutConfig& lut, LightingSampler sampler, u32 light_num) {
+    const auto lut_value = [&](const LutConfig& lut, LightingSampler sampler, u32 light_num,
+                               u32 scale_index) {
         using enum LightingRegs::LightingLutInput;
         std::string_view position = "0.0f";
         switch (lut.type) {
@@ -808,14 +818,14 @@ void FragmentModule::WriteLighting() {
                            : lights.lights[light_num].two_sided_diffuse
                                ? fmt::format("abs({})", position)
                                : fmt::format("max({}, 0.0f)", position);
-        return fmt::format("(as_type<float>({}u) * LightingLut(light_fog, u, {}u, {}, {}))",
-                           lut.scale_bits, static_cast<u32>(sampler), coord,
-                           lut.abs_input ? "true" : "false");
+        return fmt::format("(u.lighting_lut_scale[{}].{} * LightingLut(light_fog, u, {}u, {}, {}))",
+                           scale_index / 4, "xyzw"[scale_index % 4], static_cast<u32>(sampler),
+                           coord, lut.abs_input ? "true" : "false");
     };
     const auto optional_lut = [&](const LutConfig& lut, LightingSampler sampler, u32 num,
-                                  std::string_view otherwise) {
+                                  u32 scale_index, std::string_view otherwise) {
         if (lut.enable && LightingRegs::IsLightingSamplerSupported(lights.config, sampler)) {
-            return lut_value(lut, sampler, num);
+            return lut_value(lut, sampler, num, scale_index);
         }
         return std::string(otherwise);
     };
@@ -841,11 +851,13 @@ void FragmentModule::WriteLighting() {
                  "norm_sq, 1.0f);\n");
         }
 
-        const auto spot =
-            light.spot_atten_enable && LightingRegs::IsLightingSamplerSupported(
-                                           lights.config, LightingSampler::SpotlightAttenuation)
-                ? lut_value(lights.lut_sp, LightingRegs::SpotlightAttenuationSampler(num), num)
-                : "1.0f";
+        if (lights.spot_atten) {
+            Emit("        float spot = 1.0f;\n"
+                 "        if (light.spot_atten_enable != 0) {{\n"
+                 "            spot = {};\n"
+                 "        }}\n",
+                 lut_value(lights.lut_sp, LightingRegs::SpotlightAttenuationSampler(num), num, 2));
+        }
         const auto distance =
             light.dist_atten_enable
                 ? fmt::format("LightingLut(light_fog, u, {}u, "
@@ -853,8 +865,8 @@ void FragmentModule::WriteLighting() {
                               "light.dist_atten_bias)), true)",
                               static_cast<u32>(LightingRegs::DistanceAttenuationSampler(num)))
                 : "1.0f";
-        const auto d0 = optional_lut(lights.lut_d0, LightingSampler::Distribution0, num, "1.0f");
-        const auto d1 = optional_lut(lights.lut_d1, LightingSampler::Distribution1, num, "1.0f");
+        const auto d0 = optional_lut(lights.lut_d0, LightingSampler::Distribution0, num, 0, "1.0f");
+        const auto d1 = optional_lut(lights.lut_d1, LightingSampler::Distribution1, num, 1, "1.0f");
         Emit("        const float reflect_r = {};\n"
              "        const float reflect_g = {};\n"
              "        const float reflect_b = {};\n"
@@ -862,17 +874,18 @@ void FragmentModule::WriteLighting() {
              "        const float3 specular_0 = ({}) * float3(light.specular_0){};\n"
              "        const float3 specular_1 = ({}) * float3(reflect_r, reflect_g, reflect_b) * "
              "float3(light.specular_1){};\n",
-             optional_lut(lights.lut_rr, LightingSampler::ReflectRed, num, "1.0f"),
-             optional_lut(lights.lut_rg, LightingSampler::ReflectGreen, num, "reflect_r"),
-             optional_lut(lights.lut_rb, LightingSampler::ReflectBlue, num, "reflect_r"), distance,
-             spot, d0, light.geometric_factor_0 ? " * geometric" : "", d1,
+             optional_lut(lights.lut_rr, LightingSampler::ReflectRed, num, 4, "1.0f"),
+             optional_lut(lights.lut_rg, LightingSampler::ReflectGreen, num, 5, "reflect_r"),
+             optional_lut(lights.lut_rb, LightingSampler::ReflectBlue, num, 6, "reflect_r"),
+             distance, lights.spot_atten ? "spot" : "1.0f", d0,
+             light.geometric_factor_0 ? " * geometric" : "", d1,
              light.geometric_factor_1 ? " * geometric" : "");
 
         if (i + 1 == count && lights.lut_fr.enable &&
             LightingRegs::IsLightingSamplerSupported(lights.config, LightingSampler::Fresnel)) {
             if (lights.enable_primary_alpha || lights.enable_secondary_alpha) {
                 Emit("        const float fresnel = {};\n",
-                     lut_value(lights.lut_fr, LightingSampler::Fresnel, num));
+                     lut_value(lights.lut_fr, LightingSampler::Fresnel, num, 3));
             }
             if (lights.enable_primary_alpha) {
                 Emit("        diffuse_sum.a = fresnel;\n");
@@ -1048,9 +1061,10 @@ void FragmentModule::WriteTev(u32 index) {
             Emit("            alpha = ByteRound(saturate({}));\n        }}\n",
                  Combine(stage.alpha_op, false));
         }
-        Emit("        combiner_output = saturate(float4(rgb * {}.0f, alpha * {}.0f));\n"
+        Emit("        const float2 scale = u.tev_scale[{}].{};\n"
+             "        combiner_output = saturate(float4(rgb * scale.x, alpha * scale.y));\n"
              "    }}\n",
-             stage.GetColorMultiplier(), stage.GetAlphaMultiplier());
+             index / 2, index % 2 == 0 ? "xy" : "zw");
     }
     Emit("    combiner_buffer = next_combiner_buffer;\n");
     if (config.TevStageUpdatesCombinerBufferColor(index)) {

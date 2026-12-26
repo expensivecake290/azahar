@@ -22,6 +22,7 @@ enum class RendererID : u32 {
     Software = 0,
     OpenGL = 1,
     Vulkan = 2,
+    Metal = 3,
 };
 
 enum class ScreenId : u32 {

@@ -818,8 +818,8 @@ struct RasterizerMetal::State {
         if (!target.IsValid() || !area) {
             return true;
         }
-        const auto viewport = framebuffer.Viewport();
-        if (viewport.width <= 0 || viewport.height <= 0) {
+        const auto placements = framebuffer.Placements();
+        if (placements.empty()) {
             return true;
         }
         const auto [sx1, sy2, sx2, sy1] = framebuffer.Scissor();
@@ -876,15 +876,29 @@ struct RasterizerMetal::State {
         auto geometry = PrepareGeometry(guest, selection.key, *native, uniform, expand);
         auto pass = target.MakePass(*area);
         pass.tile_feedback = selection.fragment.feedback == MSL::FragmentFeedback::RasterOrderGroup;
-        const PipelineDrawState draw{
-            {static_cast<double>(viewport.x), static_cast<double>(viewport.y),
-             static_cast<double>(viewport.width), static_cast<double>(viewport.height), 0., 1.},
-            {area->x, area->y, area->width, area->height},
-            regs.framebuffer.output_merger.blend_const.raw,
-            static_cast<u8>(regs.framebuffer.output_merger.stencil_test.reference_value),
-        };
-        const bool batch_geometry = !geometry.compute.empty() && !shadow &&
+        const bool batch_geometry = placements.size() == 1 && !geometry.compute.empty() &&
+                                    !shadow &&
                                     selection.fragment.feedback == MSL::FragmentFeedback::None;
+        const auto record_placements = [&](const TextureResource& feedback,
+                                           id<MTLTexture> feedback_view, u32 first,
+                                           u32 vertex_count) {
+            for (const auto& [viewport, rect] : placements) {
+                if (viewport.width <= 0 || viewport.height <= 0) {
+                    continue;
+                }
+                const PipelineDrawState draw{
+                    {static_cast<double>(viewport.x), static_cast<double>(viewport.y),
+                     static_cast<double>(viewport.width), static_cast<double>(viewport.height), 0.,
+                     1.},
+                    {rect.left, rect.bottom, rect.GetWidth(), rect.GetHeight()},
+                    regs.framebuffer.output_merger.blend_const.raw,
+                    static_cast<u8>(regs.framebuffer.output_merger.stencil_test.reference_value),
+                };
+                RecordDraw(selection, *pipeline, draw, geometry, textures, feedback, feedback_view,
+                           uniform, first, vertex_count, pass.width, pass.height,
+                           batch_geometry ? &pass : nullptr);
+            }
+        };
         if (!batch_geometry && !geometry.compute.empty()) {
             render_manager.EndRendering();
             for (auto& compute : geometry.compute) {
@@ -914,15 +928,13 @@ struct RasterizerMetal::State {
                     render_manager.CopyForFeedback(pass.color.target, feedback_target, *area);
                 }
                 render_manager.BeginRendering(pass);
-                RecordDraw(selection, *pipeline, draw, geometry, textures, feedback, feedback_view,
-                           uniform, vertex, 3, pass.width, pass.height);
+                record_placements(feedback, feedback_view, vertex, 3);
             }
         } else {
             if (!batch_geometry) {
                 render_manager.BeginRendering(pass);
             }
-            RecordDraw(selection, *pipeline, draw, geometry, textures, {}, nil, uniform, 0,
-                       geometry.count, pass.width, pass.height, batch_geometry ? &pass : nullptr);
+            record_placements({}, nil, 0, geometry.count);
         }
         if (textures.shadow_surface) {
             cache.GetSurface(*textures.shadow_surface).CommitShadowStorage(textures.shadow);
