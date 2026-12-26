@@ -170,6 +170,13 @@ PipelineAttachments Attachments(const Framebuffer& framebuffer, const Instance& 
             framebuffer.Samples()};
 }
 
+bool NeedsDepthStencilAttachment(const PipelineDepthStencilState& state) {
+    // A read-only Always test cannot reject fragments. Attaching depth anyway can force
+    // synchronous readbacks when the guest reuses part of its storage for color (Paper Jam).
+    return state.stencil_test || state.depth_write ||
+           (state.depth_test && state.depth_compare != Pica::FramebufferRegs::CompareFunc::Always);
+}
+
 GraphicsPipelineKey DrawState(const Pica::RegsInternal& regs, bool accelerated, bool indexed) {
     GraphicsPipelineKey key;
     const auto& fb = regs.framebuffer.framebuffer;
@@ -804,7 +811,7 @@ struct RasterizerMetal::State {
                                (shadow || key.blend.ColorWriteMask());
         const bool use_depth = !shadow &&
                                regs.framebuffer.framebuffer.GetDepthBufferPhysicalAddress() != 0 &&
-                               (key.depth_stencil.depth_test || key.depth_stencil.stencil_test);
+                               NeedsDepthStencilAttachment(key.depth_stencil);
         const auto framebuffer = cache.GetFramebufferSurfaces(use_color, use_depth);
         auto& target = *framebuffer.Framebuffer();
         const auto area = RenderArea::FromRectangle(framebuffer.DrawRect());

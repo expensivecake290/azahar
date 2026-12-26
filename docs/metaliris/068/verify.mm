@@ -75,6 +75,20 @@ void VerifyHostState() {
   assert(masked.depth_stencil.stencil_test &&
          masked.depth_stencil.stencil_read_mask == 0x5a &&
          masked.depth_stencil.stencil_write_mask == 0);
+  // Stencil can still reject fragments even with a zero write mask.
+  assert(Metal::NeedsDepthStencilAttachment(masked.depth_stencil));
+  auto depth = masked.depth_stencil;
+  depth.stencil_test = false;
+  assert(!Metal::NeedsDepthStencilAttachment(depth));
+  depth.depth_write = true;
+  assert(Metal::NeedsDepthStencilAttachment(depth));
+  depth.depth_write = false;
+  depth.depth_compare = F::CompareFunc::LessThan;
+  assert(Metal::NeedsDepthStencilAttachment(depth));
+  depth.depth_compare = F::CompareFunc::Never;
+  assert(Metal::NeedsDepthStencilAttachment(depth));
+  depth.depth_test = false;
+  assert(!Metal::NeedsDepthStencilAttachment(depth));
   regs.framebuffer.framebuffer.allow_depth_stencil_write.Assign(3);
   const auto write = Metal::DrawState(regs, false, false);
   assert(write.depth_stencil.depth_write &&
