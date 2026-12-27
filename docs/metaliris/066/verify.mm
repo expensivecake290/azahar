@@ -99,6 +99,44 @@ void RoundTrip(TextureRuntime &runtime) {
   std::puts("PASS packed native framebuffer clears recover exact PICA RGB and alpha words");
 }
 
+void WrappedRows(TextureRuntime &runtime) {
+  // Distinguish every pixel so both the horizontal wrap and vertical row
+  // direction are observable, including when the source is resolution scaled.
+  auto output = Params(PixelFormat::RGB565, 32, 16);
+  output.is_tiled = true;
+  output.UpdateParams();
+  TextureSurface dst(runtime, output);
+  for (u32 scale : {1u, 2u, 5u}) {
+    auto input = Params(PixelFormat::RGB565, 32, 40);
+    input.is_tiled = true;
+    input.res_scale = scale;
+    input.UpdateParams();
+    TextureSurface src(runtime, input);
+    std::vector<u8> pixels(32 * 40 * 2);
+    for (u32 i = 0; i < 32 * 40; ++i) {
+      pixels[i * 2] = static_cast<u8>(i);
+      pixels[i * 2 + 1] = static_cast<u8>(i >> 8);
+    }
+    Upload(runtime, src, input.GetRect(), pixels);
+    for (u32 x : {8u, 16u, 24u}) {
+      assert(runtime.CopyWrappedRows(src, dst, x, 32));
+      const auto result = Download(runtime, dst, output.GetRect());
+      const auto reference = Download(runtime, src, input.GetRect());
+      for (u32 row = 0; row < 16; ++row) {
+        for (u32 col = 0; col < 32; ++col) {
+          const u32 src_row = row + (col + x < 32 ? 16 : 8);
+          const u32 index = src_row * 32 + (x + col) % 32;
+          assert(std::memcmp(&result[(row * 32 + col) * 2], &reference[index * 2], 2) == 0);
+        }
+      }
+    }
+    assert(!runtime.CopyWrappedRows(src, dst, 7, 32));
+    assert(!runtime.CopyWrappedRows(src, dst, 24, 16));
+    assert(!runtime.CopyWrappedRows(src, dst, 32, 32));
+  }
+  std::puts("PASS RGB565 wrapped tile copies at native, 2x and 5x resolution");
+}
+
 void CopyFrameAndShadow(Instance &instance, TextureRuntime &runtime,
                         RenderManager &manager) {
   const auto params = Params(PixelFormat::RGBA8, 9, 7, 2);
@@ -226,6 +264,7 @@ int main() {
     RenderManager manager(instance, scheduler, allocator);
     TextureRuntime runtime(instance, scheduler, manager, allocator, budget);
     RoundTrip(runtime);
+    WrappedRows(runtime);
     CopyFrameAndShadow(instance, runtime, manager);
     Custom(runtime);
     runtime.Finish();

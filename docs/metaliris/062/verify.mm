@@ -340,7 +340,9 @@ void VerifySelection(const FS::path& output) {
     vs.UpdateProgramCode(0, end.hex);
     PipelineShaderRequest request{
         regs, user, fixed, VideoCore::PixelFormat::RGBA8, &vs, nullptr, {}, 3, false, false};
-    const auto direct = renderer.Select(request);
+    const auto retained = renderer.Select(request);
+    assert(retained == renderer.Select(request));
+    const auto& direct = *retained;
     assert(direct && direct.cacheable && direct.key.route == PipelineRoute::Vertex);
     Emit(output, direct.key, "programmable");
     auto state_variant = request;
@@ -352,7 +354,7 @@ void VerifySelection(const FS::path& output) {
     state_variant.fixed_state.raster.flip_viewport = true;
     state_variant.fixed_state.blend.write_mask = 3;
     state_variant.fixed_state.attachments.depth = MTLPixelFormatDepth32Float_Stencil8;
-    const auto selected_variant = renderer.Select(state_variant);
+    const auto selected_variant = *renderer.Select(state_variant);
     assert(selected_variant && selected_variant.key.route == PipelineRoute::Vertex &&
            selected_variant.key.depth_stencil.depth_test &&
            selected_variant.key.depth_stencil.depth_write &&
@@ -368,16 +370,16 @@ void VerifySelection(const FS::path& output) {
            std::get<ShaderSource>(selected_variant.key.shaders.vertex->artifact).text ==
                std::get<ShaderSource>(direct.key.shaders.vertex->artifact).text);
     request.fixed_state.raster.guest_topology = P::TriangleTopology::Fan;
-    const auto mesh = renderer.Select(request);
+    const auto mesh = *renderer.Select(request);
     assert(mesh && mesh.key.route == PipelineRoute::Mesh && mesh.key.mesh.payload_bytes == 288);
     Emit(output, mesh.key, "object");
     request.vertex_count = 6;
-    const auto ordered = renderer.Select(request);
+    const auto ordered = *renderer.Select(request);
     assert(ordered && ordered.key.route == PipelineRoute::ComputeExpansion);
     Emit(output, ordered.key, "ordered");
     request.fixed_state.raster.guest_topology = P::TriangleTopology::Strip;
     request.fixed_state.raster.index_type = PipelineIndexType::UInt16;
-    const auto strip = renderer.Select(request);
+    const auto strip = *renderer.Select(request);
     assert(strip && strip.key.route == PipelineRoute::ComputeExpansion &&
            strip.key.raster.index_type == PipelineIndexType::None);
     Emit(output, strip.key, "indexed-strip");
@@ -385,7 +387,7 @@ void VerifySelection(const FS::path& output) {
     request.fixed_state.raster.guest_topology = P::TriangleTopology::List;
     request.fixed_state.raster.index_type = PipelineIndexType::None;
     request.fixed_state.attachments.samples = 4;
-    const auto feedback = renderer.Select(request);
+    const auto feedback = *renderer.Select(request);
     assert(feedback && feedback.fragment.feedback == M::FragmentFeedback::TextureCopy &&
            feedback.key.route == PipelineRoute::ComputeExpansion);
     Emit(output, feedback.key, "feedback");
@@ -396,19 +398,19 @@ void VerifySelection(const FS::path& output) {
         F::BlendFactor::ConstantColor);
     regs.framebuffer.output_merger.alpha_blending.factor_dest_rgb.Assign(F::BlendFactor::One);
     user.use_custom_normal.Assign(1);
-    const auto minimum = renderer.Select(request);
+    const auto minimum = *renderer.Select(request);
     assert(minimum && !minimum.cacheable && minimum.key.blend.rgb.shader_emulation &&
            !minimum.key.blend.alpha.shader_emulation);
     Emit(output, minimum.key, "minimum");
     regs.vs.main_offset.Assign(Pica::MAX_PROGRAM_CODE_LENGTH);
-    const auto bad = renderer.Select(request);
+    const auto bad = *renderer.Select(request);
     assert(!bad && bad.status == PipelineSelectionStatus::InvalidVertexProgram);
     request.vertex_setup = nullptr;
     request.geometry_setup = &vs;
-    assert(renderer.Select(request).status == PipelineSelectionStatus::InvalidGeometryProgram);
+    assert(renderer.Select(request)->status == PipelineSelectionStatus::InvalidGeometryProgram);
     request.geometry_setup = nullptr;
     request.fixed_state.attachments.samples = 3;
-    assert(renderer.Select(request).status == PipelineSelectionStatus::InvalidFragmentState);
+    assert(renderer.Select(request)->status == PipelineSelectionStatus::InvalidFragmentState);
     std::puts("PASS real PICA selection of vertex, mesh, ordered compute, indexed strip, feedback "
               "and independent blend paths with compiler corpus and typed failures");
 }
@@ -511,7 +513,7 @@ void VerifyGeneratedEntryPipelines(const FS::path& output) {
     PipelineCache cache(context, profile, {});
 
     const auto require = [&](PipelineShaderRequest request, PipelineRoute route) {
-        const auto selection = cache.Select(request);
+        const auto selection = *cache.Select(request);
         assert(selection);
         assert(selection.key.route == route);
         const auto pipeline = cache.Require(selection.key, selection.cacheable);

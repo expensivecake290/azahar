@@ -316,12 +316,12 @@ u64 SelectionGenerationHash(const PipelineGenerationKey& key) {
 
 struct PipelineSelectionEntry {
     PipelineSelectionKey key;
-    PipelineSelection selection;
+    std::shared_ptr<const PipelineSelection> selection;
 };
 
 struct PipelineGenerationEntry {
     PipelineGenerationKey key;
-    PipelineSelection selection;
+    std::shared_ptr<const PipelineSelection> selection;
 };
 
 PipelineSelection MergeSelection(const PipelineSelection& cached,
@@ -865,22 +865,17 @@ PipelineCache::~PipelineCache() {
     Close();
 }
 
-PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) const {
-    PipelineSelection result;
-    result.key = request.fixed_state;
-    auto& key = result.key;
-    key.shaders = {};
+std::shared_ptr<const PipelineSelection> PipelineCache::Select(
+    const PipelineShaderRequest& request) const {
     const auto& profile = state->profile;
     namespace M = Pica::Shader::Generator::MSL;
     using enum PipelineSelectionStatus;
 
-    const auto selection_key = MakeSelectionKey(request);
+    auto selection_key = MakeSelectionKey(request);
     std::optional<PipelineGenerationKey> generation_key;
     std::optional<u64> selection_hash;
     if (selection_key) {
         selection_hash = SelectionHash(*selection_key);
-        generation_key = MakeGenerationKey(*selection_key);
-        const u64 generation_hash = SelectionGenerationHash(*generation_key);
         std::lock_guard lock(state->selection_mutex);
         if (const auto it = state->selections.find(*selection_hash);
             it != state->selections.end()) {
@@ -890,31 +885,38 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
                 }
             }
         }
+        generation_key = MakeGenerationKey(*selection_key);
+        const u64 generation_hash = SelectionGenerationHash(*generation_key);
         if (const auto it = state->generations.find(generation_hash);
             it != state->generations.end()) {
             for (const auto& entry : it->second) {
                 if (entry.key != *generation_key) {
                     continue;
                 }
-                auto merged = MergeSelection(entry.selection, request);
+                auto merged = std::make_shared<const PipelineSelection>(
+                    MergeSelection(*entry.selection, request));
                 if (state->selection_entries >= 2048) {
                     state->selections.clear();
                     state->selection_entries = 0;
                     state->generations.clear();
                     state->generation_entries = 0;
                 }
-                state->selections[*selection_hash].push_back({*selection_key, merged});
+                state->selections[*selection_hash].push_back({std::move(*selection_key), merged});
                 ++state->selection_entries;
                 return merged;
             }
         }
     }
 
+    auto result = std::make_shared<PipelineSelection>();
+    auto& key = result->key;
+    key = request.fixed_state;
+    key.shaders = {};
     const bool use_geometry = request.geometry_setup != nullptr;
     if (use_geometry != request.geometry_config.has_value() ||
         (use_geometry && !request.vertex_setup)) {
-        result.status = InvalidGeometryProgram;
-        result.diagnostic = "Missing input program or invocation state for PICA geometry";
+        result->status = InvalidGeometryProgram;
+        result->diagnostic = "Missing input program or invocation state for PICA geometry";
         return result;
     }
 
@@ -925,16 +927,16 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
             {request.guest_color, key.attachments.samples, profile.raster_order_groups,
              profile.fragment_barycentrics, profile.texture_atomics});
     } catch (const std::invalid_argument& error) {
-        result.status = InvalidFragmentState;
-        result.diagnostic = error.what();
+        result->status = InvalidFragmentState;
+        result->diagnostic = error.what();
         return result;
     }
-    result.fragment = fragment.requirements;
-    key.fragment = {result.fragment.feedback, result.fragment.shadow_storage,
-                    result.fragment.fragment_barycentrics, result.fragment.writes_color,
-                    result.fragment.writes_depth};
-    key.blend.rgb.shader_emulation = result.fragment.emulated_rgb_blend;
-    key.blend.alpha.shader_emulation = result.fragment.emulated_alpha_blend;
+    result->fragment = fragment.requirements;
+    key.fragment = {result->fragment.feedback, result->fragment.shadow_storage,
+                    result->fragment.fragment_barycentrics, result->fragment.writes_color,
+                    result->fragment.writes_depth};
+    key.blend.rgb.shader_emulation = result->fragment.emulated_rgb_blend;
+    key.blend.alpha.shader_emulation = result->fragment.emulated_alpha_blend;
     key.shaders.fragment =
         Function(std::move(fragment.source), "Metaliris PICA fragment",
                  M::FragmentEntryPoints::Export(M::FragmentEntryPoints::Fragment));
@@ -962,12 +964,12 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
         M::VertexProfile vertex_profile;
         if (geometry == Vertex &&
             !CopyVertexAttributes(key.vertex_layout, config, vertex_profile)) {
-            result.diagnostic = "Invalid PICA vertex layout";
+            result->diagnostic = "Invalid PICA vertex layout";
             return result;
         }
         auto vertex = M::GenerateVertexShader(*request.vertex_setup, config, vertex_profile);
         if (!vertex) {
-            result.diagnostic = DecompileFailure("vertex", vertex);
+            result->diagnostic = DecompileFailure("vertex", vertex);
             return result;
         }
         if (geometry == Vertex) {
@@ -994,8 +996,8 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
                 auto expanded =
                     M::GenerateProgrammableGeometryShader(*request.geometry_setup, configuration);
                 if (!expanded) {
-                    result.status = InvalidGeometryProgram;
-                    result.diagnostic = DecompileFailure("geometry", expanded);
+                    result->status = InvalidGeometryProgram;
+                    result->diagnostic = DecompileFailure("geometry", expanded);
                     return result;
                 }
                 program = std::move(expanded.source);
@@ -1029,9 +1031,9 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
             }
         }
     }
-    result.cacheable = request.user.IsCacheable();
-    result.build_cache = std::make_shared<PipelineSelection::BuildCache>();
-    result.status = Ready;
+    result->cacheable = request.user.IsCacheable();
+    result->build_cache = std::make_shared<PipelineSelection::BuildCache>();
+    result->status = Ready;
     if (selection_key) {
         std::lock_guard lock(state->selection_mutex);
         if (state->selection_entries >= 2048) {
@@ -1040,16 +1042,14 @@ PipelineSelection PipelineCache::Select(const PipelineShaderRequest& request) co
             state->generations.clear();
             state->generation_entries = 0;
         }
-        state->selections[*selection_hash].push_back({*selection_key, result});
+        state->selections[*selection_hash].push_back({std::move(*selection_key), result});
         ++state->selection_entries;
         if (state->generation_entries >= 2048) {
             state->generations.clear();
             state->generation_entries = 0;
         }
-        PipelineSelection template_selection = result;
-        template_selection.build_cache.reset();
         state->generations[SelectionGenerationHash(*generation_key)]
-            .push_back({*generation_key, std::move(template_selection)});
+            .push_back({std::move(*generation_key), result});
         ++state->generation_entries;
     }
     return result;

@@ -153,6 +153,7 @@ public:
                       const VideoCore::TextureCopy& copy) {
         return CopyTextures(source, destination, std::span{&copy, 1});
     }
+    bool CopyWrappedRows(TextureSurface& source, TextureSurface& destination, u32 x, u32 top);
     bool BlitTextures(TextureSurface& source, TextureSurface& destination,
                       const VideoCore::TextureBlit& blit);
     void GenerateMipmaps(TextureSurface& surface);

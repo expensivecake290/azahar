@@ -148,7 +148,9 @@ public:
     PipelineCache(const PipelineCache&) = delete;
     PipelineCache& operator=(const PipelineCache&) = delete;
 
-    [[nodiscard]] PipelineSelection Select(const PipelineShaderRequest& request) const;
+    /// Keep the selected shaders alive across cache eviction without copying MSL on every draw.
+    [[nodiscard]] std::shared_ptr<const PipelineSelection> Select(
+        const PipelineShaderRequest& request) const;
 
     /// Return the correct ready pipeline, share an existing in-flight request, or return a typed
     /// failure. A full or disabled asynchronous queue takes the independent synchronous path.

@@ -16,6 +16,7 @@
 #include "core/loader/loader.h"
 #include "core/memory.h"
 #include "video_core/pica/pica_core.h"
+#include "video_core/pica/regs_external.h"
 #include "video_core/rasterizer_cache/rasterizer_cache_base.h"
 #include "video_core/renderer_metal/mtl_pipeline_cache.h"
 #include "video_core/renderer_metal/mtl_rasterizer.h"
@@ -67,7 +68,9 @@ struct VertexSource {
 
 struct GuestVertices {
     std::array<VertexSource, 16> attributes{};
-    std::array<VertexVector, 16> defaults{};
+    RegisterBank defaults{};
+    std::array<u8, 16> active_attributes{};
+    u32 active_count{};
     std::vector<u32> indices;
     u32 first{};
     u32 count{};
@@ -142,19 +145,10 @@ VertexVector ReadAttribute(const VertexSource& source, u32 vertex) {
 }
 
 RegisterBank LoadVertex(const GuestVertices& input, u32 vertex) {
-    RegisterBank registers;
-    registers.fill(DefaultAttribute);
-    for (u32 i = 0; i < input.attributes.size(); ++i) {
-        const auto& attribute = input.attributes[i];
-        if (attribute.memory) {
-            registers[attribute.input_register] = ReadAttribute(attribute, vertex);
-        }
-    }
-    for (u32 i = 0; i < input.attributes.size(); ++i) {
-        const auto& attribute = input.attributes[i];
-        if (!attribute.memory && attribute.count) {
-            registers[attribute.input_register] = input.defaults[i];
-        }
+    auto registers = input.defaults;
+    for (u32 i = 0; i < input.active_count; ++i) {
+        const auto& attribute = input.attributes[input.active_attributes[i]];
+        registers[attribute.input_register] = ReadAttribute(attribute, vertex);
     }
     return registers;
 }
@@ -340,15 +334,25 @@ struct RasterizerMetal::State {
                 offset += stride;
             }
         }
+        // Defaults are applied after streamed attributes, even when two attributes
+        // map to the same register. Resolve that precedence once per draw.
+        input.defaults.fill(DefaultAttribute);
+        std::array<bool, 16> fixed_registers{};
         for (u32 i = 0; i <= regs.vs.max_input_attribute_index; ++i) {
             if (!attributes.IsDefaultAttribute(i) || input.attributes[i].memory) {
                 continue;
             }
-            input.attributes[i].count = 4;
-            input.attributes[i].input_register = regs.vs.GetRegisterForAttribute(i);
+            const auto reg = regs.vs.GetRegisterForAttribute(i);
             const auto& value = owner.pica.input_default_attributes[i];
-            input.defaults[i] = {value.x.ToFloat32(), value.y.ToFloat32(), value.z.ToFloat32(),
-                                 value.w.ToFloat32()};
+            input.defaults[reg] = {value.x.ToFloat32(), value.y.ToFloat32(), value.z.ToFloat32(),
+                                   value.w.ToFloat32()};
+            fixed_registers[reg] = true;
+        }
+        for (u32 i = 0; i < input.attributes.size(); ++i) {
+            const auto& attribute = input.attributes[i];
+            if (attribute.memory && !fixed_registers[attribute.input_register]) {
+                input.active_attributes[input.active_count++] = static_cast<u8>(i);
+            }
         }
         return input;
     }
@@ -845,7 +849,7 @@ struct RasterizerMetal::State {
         owner.fs_data.framebuffer_scale = static_cast<int>(target.Scale());
         auto textures = PrepareTextures(target);
         key.attachments = Attachments(target, instance);
-        const auto selection =
+        const auto selected =
             pipelines.Select({.regs = regs,
                               .user = owner.user_config,
                               .fixed_state = std::move(key),
@@ -853,6 +857,7 @@ struct RasterizerMetal::State {
                               .vertex_setup = guest ? &owner.pica.vs_setup : nullptr,
                               .vertex_count = count,
                               .native_fan_indices = guest != nullptr});
+        const auto& selection = *selected;
         if (!selection) {
             LOG_ERROR(Render, "Unable to select Metal PICA pipeline: {}", selection.diagnostic);
             if (guest && selection.status == PipelineSelectionStatus::InvalidVertexProgram) {
@@ -1082,7 +1087,70 @@ bool RasterizerMetal::AccelerateDisplayTransfer(const Pica::DisplayTransferConfi
 }
 
 bool RasterizerMetal::AccelerateTextureCopy(const Pica::DisplayTransferConfig& config) {
-    return state->cache.AccelerateTextureCopy(config);
+    if (state->cache.AccelerateTextureCopy(config)) {
+        return true;
+    }
+
+    // A contiguous copy can start partway through a tiled row. Mario Kart 7 does
+    // this once per frame. Handle only whole rows of non-overlapping RGB565 VRAM.
+    const auto& copy = config.texture_copy;
+    const PAddr src = config.GetPhysicalInputAddress();
+    const PAddr dst = config.GetPhysicalOutputAddress();
+    constexpr u32 tile_bytes = 8 * 8 * 2;
+    if (copy.input_gap || copy.output_gap || !copy.size || copy.size % tile_bytes ||
+        src < Memory::VRAM_PADDR || dst < Memory::VRAM_PADDR ||
+        u64{src} + copy.size > Memory::VRAM_PADDR_END ||
+        u64{dst} + copy.size > Memory::VRAM_PADDR_END) {
+        return false;
+    }
+
+    // Look up the first tile independently. The entire interval crosses a row
+    // boundary, so the ordinary rectangular lookup rejects it.
+    VideoCore::SurfaceParams tile;
+    tile.addr = src;
+    tile.width = tile.stride = tile.size = tile_bytes;
+    tile.height = 1;
+    tile.end = src + tile_bytes;
+    const auto src_id = state->cache.GetTexCopySurface(tile).first;
+    if (!src_id) {
+        return false;
+    }
+    const auto& source = state->cache.GetSurface(src_id);
+    if (source.pixel_format != VideoCore::PixelFormat::RGB565 || !source.is_tiled ||
+        !source.width || source.width % 8 || source.height % 8 || source.width != source.stride ||
+        source.levels != 1 || source.sample_count != 1 ||
+        source.IsCustom() || source.texture_type != VideoCore::TextureType::Texture2D ||
+        source.end < src + copy.size || source.Overlaps(dst, copy.size) ||
+        !source.IsRegionValid({src, src + copy.size})) {
+        return false;
+    }
+    const u32 row_bytes = source.BytesInPixels(source.width * 8);
+    const u32 offset = src - source.addr;
+    if (offset % tile_bytes || offset % row_bytes == 0 || copy.size % row_bytes) {
+        return false;
+    }
+    const u32 x = offset % row_bytes / tile_bytes * 8;
+    const u32 top = source.height - offset / row_bytes * 8;
+    VideoCore::SurfaceParams target;
+    target.addr = dst;
+    target.width = source.width;
+    target.height = copy.size / row_bytes * 8;
+    target.is_tiled = true;
+    target.pixel_format = source.pixel_format;
+    target.UpdateParams();
+    const auto dst_id = state->cache.GetSurface(target, VideoCore::ScaleMatch::Exact, false);
+    if (!dst_id) {
+        return false;
+    }
+    // Creating the destination can relocate cache entries.
+    auto& destination = state->cache.GetSurface(dst_id);
+    if (destination.IsCustom() || destination.levels != 1 ||
+        destination.texture_type != VideoCore::TextureType::Texture2D ||
+        !state->runtime.CopyWrappedRows(state->cache.GetSurface(src_id), destination, x, top)) {
+        return false;
+    }
+    state->cache.InvalidateRegion(dst, copy.size, dst_id);
+    return true;
 }
 
 bool RasterizerMetal::AccelerateFill(const Pica::MemoryFillConfig& config) {

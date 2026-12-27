@@ -868,6 +868,41 @@ bool TextureRuntime::Reinterpret(TextureSurface& source, TextureSurface& destina
     return true;
 }
 
+bool TextureRuntime::CopyWrappedRows(TextureSurface& source, TextureSurface& destination, u32 x,
+                                     u32 top) {
+    const u32 width = destination.width;
+    const u32 height = destination.height;
+    if (source.width != width || !x || x >= width || top > source.height || top < height + 8 ||
+        (width | height | x | top) % 8 || source.pixel_format != VideoCore::PixelFormat::RGB565 ||
+        destination.pixel_format != source.pixel_format || destination.res_scale != 1 ||
+        source.sample_count != 1 || destination.sample_count != 1 || &source == &destination) {
+        return false;
+    }
+    const auto from = source.Resource(TextureRepresentation::Base);
+    const auto to = destination.Resource();
+    if (!from || !to || from.Get().pixelFormat != to.Get().pixelFormat) {
+        return false;
+    }
+    // Resolve exactly the rectangle the CPU readback would use, with the same
+    // nearest sampling. Keep both strips in the original packed pixel format.
+    const u32 bottom = top - height;
+    if (source.storage->scaled) {
+        const Common::Rectangle<u32> rect{0, top, width, bottom - 8};
+        const VideoCore::TextureBlit blit{0, 0, 0, 0, rect * source.res_scale, rect};
+        if (!state->Blit(source.storage->scaled, from, source.Format(), blit, false)) {
+            return false;
+        }
+    }
+    // Each row consists of the current row's tail and the next row's head.
+    // Tiled rows run from top to bottom in guest memory.
+    const std::array copies{
+        VideoCore::TextureCopy{0, 0, 0, 0, {x, bottom}, {}, {width - x, height}},
+        VideoCore::TextureCopy{0, 0, 0, 0, {0, bottom - 8}, {width - x, 0}, {x, height}},
+    };
+    state->Copy(from, to, copies);
+    return true;
+}
+
 bool TextureRuntime::BlitTextures(TextureSurface& source, TextureSurface& destination,
                                   const VideoCore::TextureBlit& blit) {
     if (source.Aspect() != destination.Aspect() || source.Aspect() == TextureAspect::None) {
