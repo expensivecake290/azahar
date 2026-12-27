@@ -395,14 +395,16 @@ std::string_view PrimitiveCountExpression(Topology topology) {
 namespace {
 
 void AppendFixedExpansion(std::string& source, const FixedGeometryConfig& config) {
+    const bool indexed = config.path == GeometryPath::Compute && config.indexed;
+    const auto topology_indices = TriangleIndices(config.topology);
     source += fmt::format(
         R"MSL(
 inline uint TotalPrimitives(uint vertices) {{
     return {};
 }}
 
-inline uint3 PrimitiveIndices(uint primitive) {{
-    return {};
+inline uint3 PrimitiveIndices(uint primitive{}) {{
+    {}
 }}
 
 inline void LoadPrimitive(device const TransformedVertex* input, uint3 indices,
@@ -414,7 +416,12 @@ inline void LoadPrimitive(device const TransformedVertex* input, uint3 indices,
     {}
 }}
 )MSL",
-        PrimitiveCountExpression(config.topology), TriangleIndices(config.topology),
+        PrimitiveCountExpression(config.topology),
+        indexed ? ", device const uint* vertex_indices" : "",
+        indexed ? fmt::format(R"MSL(const uint3 slots = {};
+    return uint3(vertex_indices[slots.x], vertex_indices[slots.y], vertex_indices[slots.z]);)MSL",
+                              topology_indices)
+                : fmt::format("return {};", topology_indices),
         config.correct_quaternions ? "CorrectQuaternions(vertices[0], vertices[1], vertices[2]);"
                                    : "");
     switch (config.path) {
@@ -463,12 +470,17 @@ void {}(PrimitiveMesh output, const object_data PrimitivePayload& payload [[payl
                               VertexBindings::Parameters, FixedGeometryEntryPoints::Mesh,
                               VertexBindings::RasterUniforms);
         break;
-    case GeometryPath::Compute:
+    case GeometryPath::Compute: {
+        const auto lookup = indexed ? ", vertex_indices" : "";
+        const auto index_binding = indexed
+            ? fmt::format("\n               device const uint* vertex_indices [[buffer({})]],",
+                          VertexBindings::InputIndices)
+            : "";
         source += fmt::format(R"MSL(
 kernel void {}(device const TransformedVertex* input [[buffer({})]],
                device ExpandedVertex* output [[buffer({})]],
                constant uint4& parameters [[buffer({})]],
-               device GeometryResult& result [[buffer({})]],
+               device GeometryResult& result [[buffer({})]],{}
                uint3 group [[threadgroup_position_in_grid]],
                uint lane [[thread_index_in_threadgroup]],
                uint3 shape [[threads_per_threadgroup]]) {{
@@ -497,7 +509,7 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
     }}
     threadgroup_barrier(mem_flags::mem_threadgroup);
     for (uint i = lane; i < parameters.z; i += shape.x) {{
-        const uint3 indices = PrimitiveIndices(parameters.y + i);
+        const uint3 indices = PrimitiveIndices(parameters.y + i{});
         if (input[indices.x].status != RunStatus::Complete ||
             input[indices.y].status != RunStatus::Complete ||
             input[indices.z].status != RunStatus::Complete) {{
@@ -511,7 +523,7 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
         if (limit == parameters.z) {{
             result = Completed(limit * 3u);
         }} else {{
-            const uint3 indices = PrimitiveIndices(parameters.y + limit);
+            const uint3 indices = PrimitiveIndices(parameters.y + limit{});
             const RunStatus x_status = input[indices.x].status;
             const RunStatus y_status = input[indices.y].status;
             const RunStatus status = x_status != RunStatus::Complete ? x_status :
@@ -521,7 +533,7 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
         }}
     }}
     for (uint i = lane; i < limit; i += shape.x) {{
-        const uint3 indices = PrimitiveIndices(parameters.y + i);
+        const uint3 indices = PrimitiveIndices(parameters.y + i{});
         ExpandedVertex vertices[3];
         LoadPrimitive(input, indices, vertices);
         for (uint slot = 0u; slot < 3u; ++slot) {{
@@ -532,8 +544,9 @@ kernel void {}(device const TransformedVertex* input [[buffer({})]],
 )MSL",
                               FixedGeometryEntryPoints::Expand, VertexBindings::InputVertices,
                               VertexBindings::OutputVertices, VertexBindings::Parameters,
-                              VertexBindings::GeometryResult);
+                              VertexBindings::GeometryResult, index_binding, lookup, lookup, lookup);
         break;
+    }
     case GeometryPath::Vertex:
     default:
         throw std::invalid_argument("Native fixed geometry requires a mesh or compute path");

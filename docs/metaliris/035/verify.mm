@@ -177,6 +177,12 @@ void Generate(const std::filesystem::path& output) {
             Write(output,
                   (mesh ? "mesh_" : "compute_") + std::to_string(static_cast<u32>(topology)),
                   std::move(source), mesh);
+            if (!mesh) {
+                Write(output, "indexed_" + std::to_string(static_cast<u32>(topology)),
+                      GenerateFixedGeometryShader(
+                          {vertex_config.state.gs_state, topology, path, true, true}),
+                      false);
+            }
         }
     }
     for (auto mode : {Mode::Point, Mode::FixedPrimitive, Mode::VariablePrimitive}) {
@@ -205,7 +211,7 @@ void Generate(const std::filesystem::path& output) {
     vertex_config.state.output_map[1] = 16;
     vertex_config.state.used_input_vertex_attributes = 17;
     reject(vertex_config);
-    std::puts("PASS: native source contracts, register maps, invalid layouts and 12 MSL variants");
+    std::puts("PASS native source contracts, register maps, invalid layouts and 15 MSL variants");
 }
 
 class DeviceFixture {
@@ -396,7 +402,46 @@ void CheckParallelFixedExpansion(DeviceFixture& fixture, const std::filesystem::
         assert(invalid.status == GeometryStatus::InvalidInput && invalid.failed_invocation == 0);
         assert(invalid.vertex_count == 0);
         check_prefix(0);
+
+        // Compare the actual GPU output with the same draw expanded on the CPU.
+        // Reverse and repeat the vertex order, including across threadgroup lanes.
+        const auto indexed = fixture.Library(
+            directory / ("indexed_" + std::to_string(static_cast<u32>(topology)) + ".metallib"));
+        std::array<u32, VertexCount> indices{};
+        for (u32 i = 0; i < indices.size(); ++i) {
+            indices[i] = 96 - i % 97;
+        }
+        const auto table = fixture.Shared(indices);
+        const auto parameters = fixture.Shared(params);
+        for (bool fault : {false, true}) {
+            auto compact = rows;
+            if (fault) {
+                compact[45].status = RunStatus::NonTerminatingControlFlow;
+            }
+            for (u32 i = 0; i < indices.size(); ++i) {
+                input[i] = compact[indices[i]];
+            }
+            const auto expected = dispatch(params);
+            assert(expected.status == (fault ? GeometryStatus::ProgramFailure
+                                             : GeometryStatus::Complete));
+            auto reference = untouched;
+            std::memcpy(reference.data(), expanded.contents, sizeof(reference));
+            std::memcpy(expanded.contents, untouched.data(), sizeof(untouched));
+            std::memcpy(source.contents, compact.data(), sizeof(compact));
+            fixture.Dispatch(indexed,
+                             FixedGeometryEntryPoints::Export(FixedGeometryEntryPoints::Expand),
+                             GroupWidth,
+                             {{VertexBindings::InputVertices, source, BufferAccess::Read},
+                              {VertexBindings::InputIndices, table, BufferAccess::Read},
+                              {VertexBindings::OutputVertices, expanded, BufferAccess::Write},
+                              {VertexBindings::Parameters, parameters, BufferAccess::Read},
+                              {VertexBindings::GeometryResult, result, BufferAccess::Write}},
+                             GroupWidth);
+            assert(std::memcmp(result.contents, &expected, sizeof(expected)) == 0);
+            assert(std::memcmp(expanded.contents, reference.data(), sizeof(reference)) == 0);
+        }
     }
+    std::puts("PASS indexed fixed expansion matches unrolled draws byte for byte");
     std::puts("PASS parallel list/strip/fan order, quaternion signs, earliest failure and "
               "untouched suffix");
 }

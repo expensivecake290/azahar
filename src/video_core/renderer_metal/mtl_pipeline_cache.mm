@@ -1002,9 +1002,12 @@ std::shared_ptr<const PipelineSelection> PipelineCache::Select(
                 }
                 program = std::move(expanded.source);
             } else {
+                result->indexed_expansion = geometry == Compute &&
+                    request.fixed_state.raster.index_type != PipelineIndexType::None;
                 const M::FixedGeometryConfig configuration{PicaFixedGSConfig{request.regs}.state,
                                                            key.raster.guest_topology, geometry,
-                                                           correct_lighting};
+                                                           correct_lighting,
+                                                           result->indexed_expansion};
                 program = M::GenerateFixedGeometryShader(configuration);
             }
             if (geometry == Mesh) {

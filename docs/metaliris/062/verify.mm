@@ -375,12 +375,19 @@ void VerifySelection(const FS::path& output) {
     Emit(output, mesh.key, "object");
     request.vertex_count = 6;
     const auto ordered = *renderer.Select(request);
-    assert(ordered && ordered.key.route == PipelineRoute::ComputeExpansion);
+    assert(ordered && !ordered.indexed_expansion &&
+           ordered.key.route == PipelineRoute::ComputeExpansion);
     Emit(output, ordered.key, "ordered");
+    auto indexed_fan = request;
+    indexed_fan.fixed_state.raster.index_type = PipelineIndexType::UInt32;
+    const auto fan = renderer.Select(indexed_fan);
+    assert(*fan && fan->indexed_expansion && fan->key.route == PipelineRoute::ComputeExpansion &&
+           fan->key.shaders.expand != ordered.key.shaders.expand);
+    assert(!renderer.Select(request)->indexed_expansion);
     request.fixed_state.raster.guest_topology = P::TriangleTopology::Strip;
     request.fixed_state.raster.index_type = PipelineIndexType::UInt16;
     const auto strip = *renderer.Select(request);
-    assert(strip && strip.key.route == PipelineRoute::ComputeExpansion &&
+    assert(strip && strip.indexed_expansion && strip.key.route == PipelineRoute::ComputeExpansion &&
            strip.key.raster.index_type == PipelineIndexType::None);
     Emit(output, strip.key, "indexed-strip");
     regs.framebuffer.output_merger.logic_op.Assign(F::LogicOp::Xor);

@@ -124,6 +124,8 @@ struct PipelineSelection {
     PipelineSelectionStatus status{PipelineSelectionStatus::InvalidVertexProgram};
     GraphicsPipelineKey key;
     Pica::Shader::Generator::MSL::FragmentRequirements fragment;
+    // The final draw is unindexed even when its compute stage consumes an index stream.
+    bool indexed_expansion{};
     bool cacheable{};
     std::shared_ptr<BuildCache> build_cache;
     std::string diagnostic;

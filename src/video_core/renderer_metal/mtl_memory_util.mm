@@ -132,6 +132,8 @@ struct MemoryAllocator::BufferPool {
     using Bins = std::map<std::pair<MTLStorageMode, std::size_t>, std::vector<Entry>>;
 
     static constexpr std::size_t Limit = 256 * 1024 * 1024;
+    static constexpr std::size_t LargeBuffer = 16 * 1024;
+    static constexpr u64 LargeIdleFrames = 60;
     static constexpr u64 IdleFrames = 120;
 
     std::mutex mutex;
@@ -141,8 +143,11 @@ struct MemoryAllocator::BufferPool {
 
     std::optional<Entry> Take(MTLStorageMode storage, std::size_t size) {
         std::scoped_lock lock(mutex);
-        const auto bin = bins.find({storage, size});
-        if (bin == bins.end()) {
+        // Prefer an exact fit, then the smallest free backing of the same storage
+        // mode. Limit slack to 25% so small draws cannot pin much larger buffers.
+        const auto bin = bins.lower_bound({storage, size});
+        if (bin == bins.end() || bin->first.first != storage ||
+            bin->first.second - size > size / 4) {
             return {};
         }
         auto& entries = bin->second;
@@ -183,9 +188,11 @@ struct MemoryAllocator::BufferPool {
         ++frame;
         for (auto it = bins.begin(); it != bins.end() && count < retired.size();) {
             auto& entries = it->second;
+            // Retire large geometry bursts sooner without churning small draw constants.
+            const auto idle_frames = it->first.second >= LargeBuffer ? LargeIdleFrames : IdleFrames;
             auto first_live = entries.begin();
             while (first_live != entries.end() && count < retired.size() &&
-                   frame - first_live->returned_frame >= IdleFrames) {
+                   frame - first_live->returned_frame >= idle_frames) {
                 bytes -= first_live->physical_size;
                 retired[count++].emplace(std::move(*first_live));
                 ++first_live;
@@ -220,9 +227,9 @@ struct MemoryAllocator::BufferState {
         bool gpu{};
     };
 
-    BufferState(MemoryBudget::Reservation reservation, id<MTLBuffer> buffer,
-                std::shared_ptr<BufferPool> pool_owner = {})
-        : reservation(std::move(reservation)), buffer(buffer), length(buffer.length),
+    BufferState(MemoryBudget::Reservation reservation, id<MTLBuffer> buffer, std::size_t length,
+                std::shared_ptr<BufferPool> pool_owner)
+        : reservation(std::move(reservation)), buffer(buffer), length(length),
           storage(buffer.storageMode), pool_owner(std::move(pool_owner)) {}
 
     ~BufferState() {
@@ -230,7 +237,8 @@ struct MemoryAllocator::BufferState {
             return;
         }
         try {
-            pool_owner->Recycle(storage, length,
+            // The reservation and bin track the entire backing, even for a smaller lease.
+            pool_owner->Recycle(storage, buffer.length,
                                 {std::move(reservation), buffer, buffer.allocatedSize});
         } catch (const std::bad_alloc&) {
             // Backing remains releasable even when the reuse list cannot grow.
@@ -379,7 +387,7 @@ MemoryAllocator::Buffer MemoryAllocator::Allocate(std::size_t size, MemoryPool p
     if (cache_transient) {
         if (auto reused = this->pool->Take(storage, size)) {
             return Buffer{std::make_shared<BufferState>(std::move(reused->reservation),
-                                                        reused->buffer, this->pool)};
+                                                        reused->buffer, size, this->pool)};
         }
     }
     const MTLResourceOptions options =
@@ -406,7 +414,7 @@ MemoryAllocator::Buffer MemoryAllocator::Allocate(std::size_t size, MemoryPool p
                 const u64 native_size = host_allocation ? 0 : buffer.allocatedSize;
                 if (reservation->AdjustPhysical(native_size)) {
                     return Buffer{std::make_shared<BufferState>(
-                        std::move(*reservation), buffer, cache_transient ? this->pool : nullptr)};
+                        std::move(*reservation), buffer, size, cache_transient ? this->pool : nullptr)};
                 }
             }
         }

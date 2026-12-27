@@ -132,6 +132,62 @@ void CheckRangeSlotReuse(const MemoryAllocator& allocator) {
     std::puts("PASS out-of-order range retirement, moved leases and recycled slot isolation");
 }
 
+void CheckTransientFit(id<MTLDevice> device) {
+    constexpr std::size_t request = 16 * 1024;
+    constexpr std::size_t capacity = 20 * 1024;
+    constexpr auto pool = MemoryPool::Transient;
+    MemoryBudget budget(1024 * 1024);
+    MemoryAllocator allocator(device, budget);
+    const auto used = [&] {
+        return budget.GetUsage().logical_used[static_cast<size_t>(pool)];
+    };
+    id<MTLBuffer> original = nil;
+    {
+        const auto buffer = allocator.AllocateBuffer(capacity, pool);
+        original = buffer.AcquireGPUAccess({0, capacity}, BufferAccess::Read).GetBuffer();
+    }
+    const auto physical = budget.GetUsage().physical_used;
+    {
+        const auto smaller = allocator.AllocateBuffer(request, pool);
+        assert(smaller.Size() == request);
+        assert(smaller.MapWrite({0, request}).Bytes().size() == request);
+        Reject<std::out_of_range>([&] { (void)smaller.MapRead({request, 1}); });
+        Reject<std::out_of_range>([&] {
+            (void)smaller.AcquireGPUAccess({0, request + 1}, BufferAccess::Read);
+        });
+        assert(used() == capacity && budget.GetUsage().physical_used == physical);
+        const auto active = smaller.AcquireGPUAccess({0, request}, BufferAccess::Read);
+        assert(active.GetBuffer() == original);
+        const auto other = allocator.AllocateBuffer(request, pool);
+        assert(other.AcquireGPUAccess({0, request}, BufferAccess::Read).GetBuffer() != original);
+    }
+    {
+        const auto exact = allocator.AllocateBuffer(request, pool);
+        assert(exact.AcquireGPUAccess({0, request}, BufferAccess::Read).GetBuffer() != original);
+        // The smaller lease must have returned to the original capacity bin.
+        const auto full = allocator.AllocateBuffer(capacity, pool);
+        assert(full.AcquireGPUAccess({0, capacity}, BufferAccess::Read).GetBuffer() == original);
+    }
+    {
+        const auto tiny = allocator.AllocateBuffer(1024, pool);
+        const auto scratch = allocator.AllocateBuffer(request, pool, MTLStorageModePrivate);
+        assert(scratch.StorageMode() == MTLStorageModePrivate);
+        assert(used() == capacity + 2 * request + tiny.Size());
+    }
+    original = nil;
+    for (int i = 0; i < 59; ++i) {
+        allocator.TickFrame();
+    }
+    assert(used() == capacity + 2 * request + 1024);
+    allocator.TickFrame();
+    assert(used() == 1024);
+    for (int i = 0; i < 60; ++i) {
+        allocator.TickFrame();
+    }
+    assert(used() == 0 && budget.GetUsage().physical_used == 0);
+    std::puts("PASS transient backing reuse, lease bounds, storage separation and idle lifetimes");
+}
+
 void CheckIdleBuffers(id<MTLDevice> device) {
     const auto page = Common::GetPageSize();
     MemoryBudget budget(256 * page);
@@ -282,6 +338,7 @@ int main() {
             std::puts("PENDING real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime");
             return 2;
         }
+        CheckTransientFit(device);
         CheckIdleBuffers(device);
         CheckDevice(device);
         std::puts("PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime");

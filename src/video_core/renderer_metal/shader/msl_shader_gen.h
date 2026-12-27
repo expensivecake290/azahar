@@ -83,6 +83,7 @@ struct GeometryProfile {
 struct VertexBindings {
     static constexpr u32 PicaUniforms = 0;
     static constexpr u32 RasterUniforms = 1;
+    static constexpr u32 InputIndices = 5;
     static constexpr u32 InputVertices = 6;
     static constexpr u32 OutputVertices = 7;
     static constexpr u32 Parameters = 8;
@@ -173,6 +174,7 @@ struct FixedGeometryConfig {
     PipelineRegs::TriangleTopology topology = PipelineRegs::TriangleTopology::List;
     GeometryPath path = GeometryPath::Compute;
     bool correct_quaternions{};
+    bool indexed{};
 };
 
 /// The native host parser consumes the variable-primitive count index and sends only vertices to
