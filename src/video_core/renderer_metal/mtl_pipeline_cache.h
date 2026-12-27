@@ -155,7 +155,7 @@ public:
     [[nodiscard]] PipelineBuild Require(const GraphicsPipelineKey& key, bool cacheable,
                                         const std::atomic_bool* stop = nullptr);
 
-    /// For draws with an interpreter fallback. An invalid future requests synchronous compilation.
+    /// Queue a cacheable draw for ordered encoding. Fall back to Require if the future is invalid.
     [[nodiscard]] std::shared_future<PipelineBuild> Request(const GraphicsPipelineKey& key);
 
     [[nodiscard]] PipelineWarmup SwitchTitle(

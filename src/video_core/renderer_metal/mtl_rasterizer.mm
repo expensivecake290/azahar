@@ -85,6 +85,17 @@ struct LutView {
     id<MTLTexture> view;
 };
 
+// Snapshot the selected build. Pending draws retain their own future even if the
+// selection cache is cleared before the scheduler encodes the command.
+struct DrawPipeline {
+    std::shared_ptr<PipelineBuild> ready;
+    std::shared_future<PipelineBuild> pending;
+
+    const PipelineBuild& Get() const {
+        return ready ? *ready : pending.get();
+    }
+};
+
 struct DrawGeometry {
     PipelineRoute route;
     MTLPrimitiveType primitive;
@@ -528,16 +539,24 @@ struct RasterizerMetal::State {
         return buffer.AcquireGPUAccess({0, buffer.Size()}, access);
     }
 
-    static RenderManager::GeometryWork PrepareCompute(
-        id<MTLComputePipelineState> pipeline, DescriptorUpdateQueue::Snapshot arguments,
-        NSUInteger count, NSUInteger width, std::vector<BufferLease> uses,
-        std::shared_ptr<BufferLease> uniform) {
-        return [pipeline, arguments = std::move(arguments), count, width, uses = std::move(uses),
-                uniform = std::move(uniform)](EncodingContext& encoding) mutable {
+    RenderManager::GeometryWork PrepareCompute(
+        const DrawPipeline& build, bool expansion, DescriptorUpdateQueue::Snapshot arguments,
+        NSUInteger count, std::vector<BufferLease> uses, std::shared_ptr<BufferLease> uniform) {
+        return [build, expansion, context = &instance.GetContext(), arguments = std::move(arguments),
+                count, uses = std::move(uses), uniform = std::move(uniform)](
+                   EncodingContext& encoding) mutable {
+            const auto states = build.Get().GetStates(*context);
+            if (!states) {
+                throw std::runtime_error("Metal geometry pipeline unavailable during encoding");
+            }
+            const auto pipeline = expansion ? states->expand : states->transform;
+            const auto width = std::min(count, pipeline.threadExecutionWidth);
+            // Fixed expansion lanes share the first failed primitive within one threadgroup.
+            const auto threads = expansion ? width : count;
             auto encoder = encoding.RequireComputeEncoder();
             [encoder setComputePipelineState:pipeline];
             arguments.BindCompute(encoding, encoder);
-            [encoder dispatchThreads:MTLSizeMake(count, 1, 1)
+            [encoder dispatchThreads:MTLSizeMake(threads, 1, 1)
                 threadsPerThreadgroup:MTLSizeMake(width, 1, 1)];
             encoding.Retain(pipeline);
             encoding.Retain(std::move(uniform));
@@ -548,7 +567,7 @@ struct RasterizerMetal::State {
     }
 
     DrawGeometry PrepareGeometry(const GuestVertices* guest, const GraphicsPipelineKey& key,
-                                 const NativePipelineStates& native,
+                                 const DrawPipeline& pipeline,
                                  const std::shared_ptr<BufferLease>& uniform,
                                  const MSL::FixedGeometryParams& expand) {
         const u32 count = expand.source_vertex_count;
@@ -623,10 +642,8 @@ struct RasterizerMetal::State {
                   sizeof(MSL::VertexTransformParams));
         BindRange(set, MSL::VertexBindings::PicaUniforms, *uniform, 0, sizeof(VSPicaUniformData));
         geometry.compute.reserve(2);
-        const auto transform_width =
-            std::min<NSUInteger>(count, native.transform.threadExecutionWidth);
-        geometry.compute.push_back(PrepareCompute(native.transform, descriptors.Capture(set), count,
-                                                  transform_width, std::move(uses), uniform));
+        geometry.compute.push_back(PrepareCompute(pipeline, false, descriptors.Capture(set), count,
+                                                  std::move(uses), uniform));
 
         if (key.route == PipelineRoute::Mesh) {
             geometry.vertices = transformed;
@@ -653,18 +670,15 @@ struct RasterizerMetal::State {
                   sizeof(MSL::FixedGeometryParams));
         BindRange(expand_set, MSL::VertexBindings::GeometryResult, expand_uses[2], 0,
                   expand_result.Size(), BufferAccess::Write);
-        // Fixed expansion shares the earliest failed primitive across one threadgroup. Its
-        // lanes stride over all primitives, so groups beyond the first do no work.
-        const auto workers =
-            std::min<NSUInteger>(expand.primitive_count, native.expand.threadExecutionWidth);
-        geometry.compute.push_back(PrepareCompute(native.expand, descriptors.Capture(expand_set),
-                                                  workers, workers, std::move(expand_uses), uniform));
+        geometry.compute.push_back(PrepareCompute(pipeline, true, descriptors.Capture(expand_set),
+                                                  expand.primitive_count, std::move(expand_uses),
+                                                  uniform));
         geometry.vertices = std::move(expanded);
         geometry.count = expand.output_vertex_capacity;
         return geometry;
     }
 
-    void RecordDraw(const PipelineSelection& selection, const PipelineBuild& pipeline,
+    void RecordDraw(const PipelineSelection& selection, const DrawPipeline& pipeline,
                     const PipelineDrawState& draw, DrawGeometry& geometry,
                     const FragmentResources& textures, const TextureResource& feedback,
                     id<MTLTexture> feedback_view, std::shared_ptr<BufferLease> uniform, u32 first,
@@ -754,7 +768,7 @@ struct RasterizerMetal::State {
              index_buffer, index_address, index_bytes, context, uniform = std::move(uniform),
              textures, feedback, mesh = selection.key.mesh](
                 EncodingContext& encoding, id<MTL4RenderCommandEncoder> encoder) mutable {
-                PipelineCache::Bind(encoding, *context, encoder, pipeline, draw, arguments);
+                PipelineCache::Bind(encoding, *context, encoder, pipeline.Get(), draw, arguments);
                 for (const auto& texture : textures.textures) {
                     texture.Retain(encoding);
                 }
@@ -846,40 +860,34 @@ struct RasterizerMetal::State {
             }
             throw std::runtime_error(selection.diagnostic);
         }
-        std::shared_ptr<PipelineBuild> pipeline;
+        DrawPipeline pipeline;
         if (selection.build_cache) {
-            std::scoped_lock lock(selection.build_cache->mutex);
             auto& cached = *selection.build_cache;
-            if (!cached.build) {
-                if (!cached.pending.valid() && guest && selection.cacheable && !shadow &&
-                    selection.fragment.feedback == MSL::FragmentFeedback::None) {
+            std::scoped_lock lock(cached.mutex);
+            if (!cached.build && !cached.pending.valid()) {
+                if (selection.cacheable) {
                     cached.pending = pipelines.Request(selection.key);
                 }
-                if (cached.pending.valid()) {
-                    if (cached.pending.wait_for(std::chrono::seconds::zero()) !=
-                        std::future_status::ready) {
-                        // PicaCore will execute the vertex shader and resubmit this draw
-                        // with interpreted vertices. Never skip a draw on a cold pipeline.
-                        return false;
-                    }
-                    cached.build = std::make_shared<PipelineBuild>(cached.pending.get());
-                    cached.pending = {};
-                } else {
+                if (!cached.pending.valid()) {
                     cached.build = std::make_shared<PipelineBuild>(
                         pipelines.Require(selection.key, selection.cacheable));
                 }
             }
-            pipeline = cached.build;
+            if (cached.pending.valid() &&
+                cached.pending.wait_for(std::chrono::seconds::zero()) == std::future_status::ready) {
+                cached.build = std::make_shared<PipelineBuild>(cached.pending.get());
+                cached.pending = {};
+            }
+            pipeline = {cached.build, cached.pending};
         } else {
-            pipeline = std::make_shared<PipelineBuild>(
+            pipeline.ready = std::make_shared<PipelineBuild>(
                 pipelines.Require(selection.key, selection.cacheable));
         }
-        auto native = pipeline->GetStates(instance.GetContext());
-        if (!native) {
+        if (pipeline.ready && !pipeline.ready->GetStates(instance.GetContext())) {
             LOG_ERROR(Render, "Unable to compile Metal PICA pipeline: {}",
-                      pipeline->GetDiagnostic().message);
-            if (guest &&
-                pipeline->GetStatus(instance.GetContext()) == PipelineBuildStatus::ShaderFailed) {
+                      pipeline.ready->GetDiagnostic().message);
+            if (guest && pipeline.ready->GetStatus(instance.GetContext()) ==
+                             PipelineBuildStatus::ShaderFailed) {
                 return false;
             }
             throw std::runtime_error("Native Metal PICA pipeline creation failed");
@@ -891,7 +899,7 @@ struct RasterizerMetal::State {
             UploadUniforms(guest != nullptr, selection.key.route == PipelineRoute::Vertex
                                                  ? nullptr
                                                  : &expand));
-        auto geometry = PrepareGeometry(guest, selection.key, *native, uniform, expand);
+        auto geometry = PrepareGeometry(guest, selection.key, pipeline, uniform, expand);
         auto pass = target.MakePass(*area);
         pass.tile_feedback = selection.fragment.feedback == MSL::FragmentFeedback::RasterOrderGroup;
         const bool batch_geometry = placements.size() == 1 && !geometry.compute.empty() &&
@@ -912,7 +920,7 @@ struct RasterizerMetal::State {
                     regs.framebuffer.output_merger.blend_const.raw,
                     static_cast<u8>(regs.framebuffer.output_merger.stencil_test.reference_value),
                 };
-                RecordDraw(selection, *pipeline, draw, geometry, textures, feedback, feedback_view,
+                RecordDraw(selection, pipeline, draw, geometry, textures, feedback, feedback_view,
                            uniform, first, vertex_count, pass.width, pass.height,
                            batch_geometry ? &pass : nullptr);
             }

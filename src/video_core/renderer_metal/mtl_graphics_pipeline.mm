@@ -10,6 +10,7 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include "common/scope_exit.h"
 #include "common/thread_worker.h"
 #include "video_core/renderer_metal/mtl_graphics_pipeline.h"
 
@@ -416,6 +417,9 @@ struct PipelineCompiler::State {
         auto operator<=>(const ComputeKey&) const = default;
     };
 
+    using ComputeResult = NativeCompilation<id<MTLComputePipelineState>>;
+    using ComputeFuture = std::shared_future<ComputeResult>;
+
     /// Fields that only change encoder or depth-stencil state do not change the compiled native
     /// pipeline. Canonicalizing them lets one compiled pipeline serve all such state variations.
     static GraphicsPipelineKey NativeCacheKey(const GraphicsPipelineKey& key) {
@@ -462,7 +466,9 @@ struct PipelineCompiler::State {
     State(DeviceContext& context, ShaderCompiler& shaders, std::size_t worker_count,
           std::size_t max_async_jobs)
         : context(context), shaders(shaders), limit(worker_count ? max_async_jobs : 0),
-          worker(std::min(worker_count, limit), "Metaliris pipeline compiler") {}
+          worker(std::min(worker_count, limit), "Metaliris pipeline compiler"),
+          compute_workers(std::min<std::size_t>({worker_count, limit, 2}),
+                          "Metaliris compute compiler") {}
 
     WorkScope AcquireWork() const {
         return {context.AcquireWork(), epoch->generation.load(), shaders.TitleGeneration()};
@@ -548,6 +554,55 @@ struct PipelineCompiler::State {
             return IsCurrent(scope) ? shaders.CompileLibrary(*source) : ShaderLibrary{};
         }
         return shaders.LoadLibrary(std::get<std::vector<u8>>(binary), "");
+    }
+
+    // Compute stages depend on their own functions, not on one another or on the render
+    // descriptor. Use a separate queue so a full pool of render jobs can safely wait on them.
+    ComputeFuture QueueCompute(const ComputeKey& key, const WorkScope& scope,
+                               id<MTL4Compiler> compiler, MTL4LibraryFunctionDescriptor* function,
+                               NSArray<id<MTL4Archive>>* archives,
+                               id<MTLComputePipelineState> __strong& cached) const {
+        std::lock_guard lock(mutex);
+        if (const auto it = compute_cache.find(key); it != compute_cache.end()) {
+            cached = it->second;
+            return {};
+        }
+        if (const auto it = pending_compute.find(key); it != pending_compute.end()) {
+            return it->second;
+        }
+        std::packaged_task<ComputeResult()> task([this, key, scope, compiler, function, archives] {
+            @autoreleasepool {
+                SCOPE_EXIT({
+                    std::lock_guard cleanup(mutex);
+                    pending_compute.erase(key);
+                });
+                if (!IsCurrent(scope)) {
+                    return ComputeResult{};
+                }
+                auto descriptor = [MTL4ComputePipelineDescriptor new];
+                descriptor.computeFunctionDescriptor = function;
+                auto options = [MTL4CompilerTaskOptions new];
+                options.lookupArchives = archives;
+                auto result = CompileNative(context, scope.lease, compiler, descriptor, options,
+                                            true, ComputeCompiler, ComputeCompilerAsync);
+                if (result.pipeline && result.pipeline.device == context.GetDevice()) {
+                    std::lock_guard publish(mutex);
+                    if (IsCurrent(scope)) {
+                        compute_cache.try_emplace(key, result.pipeline);
+                    }
+                }
+                return result;
+            }
+        });
+        auto future = task.get_future().share();
+        pending_compute.emplace(key, future);
+        try {
+            compute_workers.QueueWork([task = std::move(task)]() mutable { task(); });
+        } catch (...) {
+            pending_compute.erase(key);
+            throw;
+        }
+        return future;
     }
 
     PipelineBuild Build(const GraphicsPipelineKey& key, const WorkScope& scope,
@@ -682,9 +737,11 @@ struct PipelineCompiler::State {
                 return result;
             }
 
+            ComputeFuture pending_transform;
+            ComputeFuture pending_expand;
             auto make_compute = [&](const std::optional<PipelineFunction>& stage,
                                     MTL4LibraryFunctionDescriptor* function,
-                                    id<MTLComputePipelineState> __strong& out) {
+                                    id<MTLComputePipelineState> __strong& out, ComputeFuture& pending) {
                 if (!function) {
                     return true;
                 }
@@ -694,6 +751,10 @@ struct PipelineCompiler::State {
                 }
                 const ComputeKey compute_key{scope.compiler_generation, scope.title_generation,
                                              scope.lease.Generation(), *stage};
+                if (async && key.route != PipelineRoute::Compute) {
+                    pending = QueueCompute(compute_key, scope, native, function, archives, out);
+                    return true;
+                }
                 {
                     std::lock_guard lock(mutex);
                     if (const auto it = compute_cache.find(compute_key); it != compute_cache.end()) {
@@ -709,8 +770,9 @@ struct PipelineCompiler::State {
                 return Assign(result, out, compiled, "Metal compute pipeline compilation failed");
             };
 
-            if (!make_compute(key.shaders.transform, transform, result.states.transform) ||
-                !make_compute(key.shaders.expand, expand, result.states.expand)) {
+            if (!make_compute(key.shaders.transform, transform, result.states.transform,
+                              pending_transform) ||
+                !make_compute(key.shaders.expand, expand, result.states.expand, pending_expand)) {
                 return IsCurrent(scope) ? result : PipelineBuild{};
             }
             if (key.route != PipelineRoute::Compute) {
@@ -771,6 +833,14 @@ struct PipelineCompiler::State {
                                    "Metal depth/stencil state belongs to another device");
                 }
             }
+            if ((pending_transform.valid() &&
+                 !Assign(result, result.states.transform, pending_transform.get(),
+                         "Metal transform pipeline compilation failed")) ||
+                (pending_expand.valid() &&
+                 !Assign(result, result.states.expand, pending_expand.get(),
+                         "Metal expansion pipeline compilation failed"))) {
+                return IsCurrent(scope) ? result : PipelineBuild{};
+            }
             if (!IsCurrent(scope) || !result.library.GetLibrary(context)) {
                 return {};
             }
@@ -818,7 +888,9 @@ struct PipelineCompiler::State {
     std::map<Key, std::shared_ptr<Job>> active;
     mutable std::map<CacheKey, CachedNativePipeline> native_cache;
     mutable std::map<ComputeKey, id<MTLComputePipelineState>> compute_cache;
+    mutable std::map<ComputeKey, ComputeFuture> pending_compute;
     Common::ThreadWorker worker;
+    mutable Common::ThreadWorker compute_workers;
 };
 
 PipelineBuildStatus PipelineBuild::GetStatus(const DeviceContext& context) const {
@@ -908,6 +980,7 @@ PipelineCompilation PipelineCompiler::Queue(GraphicsPipelineKey key,
 
 void PipelineCompiler::WaitForIdle() {
     state->worker.WaitForRequests();
+    state->compute_workers.WaitForRequests();
 }
 
 void PipelineCompiler::InvalidateTitle() {

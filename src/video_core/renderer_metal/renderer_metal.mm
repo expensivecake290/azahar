@@ -332,12 +332,19 @@ u64 PhysicalBudget(const Instance& instance) {
     return recommended ? recommended : app_budget;
 }
 
-PipelineCacheOptions PipelineOptions() {
-    return {.directory =
-                std::filesystem::path(FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir)) /
-                "metal",
-            .disk_cache = Settings::values.use_disk_shader_cache.GetValue(),
-            .async_shaders = Settings::values.async_shader_compilation.GetValue()};
+PipelineCacheOptions PipelineOptions(id<MTLDevice> device) {
+    PipelineCacheOptions options{
+        .directory = std::filesystem::path(FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir)) /
+                     "metal",
+        .disk_cache = Settings::values.use_disk_shader_cache.GetValue(),
+        .async_shaders = Settings::values.async_shader_compilation.GetValue(),
+    };
+    if (options.async_shaders) {
+        // Overlap independent draws without saturating the CPU during a burst of new shaders.
+        options.pipeline_workers =
+            std::clamp<std::size_t>(device.maximumConcurrentCompilationTaskCount, 1, 4);
+    }
+    return options;
 }
 
 } // Anonymous namespace
@@ -369,7 +376,7 @@ public:
                   Settings::values.async_presentation.GetValue()),
           spatial(instance.GetContext(), scheduler, budget),
           rasterizer(memory, pica, system.CustomTexManager(), renderer, instance, scheduler, passes,
-                     descriptors, allocator, budget, PipelineOptions()) {
+                     descriptors, allocator, budget, PipelineOptions(instance.GetDevice())) {
         if (secondary_window) {
             secondary =
                 std::make_unique<PresentWindow>(*secondary_window, instance, scheduler, budget,
