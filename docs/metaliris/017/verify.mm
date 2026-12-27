@@ -6,6 +6,7 @@
 #include <limits>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 #include <sys/mman.h>
 #include "common/memory_detect.h"
 #include "video_core/renderer_metal/mtl_memory_util.h"
@@ -131,6 +132,41 @@ void CheckRangeSlotReuse(const MemoryAllocator& allocator) {
     std::puts("PASS out-of-order range retirement, moved leases and recycled slot isolation");
 }
 
+void CheckIdleBuffers(id<MTLDevice> device) {
+    const auto page = Common::GetPageSize();
+    MemoryBudget budget(256 * page);
+    MemoryAllocator allocator(device, budget);
+    auto alias = allocator;
+    const auto used = [&] {
+        return budget.GetUsage().logical_used[static_cast<size_t>(MemoryPool::Transient)];
+    };
+    {
+        const auto lease = allocator.AllocateBuffer(page, MemoryPool::Transient)
+                               .AcquireGPUAccess({0, page}, BufferAccess::Read);
+        std::vector<MemoryAllocator::Buffer> burst;
+        for (int i = 0; i < 96; ++i) {
+            burst.push_back(allocator.AllocateBuffer(page, MemoryPool::Transient));
+        }
+        burst.clear();
+        assert(used() == 97 * page);
+        for (int i = 0; i < 180; ++i) {
+            // Reuse one entry in the same bin. Older entries must still expire.
+            const auto hot = allocator.AllocateBuffer(page, MemoryPool::Transient);
+            const auto before = used();
+            alias.TickFrame();
+            assert(before - used() <= 64 * page);
+            assert(hot.AcquireGPUAccess({0, page}, BufferAccess::Write).GetBuffer() !=
+                   lease.GetBuffer());
+        }
+        assert(used() == 2 * page && lease.GetBuffer());
+    }
+    for (int i = 0; i < 180; ++i) {
+        allocator.TickFrame();
+    }
+    assert(used() == 0 && budget.GetUsage().physical_used == 0);
+    std::puts("PASS bounded idle buffer retirement with a hot bin and an outstanding GPU lease");
+}
+
 void CheckDevice(id<MTLDevice> device) {
     const auto page = Common::GetPageSize();
     const auto cap = 32 * page;
@@ -246,6 +282,7 @@ int main() {
             std::puts("PENDING real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime");
             return 2;
         }
+        CheckIdleBuffers(device);
         CheckDevice(device);
         std::puts("PASS real buffer allocation, scoped GPU/CPU overlap and zero-copy lifetime");
     }

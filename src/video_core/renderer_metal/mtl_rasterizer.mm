@@ -1038,6 +1038,7 @@ RasterizerMetal::~RasterizerMetal() {
 void RasterizerMetal::TickFrame() {
     state->scheduler.WaitWorker();
     state->cache.TickFrame();
+    state->allocator.TickFrame();
 }
 
 void RasterizerMetal::DrawTriangles() {

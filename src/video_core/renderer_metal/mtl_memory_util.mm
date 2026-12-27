@@ -127,14 +127,17 @@ struct MemoryAllocator::BufferPool {
         MemoryBudget::Reservation reservation;
         id<MTLBuffer> buffer;
         std::size_t physical_size{};
+        u64 returned_frame{};
     };
     using Bins = std::map<std::pair<MTLStorageMode, std::size_t>, std::vector<Entry>>;
 
     static constexpr std::size_t Limit = 256 * 1024 * 1024;
+    static constexpr u64 IdleFrames = 120;
 
     std::mutex mutex;
     Bins bins;
     std::size_t bytes{};
+    u64 frame{};
 
     std::optional<Entry> Take(MTLStorageMode storage, std::size_t size) {
         std::scoped_lock lock(mutex);
@@ -157,6 +160,7 @@ struct MemoryAllocator::BufferPool {
         if (entry.physical_size > Limit - bytes) {
             return;
         }
+        entry.returned_frame = frame;
         const auto bin = bins.try_emplace({storage, size}).first;
         try {
             bin->second.push_back(std::move(entry));
@@ -167,6 +171,34 @@ struct MemoryAllocator::BufferPool {
             throw;
         }
         bytes += bin->second.back().physical_size;
+    }
+
+    void TickFrame() {
+        // Take reuses the newest entry. Even a busy size bin can have a long
+        // unused prefix after a burst of draws. Release a bounded batch outside
+        // the lock so a scene change cannot trigger a large destruction spike.
+        std::array<std::optional<Entry>, 64> retired;
+        std::size_t count = 0;
+        std::scoped_lock lock(mutex);
+        ++frame;
+        for (auto it = bins.begin(); it != bins.end() && count < retired.size();) {
+            auto& entries = it->second;
+            auto first_live = entries.begin();
+            while (first_live != entries.end() && count < retired.size() &&
+                   frame - first_live->returned_frame >= IdleFrames) {
+                bytes -= first_live->physical_size;
+                retired[count++].emplace(std::move(*first_live));
+                ++first_live;
+            }
+            if (first_live != entries.begin()) {
+                entries.erase(entries.begin(), first_live);
+            }
+            if (entries.empty()) {
+                it = bins.erase(it);
+            } else {
+                ++it;
+            }
+        }
     }
 
     bool Trim() {
@@ -314,6 +346,10 @@ MemoryAllocator::MemoryAllocator(id<MTLDevice> device, MemoryBudget budget,
                                  std::function<void()> recover_pressure)
     : device(CheckResource(device, "Create Metal memory allocator")), budget(std::move(budget)),
       recover_pressure(std::move(recover_pressure)), pool(std::make_shared<BufferPool>()) {}
+
+void MemoryAllocator::TickFrame() {
+    pool->TickFrame();
+}
 
 MemoryAllocator::Buffer MemoryAllocator::AllocateBuffer(std::size_t size, MemoryPool pool,
                                                          MTLStorageMode storage) const {

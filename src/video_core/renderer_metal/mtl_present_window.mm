@@ -100,6 +100,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
     struct Slot {
         std::shared_ptr<Allocation> image;
         bool busy{};
+        u64 returned_at{};
     };
 
     struct Job {
@@ -175,6 +176,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         if (context.GetLeaseStatus(lease) != WorkLeaseStatus::Valid) {
             return {};
         }
+        std::array<std::shared_ptr<Allocation>, FrameCount> retired;
         std::unique_lock lock(mutex);
         const auto ready = [this] {
             return closing ||
@@ -196,6 +198,17 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         const auto it = std::ranges::find(slots, false, &Slot::busy);
         const auto index = static_cast<u32>(it - slots.begin());
         it->busy = true;
+        ++checkouts;
+        // A short burst can populate every slot with a full-size render target.
+        // Drop only spare images that have retired and stayed unused. Leave all
+        // slots available for the next burst, and release images outside the lock.
+        constexpr u64 IdleFrames = 180;
+        for (std::size_t i = 0; i < slots.size(); ++i) {
+            auto& slot = slots[i];
+            if (!slot.busy && slot.image && checkouts - slot.returned_at >= IdleFrames) {
+                retired[i] = std::move(slot.image);
+            }
+        }
         auto image = it->image;
         if (image && EqualExtent(image->extent, extent) && image->samples == samples &&
             context.GetLeaseStatus(image->device) == WorkLeaseStatus::Valid) {
@@ -228,6 +241,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
             if (!reuse || closing) {
                 slots[slot].image.reset();
             }
+            slots[slot].returned_at = checkouts;
             slots[slot].busy = false;
         }
         changed.notify_all();
@@ -536,6 +550,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
     PresentationSettings settings;
     CompletionTimeline completed;
     std::array<Slot, FrameCount> slots;
+    u64 checkouts{};
     std::deque<Job> jobs;
     std::condition_variable changed;
     std::mutex mutex;

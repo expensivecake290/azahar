@@ -129,6 +129,32 @@ if ("x86_64" IN_LIST ARCHITECTURE OR "arm64" IN_LIST ARCHITECTURE)
         set(DYNARMIC_FRONTENDS "A32" CACHE STRING "")
         set(DYNARMIC_USE_PRECOMPILED_HEADERS ${CITRA_USE_PRECOMPILED_HEADERS} CACHE BOOL "")
         add_subdirectory(dynarmic EXCLUDE_FROM_ALL)
+
+        if (CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND "arm64" IN_LIST ARCHITECTURE)
+            # On Apple Silicon, invalidating the entire JIT mapping faults in 128 MiB per
+            # address space. Only the prelude has been written at this point. Dynarmic
+            # already invalidates later blocks individually when emitting or relinking.
+            # Apply this to a build-tree copy until the pinned Dynarmic includes the fix.
+            set(prelude_source "backend/arm64/a32_address_space.cpp")
+            set(prelude_input "${CMAKE_CURRENT_SOURCE_DIR}/dynarmic/src/dynarmic/${prelude_source}")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${prelude_input}")
+            file(READ "${prelude_input}" original_source)
+            set(prelude_end "prelude_info.end_of_prelude = code.offset();\n\n    ")
+            string(REPLACE "${prelude_end}mem.invalidate_all();"
+                "${prelude_end}mem.invalidate(mem.ptr(), static_cast<size_t>(prelude_info.end_of_prelude));"
+                patched_source "${original_source}")
+            get_target_property(dynarmic_sources dynarmic SOURCES)
+            set(prelude_output "${CMAKE_CURRENT_BINARY_DIR}/dynarmic_a32_address_space.cpp")
+            list(TRANSFORM dynarmic_sources REPLACE "^(.*/)?${prelude_source}$" "${prelude_output}")
+            if (patched_source STREQUAL original_source OR NOT prelude_output IN_LIST dynarmic_sources)
+                message(WARNING "Dynarmic changed. Check whether the Apple Silicon JIT memory fix is still needed.")
+            else()
+                # Preserve Dynarmic's architecture guard for universal macOS builds.
+                file(CONFIGURE OUTPUT "${prelude_output}" CONTENT
+                    "#include <mcl/macro/architecture.hpp>\n#if defined(MCL_ARCHITECTURE_ARM64)\n@patched_source@\n#endif\n" @ONLY)
+                set_property(TARGET dynarmic PROPERTY SOURCES ${dynarmic_sources})
+            endif()
+        endif()
     endif()
 endif()
 

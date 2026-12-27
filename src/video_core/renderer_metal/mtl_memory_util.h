@@ -177,6 +177,9 @@ public:
     MemoryAllocator(id<MTLDevice> device, MemoryBudget budget,
                     std::function<void()> recover_pressure = {});
 
+    /// Age idle transient buffers once per emulated frame, across all allocator copies.
+    void TickFrame();
+
     [[nodiscard]] Buffer AllocateBuffer(std::size_t size, MemoryPool pool,
                                          MTLStorageMode storage = MTLStorageModeShared) const;
 

@@ -36,8 +36,24 @@ void CheckPresent(bool asynchronous) {
     }
     assert(held[0]->Texture() != held[1]->Texture() && held[0]->Texture() != held[2]->Texture());
     assert(!present.GetRenderFrame(extent, 1, std::chrono::steady_clock::now()));
+    // Return one rendered image for reuse and keep a second frame checked out.
+    held[1]->Retain(rendering);
+    passes.BeginRendering(held[1]->MakePass(MTLClearColorMake(0, 0, 0, 1)));
+    passes.EndRendering();
+    assert(present.Present(std::move(*held[1]), rendering.Flush()));
+    assert(present.WaitPresent(std::chrono::steady_clock::now() + std::chrono::seconds(20)) ==
+           CompletionStatus::Complete);
     held[0].reset();
-    assert(present.GetRenderFrame(extent, 1, std::chrono::steady_clock::now()));
+    const auto with_spare = budget.GetUsage().physical_used;
+    const auto held_image = held[2]->Texture();
+    for (int i = 0; i < 200; ++i) {
+        assert(present.GetRenderFrame(extent, 1, std::chrono::steady_clock::now()));
+    }
+    assert(budget.GetUsage().physical_used < with_spare && held[2]->Texture() == held_image);
+    held[0] = present.GetRenderFrame(extent);
+    held[1] = present.GetRenderFrame(extent);
+    assert(held[0] && held[1] && held[1]->Texture() != held_image);
+    assert(!present.GetRenderFrame(extent, 1, std::chrono::steady_clock::now()));
     held = {};
     assert(!present.GetRenderFrame({0, 7}));
     assert(!present.GetRenderFrame(extent, 3));
