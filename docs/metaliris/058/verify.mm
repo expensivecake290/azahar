@@ -472,6 +472,14 @@ void VerifyHost() {
     const auto mesh_desc = (MTL4MeshRenderPipelineDescriptor*)sdk.lastRender;
     assert(mesh_desc.objectFunctionDescriptor && mesh_desc.meshFunctionDescriptor &&
            mesh_desc.payloadMemoryLength == sizeof(u32));
+    assert(mesh->transform == compute_states->transform);
+    auto expanded = MakeKey(source, PipelineRoute::ComputeExpansion);
+    const auto first = compiler.Build(expanded).GetStates(context);
+    expanded.blend.write_mask = 3;
+    const auto second = compiler.Build(expanded).GetStates(context);
+    assert(first && second && first->render != second->render);
+    assert(first->transform == mesh->transform && second->transform == first->transform &&
+           first->expand && first->expand == second->expand && sdk->computeSync == 3);
 
     {
         std::lock_guard lock(sdk->mutex);

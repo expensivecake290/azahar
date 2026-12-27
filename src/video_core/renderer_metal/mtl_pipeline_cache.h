@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstddef>
 #include <filesystem>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -117,6 +118,7 @@ struct PipelineSelection {
     struct BuildCache {
         std::mutex mutex;
         std::shared_ptr<PipelineBuild> build;
+        std::shared_future<PipelineBuild> pending;
     };
 
     PipelineSelectionStatus status{PipelineSelectionStatus::InvalidVertexProgram};
@@ -152,6 +154,9 @@ public:
     /// failure. A full or disabled asynchronous queue takes the independent synchronous path.
     [[nodiscard]] PipelineBuild Require(const GraphicsPipelineKey& key, bool cacheable,
                                         const std::atomic_bool* stop = nullptr);
+
+    /// For draws with an interpreter fallback. An invalid future requests synchronous compilation.
+    [[nodiscard]] std::shared_future<PipelineBuild> Request(const GraphicsPipelineKey& key);
 
     [[nodiscard]] PipelineWarmup SwitchTitle(
         PipelineTitle title, const std::atomic_bool& stop,

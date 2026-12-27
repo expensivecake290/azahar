@@ -203,6 +203,13 @@ std::vector<Fixture> Corpus() {
                 ALU(MOV, 1, 1), Flow(CALL, 12, 1), Flow(LOOP, 10), Op(BREAK), ALU(MOV, 2, 1),
                 Op(END), ALU(MOV, 0, 0), Op(END)});
 
+    // The two calls share a target but return at different points in one arithmetic run.
+    Fixture blocks("BlockBoundaries");
+    blocks.initial.input[0] = {1, 2, 3, 4};
+    blocks.Set({Flow(CALL, 5, 2), ALU(MOV, 0, 0x10), Flow(CALL, 5, 3),
+                ALU(MOV, 1, 0x10), Op(END), ALU(MOV, 0x10, 0), ALU(ADD, 0x10, 0x10, 0),
+                ALU(ADD, 0x10, 0x10, 0), Op(END)});
+
     Fixture geometry("GeometryBanks");
     geometry.kind = ProgramKind::Geometry;
     geometry.initial.input[0] = {10, 20, 30, 40};
@@ -226,7 +233,8 @@ std::vector<Fixture> Corpus() {
     overflow.Set({Op(EMIT), Op(END)}, 8);
     overflow.expected_status = RunStatus::EmitOverflow;
     return {std::move(arithmetic), std::move(scope),     std::move(branch),  std::move(geometry),
-            std::move(implicit),   std::move(malformed), std::move(runaway), std::move(overflow)};
+            std::move(implicit),   std::move(malformed), std::move(runaway), std::move(overflow),
+            std::move(blocks)};
 }
 
 struct Reference {
@@ -320,6 +328,11 @@ void Generate(const std::vector<Fixture>& corpus, const char* file) {
             const auto ref = Interpret(test);
             assert(ref.regs.output[0][0][0] == 7.0f && ref.regs.output[0][1][0] == 2.0f);
             assert(ref.regs.output[0][2][0] == 0.0f && ref.regs.address[2] == 11);
+        } else if (test.name == "BlockBoundaries") {
+            const auto ref = Interpret(test);
+            assert(ref.regs.output[0][0][0] == 2.0f && ref.regs.output[0][1][0] == 3.0f);
+            assert(generated.source.find("case 6u:") == std::string::npos);
+            assert(generated.source.find("case 7u:") != std::string::npos);
         } else if (test.name == "GeometryBanks") {
             const auto ref = Interpret(test);
             assert(ref.regs.condition[2] == 1 && ref.emitted.size() == 3 && ref.winding);
@@ -379,7 +392,7 @@ struct TestEmitter {
     assert(!DecompileProgram(test.code, test.swizzles, Pica::MAX_PROGRAM_CODE_LENGTH));
     assert(!DecompileProgram(test.code, test.swizzles, 0, {ProgramKind::Vertex, "bad name"}));
     std::puts("PASS direct emission, precise PICA register oracle and "
-              "diagnostics for eight programs");
+              "diagnostics for nine programs");
 }
 
 template <typename T>

@@ -408,6 +408,14 @@ struct PipelineCompiler::State {
         bool captured{};
     };
 
+    struct ComputeKey {
+        u64 compiler_generation;
+        u64 title_generation;
+        u64 device_generation;
+        PipelineFunction function;
+        auto operator<=>(const ComputeKey&) const = default;
+    };
+
     /// Fields that only change encoder or depth-stencil state do not change the compiled native
     /// pipeline. Canonicalizing them lets one compiled pipeline serve all such state variations.
     static GraphicsPipelineKey NativeCacheKey(const GraphicsPipelineKey& key) {
@@ -435,6 +443,19 @@ struct PipelineCompiler::State {
 
     void StoreCached(const CacheKey& key, CachedNativePipeline entry) const {
         std::lock_guard lock(mutex);
+        if (key.compiler_generation != epoch->generation.load()) {
+            return;
+        }
+        // Compute descriptors depend only on the function. Reuse the transform and
+        // expansion stages across draws with different fragment or blend state.
+        const auto store = [&](const auto& function, id<MTLComputePipelineState> pipeline) {
+            if (pipeline) {
+                compute_cache.try_emplace(ComputeKey{key.compiler_generation, key.title_generation,
+                                                     key.device_generation, *function}, pipeline);
+            }
+        };
+        store(key.pipeline.shaders.transform, entry.states.transform);
+        store(key.pipeline.shaders.expand, entry.states.expand);
         native_cache.insert_or_assign(key, std::move(entry));
     }
 
@@ -478,6 +499,7 @@ struct PipelineCompiler::State {
         epoch->generation.store(
             close || generation == std::numeric_limits<u64>::max() ? 0 : generation + 1);
         native_cache.clear();
+        compute_cache.clear();
         for (const auto& [_, job] : active) {
             if (!job->published) {
                 job->promise.set_value(PipelineBuild{});
@@ -660,7 +682,8 @@ struct PipelineCompiler::State {
                 return result;
             }
 
-            auto make_compute = [&](MTL4LibraryFunctionDescriptor* function,
+            auto make_compute = [&](const std::optional<PipelineFunction>& stage,
+                                    MTL4LibraryFunctionDescriptor* function,
                                     id<MTLComputePipelineState> __strong& out) {
                 if (!function) {
                     return true;
@@ -668,6 +691,15 @@ struct PipelineCompiler::State {
                 if (!IsCurrent(scope)) {
                     result.status = PipelineBuildStatus::Canceled;
                     return false;
+                }
+                const ComputeKey compute_key{scope.compiler_generation, scope.title_generation,
+                                             scope.lease.Generation(), *stage};
+                {
+                    std::lock_guard lock(mutex);
+                    if (const auto it = compute_cache.find(compute_key); it != compute_cache.end()) {
+                        out = it->second;
+                        return true;
+                    }
                 }
                 auto descriptor = [MTL4ComputePipelineDescriptor new];
                 descriptor.computeFunctionDescriptor = function;
@@ -677,8 +709,8 @@ struct PipelineCompiler::State {
                 return Assign(result, out, compiled, "Metal compute pipeline compilation failed");
             };
 
-            if (!make_compute(transform, result.states.transform) ||
-                !make_compute(expand, result.states.expand)) {
+            if (!make_compute(key.shaders.transform, transform, result.states.transform) ||
+                !make_compute(key.shaders.expand, expand, result.states.expand)) {
                 return IsCurrent(scope) ? result : PipelineBuild{};
             }
             if (key.route != PipelineRoute::Compute) {
@@ -785,6 +817,7 @@ struct PipelineCompiler::State {
     mutable std::mutex mutex;
     std::map<Key, std::shared_ptr<Job>> active;
     mutable std::map<CacheKey, CachedNativePipeline> native_cache;
+    mutable std::map<ComputeKey, id<MTLComputePipelineState>> compute_cache;
     Common::ThreadWorker worker;
 };
 

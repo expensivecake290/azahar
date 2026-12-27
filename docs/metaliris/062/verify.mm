@@ -184,6 +184,8 @@ void VerifyLifecycle(const FS::path& output) {
     SetBlock(native);
     auto original = std::async(std::launch::async, [&] { return cache.Require(key, true); });
     [native waitForRender];
+    const auto pending = cache.Request(key);
+    assert(pending.valid() && pending.wait_for(0ms) == std::future_status::timeout);
     auto duplicate = std::async(std::launch::async, [&] { return cache.Require(key, true); });
     auto alternative = key;
     alternative.blend.write_mask = 1;
@@ -192,6 +194,8 @@ void VerifyLifecycle(const FS::path& output) {
     assert(duplicate.wait_for(10ms) == std::future_status::timeout);
     [native unblockRender];
     const auto complete = original.get();
+    assert(pending.get().GetStates(context)->render == complete.GetStates(context)->render);
+    assert(cache.Request(key).wait_for(0ms) == std::future_status::ready);
     const auto same = duplicate.get();
     assert(complete.GetStates(context)->render == same.GetStates(context)->render);
     assert(cache.Require(key, true).GetStates(context)->render ==
@@ -219,8 +223,12 @@ void VerifyLifecycle(const FS::path& output) {
     auto waiting = key;
     waiting.blend.write_mask = 10;
     SetBlock(native);
-    auto old = std::async(std::launch::async, [&] { return cache.Require(waiting, true); });
+    auto old = cache.Request(waiting);
+    assert(old.valid());
     [native waitForRender];
+    assert(old.wait_for(0ms) == std::future_status::timeout);
+    waiting.blend.write_mask = 11;
+    assert(!cache.Request(waiting).valid());
     auto changing = std::async(std::launch::async, [&] { return cache.SwitchTitle(applet, stop); });
     assert(old.wait_for(10s) == std::future_status::ready);
     assert(old.get().GetStatus(context) == PipelineBuildStatus::Canceled);
@@ -494,12 +502,11 @@ void VerifyGeneratedEntryPipelines(const FS::path& output) {
     Pica::ShaderSetup gs;
     gs.UpdateProgramCode(0, end.hex);
     const auto profile = PipelineDeviceProfile::Detect(context);
-    const auto os_version = NSProcessInfo.processInfo.operatingSystemVersion;
     const auto device = instance.GetDevice();
-    const bool affected = [device.name isEqualToString:@"Apple M1"] &&
-                          os_version.majorVersion == 27 && os_version.minorVersion == 2;
+    const bool m_series = [device.name rangeOfString:@"^Apple M[0-9]+"
+                                           options:NSRegularExpressionSearch].location != NSNotFound;
     assert(profile.fragment_barycentrics ==
-           (device.supportsShaderBarycentricCoordinates && !affected));
+           (device.supportsShaderBarycentricCoordinates && !m_series));
     assert(profile.raster_order_groups == static_cast<bool>(device.areRasterOrderGroupsSupported));
     PipelineCache cache(context, profile, {});
 

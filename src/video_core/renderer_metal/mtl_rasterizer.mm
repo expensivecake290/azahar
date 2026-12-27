@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
@@ -837,7 +838,8 @@ struct RasterizerMetal::State {
                               .guest_color = target.Format(VideoCore::SurfaceType::Color),
                               .vertex_setup = guest ? &owner.pica.vs_setup : nullptr,
                               .vertex_count = count,
-                              .native_fan_indices = guest != nullptr});        if (!selection) {
+                              .native_fan_indices = guest != nullptr});
+        if (!selection) {
             LOG_ERROR(Render, "Unable to select Metal PICA pipeline: {}", selection.diagnostic);
             if (guest && selection.status == PipelineSelectionStatus::InvalidVertexProgram) {
                 return false;
@@ -847,11 +849,27 @@ struct RasterizerMetal::State {
         std::shared_ptr<PipelineBuild> pipeline;
         if (selection.build_cache) {
             std::scoped_lock lock(selection.build_cache->mutex);
-            if (!selection.build_cache->build) {
-                selection.build_cache->build = std::make_shared<PipelineBuild>(
-                    pipelines.Require(selection.key, selection.cacheable));
+            auto& cached = *selection.build_cache;
+            if (!cached.build) {
+                if (!cached.pending.valid() && guest && selection.cacheable && !shadow &&
+                    selection.fragment.feedback == MSL::FragmentFeedback::None) {
+                    cached.pending = pipelines.Request(selection.key);
+                }
+                if (cached.pending.valid()) {
+                    if (cached.pending.wait_for(std::chrono::seconds::zero()) !=
+                        std::future_status::ready) {
+                        // PicaCore will execute the vertex shader and resubmit this draw
+                        // with interpreted vertices. Never skip a draw on a cold pipeline.
+                        return false;
+                    }
+                    cached.build = std::make_shared<PipelineBuild>(cached.pending.get());
+                    cached.pending = {};
+                } else {
+                    cached.build = std::make_shared<PipelineBuild>(
+                        pipelines.Require(selection.key, selection.cacheable));
+                }
             }
-            pipeline = selection.build_cache->build;
+            pipeline = cached.build;
         } else {
             pipeline = std::make_shared<PipelineBuild>(
                 pipelines.Require(selection.key, selection.cacheable));

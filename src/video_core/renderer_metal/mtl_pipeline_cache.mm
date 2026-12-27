@@ -10,6 +10,7 @@
 #include <map>
 #include <mutex>
 #include <shared_mutex>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -41,6 +42,12 @@ using namespace std::chrono_literals;
 
 bool StopRequested(const std::atomic_bool* stop) {
     return stop && stop->load();
+}
+
+constexpr bool IsAppleMSeries(std::string_view name) {
+    constexpr std::string_view prefix = "Apple M";
+    return name.starts_with(prefix) && name.size() > prefix.size() &&
+           name[prefix.size()] >= '0' && name[prefix.size()] <= '9';
 }
 
 std::string ProfileName(const PipelineDeviceProfile& profile) {
@@ -416,10 +423,55 @@ public:
         : title(std::move(title)), context(context), options(options),
           disk(options.directory, std::move(identity), options.disk_cache),
           serializer(MakeSerializer(context, disk.IsEnabled())),
-          main(context, options, serializer) {}
+          main(context, options, serializer),
+          requests(options.async_shaders ? std::min(options.pipeline_workers,
+                                                    options.max_pipeline_jobs) : 0,
+                   "Metaliris draw requests") {}
+
+    std::shared_future<PipelineBuild> Request(const GraphicsPipelineKey& key) {
+        if (!requests.NumWorkers()) {
+            return {};
+        }
+        std::lock_guard lock(admission);
+        if (retired) {
+            return {};
+        }
+        const auto lease = context.AcquireWork();
+        {
+            std::lock_guard lookup(mutex);
+            if (device_generation == lease.Generation()) {
+                if (const auto it = memory.find(key); it != memory.end()) {
+                    return it->second->future;
+                }
+            }
+        }
+        if (pending_requests >= options.max_pipeline_jobs) {
+            return {};
+        }
+        // Require owns deduplication, archive capture and disk writes. Only immutable
+        // pipeline state crosses threads, never guest registers or framebuffer resources.
+        std::packaged_task<PipelineBuild()> task([this, key, lease] {
+            if (context.GetLeaseStatus(lease) != WorkLeaseStatus::Valid) {
+                return PipelineBuild{};
+            }
+            return Require(key, true, nullptr);
+        });
+        auto future = task.get_future().share();
+        ++pending_requests;
+        try {
+            requests.QueueWork([this, task = std::move(task)]() mutable {
+                task();
+                --pending_requests;
+            });
+        } catch (...) {
+            --pending_requests;
+            throw;
+        }
+        return future;
+    }
 
     PipelineBuild Require(const GraphicsPipelineKey& key, bool cacheable,
-                          const std::atomic_bool* stop) {
+                          const std::atomic_bool* stop, bool from_disk = false) {
         @autoreleasepool {
             std::shared_lock active(gate);
             if (Canceled(stop)) {
@@ -445,6 +497,11 @@ public:
                     }
                 }
                 slot = it->second;
+                if (from_disk) {
+                    // Warmup already validated this recipe. Recompressing it can fill
+                    // the writer queue and force disk writes on the calling thread.
+                    slot->stored = true;
+                }
                 leader = inserted;
             }
 
@@ -548,7 +605,7 @@ public:
         const auto build = [&](const ShaderCacheRecord& entry) {
             @autoreleasepool {
                 if (const auto* pipeline = std::get_if<GraphicsPipelineKey>(&entry)) {
-                    return Require(*pipeline, true, &stop).GetStatus(context) ==
+                    return Require(*pipeline, true, &stop, true).GetStatus(context) ==
                            PipelineBuildStatus::Success;
                 }
                 return Preload(std::get<CachedShaderFunction>(entry), stop);
@@ -616,6 +673,9 @@ public:
             }
         }
 
+        // Submitted requests enter Require under a shared gate, so drain them first.
+        std::lock_guard lock(admission);
+        requests.WaitForRequests();
         std::unique_lock active(gate);
         main.pipelines.WaitForIdle();
         if (transient) {
@@ -736,6 +796,9 @@ private:
     NSArray<id<MTL4Archive>>* archives = nil;
     std::map<GraphicsPipelineKey, std::shared_ptr<Slot>> memory;
     Common::ThreadWorker writer{1, "Metaliris shader cache writer"};
+    std::mutex admission;
+    std::atomic_size_t pending_requests{};
+    Common::ThreadWorker requests;
 };
 
 } // Anonymous namespace
@@ -779,20 +842,16 @@ PipelineDeviceProfile PipelineDeviceProfile::Detect(const DeviceContext& context
     const auto device = context.GetDevice();
     const bool apple_metal4 =
         [device supportsFamily:MTLGPUFamilyMetal4] && [device supportsFamily:MTLGPUFamilyApple7];
-    const auto os_version = NSProcessInfo.processInfo.operatingSystemVersion;
-    // Metal 4 vertex_value reads return incorrect quaternions on this configuration.
-    // Use the native geometry path to correct their signs before perspective interpolation.
-    const bool affected_barycentrics = device.supportsShaderBarycentricCoordinates &&
-                                      [device.name isEqualToString:@"Apple M1"] &&
-                                      os_version.majorVersion == 27 &&
-                                      os_version.minorVersion == 2;
-    if (affected_barycentrics) {
-        LOG_WARNING(Render, "Using native geometry for quaternion correction on Apple M1 with "
-                            "macOS 27.2 because fragment vertex values are unreliable");
+    // Fragment vertex_value reads were unstable on M1 and M4. Correct quaternion signs
+    // before interpolation across the M series, including Pro, Max and Ultra variants.
+    const bool use_geometry_correction = IsAppleMSeries(device.name.UTF8String);
+    if (use_geometry_correction) {
+        LOG_INFO(Render, "Using native geometry for quaternion correction on {}",
+                 device.name.UTF8String);
     }
     return {.raster_order_groups = static_cast<bool>(device.areRasterOrderGroupsSupported),
             .fragment_barycentrics =
-                device.supportsShaderBarycentricCoordinates && !affected_barycentrics,
+                device.supportsShaderBarycentricCoordinates && !use_geometry_correction,
             .mesh_shaders = apple_metal4,
             .texture_atomics =
                 apple_metal4 && device.readWriteTextureSupport != MTLReadWriteTextureTierNone};
@@ -1004,6 +1063,11 @@ PipelineBuild PipelineCache::Require(const GraphicsPipelineKey& key, bool cachea
         session = state->Current(true);
     }
     return session ? session->Require(key, cacheable, stop) : PipelineBuild{};
+}
+
+std::shared_future<PipelineBuild> PipelineCache::Request(const GraphicsPipelineKey& key) {
+    auto session = state->Current(false);
+    return session ? session->Request(key) : std::shared_future<PipelineBuild>{};
 }
 
 PipelineWarmup PipelineCache::SwitchTitle(PipelineTitle title, const std::atomic_bool& stop,

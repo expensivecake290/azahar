@@ -168,6 +168,7 @@ Instruction ReadInstruction(const ProgramCode& code, u32 address) {
 
 struct ProgramLayout {
     std::bitset<MAX_PROGRAM_CODE_LENGTH> reachable;
+    std::bitset<MAX_PROGRAM_CODE_LENGTH> block_start;
     bool has_control_flow{};
 };
 
@@ -180,7 +181,13 @@ ProgramLayout AnalyzeProgram(const ProgramCode& code, u32 entry) {
             pending.push_back(pc);
         }
     };
-    mark(entry);
+    auto target_block = [&](u32 pc) {
+        if (pc <= ImplicitEnd) {
+            layout.block_start.set(pc);
+            mark(pc);
+        }
+    };
+    target_block(entry);
     for (std::size_t i = 0; i < pending.size(); ++i) {
         const u32 pc = pending[i];
         const Instruction instruction = ReadInstruction(code, pc);
@@ -193,21 +200,29 @@ ProgramLayout AnalyzeProgram(const ProgramCode& code, u32 entry) {
         switch (opcode) {
         case OpCode::Id::CALL:
         case OpCode::Id::CALLC:
-        case OpCode::Id::CALLU:
+        case OpCode::Id::CALLU: {
+            // A return is triggered by reaching the end of the call range, even
+            // when the last instruction is ordinary arithmetic.
+            const u32 end = target + instruction.flow_control.num_instructions;
+            if (end <= ImplicitEnd) {
+                layout.block_start.set(end);
+            }
+            [[fallthrough]];
+        }
         case OpCode::Id::JMPC:
         case OpCode::Id::JMPU:
             layout.has_control_flow = true;
-            mark(target);
+            target_block(target);
             break;
         case OpCode::Id::IFC:
         case OpCode::Id::IFU:
             layout.has_control_flow = true;
-            mark(target);
-            mark(target + instruction.flow_control.num_instructions);
+            target_block(target);
+            target_block(target + instruction.flow_control.num_instructions);
             break;
         case OpCode::Id::LOOP:
             layout.has_control_flow = true;
-            mark(target + 1);
+            target_block(target + 1);
             break;
         case OpCode::Id::BREAK:
         case OpCode::Id::BREAKC:
@@ -604,7 +619,7 @@ private:
     uint backward_transfers = 0u;
     uint pc = {}u;
     while (true) {{
-        const uint old_pc = pc++;
+        uint old_pc = pc++;
         bool requested_break = false;
         bool done = old_pc >= {}u;
         if (!done) {{
@@ -617,7 +632,28 @@ private:
                 continue;
             }
             Emit("    case {}u: {{\n", address);
-            EmitInstruction(ReadInstruction(code, address), address);
+            // Dispatch a straight-line run once. Scope exits and the backward
+            // transfer guard still need the last executed guest address.
+            const u32 start = address;
+            while (true) {
+                const auto instruction = ReadInstruction(code, address);
+                const auto type = instruction.opcode.Value().GetInfo().type;
+                const bool sequential = type == OpCode::Type::Arithmetic ||
+                                        type == OpCode::Type::MultiplyAdd ||
+                                        instruction.opcode.Value() == OpCode::Id::NOP;
+                const bool last = !sequential || address + 1 == ImplicitEnd ||
+                                  layout.block_start.test(address + 1);
+                if (last && address != start) {
+                    Emit("        old_pc = {}u; pc = {}u;\n", address, address + 1);
+                }
+                Emit("        {{\n");
+                EmitInstruction(instruction, address);
+                Emit("        }}\n");
+                if (last) {
+                    break;
+                }
+                ++address;
+            }
             Emit("        break;\n    }}\n");
         }
         Emit(R"MSL(
