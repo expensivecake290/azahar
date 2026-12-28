@@ -55,6 +55,8 @@ struct PresentationSettings {
     PresentPacing pacing;
     bool detect_refresh;
     bool linear;
+    VideoCore::Extent canvas{0, 0};
+    u32 black_inset{};
 };
 
 PresentationSettings GetSettings() {
@@ -69,6 +71,13 @@ PresentationSettings GetSettings() {
         pacing.minimum_duration = 100. / (pacing.frame_limit * SCREEN_REFRESH_RATE);
     }
     return settings;
+}
+
+bool MetalHudEnabled() {
+    if (const auto value = std::getenv("MTL_HUD_ENABLED")) {
+        return std::string_view{value} == "1";
+    }
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"MetalForceHudEnabled"];
 }
 
 bool EqualExtent(VideoCore::Extent lhs, VideoCore::Extent rhs) {
@@ -109,6 +118,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         u32 slot;
         std::shared_ptr<Allocation> image;
         PresentationSettings settings;
+        FrameMargins margins;
     };
 
     State(Frontend::EmuWindow& window, Instance& instance, Scheduler& rendering,
@@ -247,19 +257,26 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         changed.notify_all();
     }
 
-    bool Submit(Frame frame, u64 tick) {
+    bool Submit(Frame frame, u64 tick, FrameMargins margins) {
         if (!frame || frame.owner.lock().get() != this || tick == 0 ||
+            margins.inset > (MaxFrameDimension - frame.Extent().width) / 2 ||
             tick > rendering.GetMasterSemaphore().Timeline().LastIssuedTick()) {
             return false;
         }
-        const auto captured_settings = GetSettings();
+        auto captured_settings = GetSettings();
+        captured_settings.canvas = frame.Extent();
+        captured_settings.canvas.width += 2 * margins.inset;
+        const auto color = margins.color;
+        if (color.red == 0 && color.green == 0 && color.blue == 0 && color.alpha == 1) {
+            captured_settings.black_inset = margins.inset;
+        }
         {
             std::scoped_lock lock(mutex);
             if (closing || instance.GetContext().GetLeaseStatus(frame.allocation->device) !=
                                WorkLeaseStatus::Valid) {
                 return false;
             }
-            jobs.push_back({tick, 0, frame.slot, frame.allocation, captured_settings});
+            jobs.push_back({tick, 0, frame.slot, frame.allocation, captured_settings, margins});
             try {
                 jobs.back().ticket = completed.Issue();
             } catch (...) {
@@ -325,7 +342,17 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         pacing.low_refresh_rate =
             settings.detect_refresh && (AppleUtils::IsLowPowerModeEnabled() ||
                                         (refresh_rate > 0. && refresh_rate < SCREEN_REFRESH_RATE));
-        return swapchain.UpdateSurface(std::move(snapshot), pacing);
+        // At 1:1 the compositor can fill the black side bars without storing them in
+        // every drawable. Keep the full canvas for scaling and custom backgrounds.
+        DrawableInsets insets{};
+        if (snapshot.surface.width == settings.canvas.width &&
+            snapshot.surface.height == settings.canvas.height) {
+            insets.left = settings.black_inset;
+            // The Metal HUD is drawn into the drawable itself. Leave the right
+            // bar available so it does not move over the game.
+            insets.right = metal_hud ? 0 : settings.black_inset;
+        }
+        return swapchain.UpdateSurface(std::move(snapshot), pacing, insets);
     }
 
     void Notify() {
@@ -416,13 +443,18 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         }
         auto& drawable = *acquired.drawable;
         const auto format = drawable.Texture().pixelFormat;
-        const auto path = SelectPresentTransfer(job.image->extent, drawable.Extent(),
+        const auto insets = drawable.Insets();
+        const auto left = job.margins.inset - insets.left;
+        const auto right = job.margins.inset - insets.right;
+        auto canvas = settings.canvas;
+        canvas.width -= insets.left + insets.right;
+        const auto path = SelectPresentTransfer(canvas, drawable.Extent(),
                                                 FrameColorFormat, format, settings.linear);
         const auto source = job.image->resolved_image;
         if (path == PresentTransfer::Invalid) {
             throw std::invalid_argument("Invalid native presentation transfer");
         }
-        if (path == PresentTransfer::Copy) {
+        if (path == PresentTransfer::Copy && !left && !right) {
             return swapchain.Present(
                 std::move(drawable),
                 [source, frame = job.image](EncodingContext& context, id<MTLTexture> target) {
@@ -442,11 +474,15 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
         descriptors.AddImageSampler(set, 0, 0, source, Sampler(path == PresentTransfer::Linear));
         return swapchain.Present(std::move(drawable), [pipeline,
                                                        arguments = descriptors.Capture(set),
+                                                       left, right, canvas,
+                                                       color = job.margins.color,
                                                        frame = job.image](EncodingContext& context,
                                                                           id<MTLTexture> target) {
             auto pass = [MTL4RenderPassDescriptor new];
             pass.colorAttachments[0].texture = target;
-            pass.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+            pass.colorAttachments[0].loadAction =
+                left || right ? MTLLoadActionClear : MTLLoadActionDontCare;
+            pass.colorAttachments[0].clearColor = color;
             pass.colorAttachments[0].storeAction = MTLStoreActionStore;
             context.EndComputePass();
             auto encoder =
@@ -454,6 +490,13 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
                               "Encode drawable scaling in Metal 4");
             const ResourceUse use{target, BufferAccess::Write, MTLStageFragment};
             context.Synchronize(encoder, std::span{&use, 1});
+            if (left || right) {
+                // The drawable can change size while the producer's frame is in flight.
+                const double scale = double(target.width) / canvas.width;
+                [encoder setViewport:MTLViewport{left * scale, 0,
+                                                 frame->extent.width * scale,
+                                                 double(target.height), 0, 1}];
+            }
             [encoder setRenderPipelineState:pipeline];
             arguments.BindRender(context, encoder, MTLRenderStageFragment);
             [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
@@ -539,6 +582,7 @@ struct PresentWindow::State : std::enable_shared_from_this<State> {
     Scheduler& rendering;
     MemoryBudget budget;
     const bool asynchronous;
+    const bool metal_hud = MetalHudEnabled();
     Scheduler presentation;
     Swapchain swapchain;
     DescriptorUpdateQueue descriptors;
@@ -650,8 +694,8 @@ std::optional<PresentWindow::Frame> PresentWindow::GetRenderFrame(
     return state->Checkout(extent, samples, deadline);
 }
 
-bool PresentWindow::Present(Frame frame, u64 rendered_tick) {
-    return state->Submit(std::move(frame), rendered_tick);
+bool PresentWindow::Present(Frame frame, u64 rendered_tick, FrameMargins margins) {
+    return state->Submit(std::move(frame), rendered_tick, margins);
 }
 
 CompletionStatus PresentWindow::WaitPresent(CompletionTimeline::Deadline deadline) {

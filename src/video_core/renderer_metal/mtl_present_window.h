@@ -4,12 +4,51 @@
 
 #pragma once
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include "video_core/renderer_metal/mtl_render_manager.h"
 #include "video_core/renderer_metal/mtl_swapchain.h"
 
 namespace Metal {
+
+/// Identical empty columns on each side of the composed image. The presentation
+/// worker restores them using the background color captured with this frame.
+struct FrameMargins {
+    u32 inset{};
+    MTLClearColor color{};
+};
+
+[[nodiscard]] constexpr u32 PresentationInset(const Layout::FramebufferLayout& layout) {
+    if (layout.render_3d_mode != Settings::StereoRenderOption::Off) {
+        return 0;
+    }
+    u32 margin = layout.width / 2;
+    const auto include = [&](const Common::Rectangle<u32>& rect) {
+        if (rect.left >= rect.right || rect.right > layout.width) {
+            margin = 0;
+        } else {
+            margin = std::min({margin, rect.left, layout.width - rect.right});
+        }
+    };
+    if (layout.top_screen_enabled) {
+        include(layout.top_screen);
+    }
+    if (layout.bottom_screen_enabled) {
+        include(layout.bottom_screen);
+    }
+    if (layout.additional_screen_enabled) {
+        include(layout.additional_screen);
+    }
+    if (margin == 0 || margin == layout.width / 2) {
+        return 0;
+    }
+    // Keep a background texel for linear filtering during resize. Shift by whole
+    // 64-pixel blocks to preserve the rasterizer's interpolation rounding.
+    const u32 inset = (margin - 1) / 64 * 64;
+    // Retain direct full-frame copies when less than a quarter would be saved.
+    return u64{inset} * 8 >= layout.width ? inset : 0;
+}
 
 enum class PresentTransfer : u8 {
     Invalid,
@@ -89,7 +128,7 @@ public:
 
     /// The renderer must retain the frame when encoding and supply its already issued ticket.
     /// Ownership is transferred to this window until the last GPU user retires.
-    [[nodiscard]] bool Present(Frame frame, u64 rendered_tick);
+    [[nodiscard]] bool Present(Frame frame, u64 rendered_tick, FrameMargins margins = {});
 
     /// Wait for the current presentation work, including headless or superseded frame retirement.
     [[nodiscard]] CompletionStatus WaitPresent(CompletionTimeline::Deadline deadline = {});

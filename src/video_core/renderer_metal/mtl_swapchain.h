@@ -48,6 +48,14 @@ struct PresentPacing {
     bool operator==(const PresentPacing&) const = default;
 };
 
+/// Black columns supplied by the layer outside the drawable, in backing pixels.
+struct DrawableInsets {
+    u32 left{};
+    u32 right{};
+
+    bool operator==(const DrawableInsets&) const = default;
+};
+
 enum class DrawableStatus : u8 {
     Ready,
     NoSurface,
@@ -80,6 +88,8 @@ public:
             return native ? extent : VideoCore::Extent{0, 0};
         }
 
+        [[nodiscard]] DrawableInsets Insets() const noexcept;
+
     private:
         friend class Swapchain;
         explicit Drawable(id<CAMetalDrawable> native, VideoCore::Extent extent,
@@ -101,7 +111,8 @@ public:
     Swapchain& operator=(const Swapchain&) = delete;
 
     /// Adopt a newly published surface or apply changed pacing to the current generation.
-    bool UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapshot, PresentPacing pacing);
+    bool UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapshot, PresentPacing pacing,
+                       DrawableInsets insets = {});
 
     [[nodiscard]] Acquisition AcquireNextImage();
 

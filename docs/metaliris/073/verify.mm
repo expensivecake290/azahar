@@ -19,6 +19,33 @@ public:
     void PollEvents() override {}
 };
 
+void CheckMargins() {
+    Layout::FramebufferLayout layout{};
+    layout.width = 3420;
+    layout.height = 2084;
+    layout.top_screen_enabled = true;
+    layout.top_screen = {842, 0, 2578, 1042};
+    layout.bottom_screen_enabled = true;
+    layout.bottom_screen = {1016, 1042, 2405, 2084};
+    layout.render_3d_mode = Settings::StereoRenderOption::Off;
+    assert(PresentationInset(layout) == 832);
+    layout.render_3d_mode = Settings::StereoRenderOption::SideBySide;
+    assert(PresentationInset(layout) == 0);
+    layout.render_3d_mode = Settings::StereoRenderOption::Off;
+    layout.additional_screen_enabled = true;
+    layout.additional_screen = {12, 0, 442, 240};
+    assert(PresentationInset(layout) == 0);
+    layout.additional_screen_enabled = false;
+    layout.bottom_screen.right = layout.width - 512;
+    assert(PresentationInset(layout) == 448); // Leave a guard texel at the right edge.
+    layout.bottom_screen.right = layout.width + 1;
+    assert(PresentationInset(layout) == 0);
+    layout.bottom_screen_enabled = false;
+    layout.top_screen_enabled = false;
+    assert(PresentationInset(layout) == 0);
+    std::puts("PASS aligned margins, asymmetric layouts, additional screens and stereo fallback");
+}
+
 void CheckPresent(bool asynchronous) {
     Window window;
     Instance instance(0, false);
@@ -133,8 +160,40 @@ void CheckPresent(bool asynchronous) {
         passes.EndRendering();
         assert(present.Present(std::move(*onscreen), rendering.Flush()));
     }
+    // Exercise a 1:1 inset frame and a frame whose canvas changed size in flight.
+    for (const auto size : {VideoCore::Extent{9, 11}, extent}) {
+        auto cropped = present.GetRenderFrame(size);
+        assert(cropped);
+        cropped->Retain(rendering);
+        passes.BeginRendering(cropped->MakePass(MTLClearColorMake(0, 1, 0, 1)));
+        passes.EndRendering();
+        assert(present.Present(std::move(*cropped), rendering.Flush(),
+                               {4, MTLClearColorMake(0.25, 0.5, 0.75, 1)}));
+    }
     assert(present.WaitPresent(std::chrono::steady_clock::now() + std::chrono::seconds(20)) ==
            CompletionStatus::Complete);
+    assert(layer.drawableSize.width == 17 && layer.drawableSize.height == 11);
+
+    // Black side bars may be supplied by the compositor at native size. A HUD
+    // needs the right bar in the drawable. Resizing and custom colors need both.
+    const auto present_inset = [&](VideoCore::Extent size, MTLClearColor color) {
+        auto cropped = present.GetRenderFrame(size);
+        assert(cropped);
+        cropped->Retain(rendering);
+        passes.BeginRendering(cropped->MakePass(MTLClearColorMake(0, 1, 0, 1)));
+        passes.EndRendering();
+        assert(present.Present(std::move(*cropped), rendering.Flush(), {4, color}));
+        assert(present.WaitPresent(std::chrono::steady_clock::now() + std::chrono::seconds(20)) ==
+               CompletionStatus::Complete);
+    };
+    const auto black = MTLClearColorMake(0, 0, 0, 1);
+    present_inset({9, 11}, black);
+    const bool right = [layer.contentsGravity isEqualToString:kCAGravityRight];
+    assert(layer.drawableSize.width == (right ? 13 : 9) && layer.drawableSize.height == 11);
+    assert(layer.backgroundColor && layer.maximumDrawableCount == 3);
+    present_inset({9, 11}, MTLClearColorMake(0.25, 0.5, 0.75, 1));
+    assert(layer.drawableSize.width == 17);
+    present_inset(extent, black);
     assert(layer.drawableSize.width == 17 && layer.drawableSize.height == 11);
 
     surface.suspended = true;
@@ -165,6 +224,7 @@ int main() {
                       "worker lifecycle");
             return 2;
         }
+        CheckMargins();
         CheckPresent(false);
         CheckPresent(true);
     }

@@ -96,6 +96,24 @@ void VerifyDevice() {
     held.clear();
     assert(layer.drawableSize.width == 96 && layer.drawableSize.height == 80);
 
+    assert(!chain.UpdateSurface(snapshot, fixed, {48, 48}));
+    assert(!chain.UpdateSurface(snapshot, fixed, {4, 8}));
+    assert(chain.UpdateSurface(snapshot, fixed, {16, 16}));
+    assert(chain.GetExtent().width == 64 && chain.GetImageCount() == 3);
+    assert(chain.GetSurface()->GetSnapshot().surface.width == 96);
+    assert([layer.contentsGravity isEqualToString:kCAGravityResizeAspect]);
+    assert(layer.backgroundColor && layer.displaySyncEnabled);
+    {
+        auto centered = chain.AcquireNextImage();
+        assert(centered.drawable && centered.drawable->Texture().width == 64);
+        assert((centered.drawable->Insets() == DrawableInsets{16, 16}));
+        assert(chain.UpdateSurface(snapshot, fixed, {16, 0}));
+        assert(!chain.Present(std::move(*centered.drawable), ClearDrawable));
+        assert([layer.contentsGravity isEqualToString:kCAGravityRight]);
+        assert(layer.drawableSize.width == 80 && layer.drawableSize.height == 80);
+    }
+    assert(chain.UpdateSurface(snapshot, fixed));
+    assert(layer.drawableSize.width == 96 && layer.drawableSize.height == 80);
     auto next = chain.AcquireNextImage();
     assert(next.status == DrawableStatus::Ready && next.drawable);
     assert(next.drawable->Extent().height == 80);

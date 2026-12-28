@@ -724,7 +724,7 @@ private:
     }
 
     void Draw(const RenderPass& pass, ImageArray images, std::vector<DrawCommand> commands,
-              std::string_view checkpoint) {
+              std::string_view checkpoint, u32 inset = 0) {
         passes.EndRendering();
         scheduler.Record(
             [checkpoint](EncodingContext& context) { context.Checkpoint(checkpoint); });
@@ -735,12 +735,14 @@ private:
         }
         passes.BeginRendering(pass);
         passes.RecordDraw([images = std::move(images), commands = std::move(commands),
-                           pipelines = pipelines,
+                           pipelines = pipelines, inset,
                            area = pass.area](EncodingContext& context,
                                              id<MTL4RenderCommandEncoder> encoder) mutable {
             [encoder setCullMode:MTLCullModeNone];
             [encoder setDepthStencilState:nil];
-            [encoder setViewport:MTLViewport{0, 0, double(area.width), double(area.height), 0, 1}];
+            // Preserve the original transform for both screens and the touch cursor.
+            [encoder setViewport:MTLViewport{-double(inset), 0, double(area.width + 2 * inset),
+                                             double(area.height), 0, 1}];
             [encoder setScissorRect:MTLScissorRect{0, 0, area.width, area.height}];
             for (auto& command : commands) {
                 const auto pipeline = pipelines[static_cast<std::size_t>(command.shader)];
@@ -863,8 +865,14 @@ private:
         return batch.completion ? batch.completion : produced;
     }
 
+    static MTLClearColor BackgroundColor() {
+        return MTLClearColorMake(Settings::values.bg_red.GetValue(),
+                                 Settings::values.bg_green.GetValue(),
+                                 Settings::values.bg_blue.GetValue(), 1.0);
+    }
+
     u64 Compose(const PresentWindow::Frame& frame, const Layout::FramebufferLayout& layout,
-                const Frontend::EmuWindow::CursorInfo& cursor) {
+                const Frontend::EmuWindow::CursorInfo& cursor, FrameMargins margins) {
         const auto quads =
             ScreenQuads(layout, Settings::values.swap_screen.GetValue(),
                         Settings::values.swap_eyes_3d.GetValue(),
@@ -880,7 +888,7 @@ private:
         for (const auto& quad : quads) {
             const auto& image = images[quad.left];
             const auto vertices = ScreenVertices(quad, image.screen.texcoords, orientation);
-            auto uniforms = MakeUniforms(frame.Extent(), TextureExtent(image), quad,
+            auto uniforms = MakeUniforms({layout.width, layout.height}, TextureExtent(image), quad,
                                          layout.is_rotated, layout.render_3d_mode);
             commands.emplace_back(
                 BuildDraw(images, vertices, uniforms, shader, quad.opacity, linear));
@@ -888,12 +896,9 @@ private:
         if (const auto vertices = Crosshair(layout, cursor)) {
             commands.emplace_back(BuildCursor(*vertices));
         }
-        const auto clear = MTLClearColorMake(Settings::values.bg_red.GetValue(),
-                                             Settings::values.bg_green.GetValue(),
-                                             Settings::values.bg_blue.GetValue(), 1.0);
         frame.Retain(scheduler);
-        Draw(frame.MakePass(clear), std::move(images), std::move(commands),
-             "Compose Metal screens");
+        Draw(frame.MakePass(margins.color), std::move(images), std::move(commands),
+             "Compose Metal screens", margins.inset);
         return dependency;
     }
 
@@ -973,18 +978,22 @@ private:
 
     bool RenderToWindow(PresentWindow& window, const Layout::FramebufferLayout& layout,
                         const Frontend::EmuWindow::CursorInfo& cursor) {
-        auto frame = window.GetRenderFrame({layout.width, layout.height});
+        // Readbacks use the full canvas, including its margins.
+        const bool full_width =
+            layout.width > max_dimension || std::getenv("AZAHAR_ETC1_CAPTURE_DIR");
+        const FrameMargins margins{full_width ? 0u : PresentationInset(layout), BackgroundColor()};
+        auto frame = window.GetRenderFrame({layout.width - 2 * margins.inset, layout.height});
         if (!frame) {
             return false;
         }
         ++present_frames;
-        const auto dependency = Compose(*frame, layout, cursor);
+        const auto dependency = Compose(*frame, layout, cursor, margins);
         if (CaptureRequested()) {
             latest_tick = CaptureFrame(*frame, dependency);
         } else {
             latest_tick = scheduler.Flush({.wait_for_tick = dependency});
         }
-        return window.Present(std::move(*frame), latest_tick);
+        return window.Present(std::move(*frame), latest_tick, margins);
     }
 
     void RenderScreenshot(VideoCore::RendererSettings& settings,
@@ -1008,7 +1017,7 @@ private:
             }
             const auto readback = allocator.AllocateBuffer(bytes->length, MemoryPool::Readback);
             auto access = readback.AcquireGPUAccess({0, bytes->length}, BufferAccess::Write);
-            const auto dependency = Compose(*frame, layout, cursor);
+            const auto dependency = Compose(*frame, layout, cursor, {0, BackgroundColor()});
             passes.EndRendering();
             scheduler.Record([texture = frame->Texture(), extent = frame->Extent(),
                               pitch = bytes->row_pitch,

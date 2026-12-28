@@ -32,7 +32,7 @@ bool IsValidSurface(const Frontend::EmuWindow::NativeSurface& surface) {
 }
 
 void ConfigureLayer(CAMetalLayer* layer, id<MTLDevice> device, VideoCore::Extent extent, f32 scale,
-                    PresentMode mode, u32 drawable_count) {
+                    PresentMode mode, u32 drawable_count, DrawableInsets insets) {
     auto colorspace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     if (!colorspace) {
         throw std::runtime_error("Unable to create the Metal drawable color space");
@@ -52,6 +52,12 @@ void ConfigureLayer(CAMetalLayer* layer, id<MTLDevice> device, VideoCore::Extent
     layer.displaySyncEnabled = mode != PresentMode::Immediate;
 #endif
     layer.contentsScale = scale;
+    // Full-size drawables already fill the layer in either alignment. Keep the
+    // alignment when switching back so the last narrow frame never stretches.
+    if (insets.left) {
+        layer.contentsGravity = insets.right ? kCAGravityResizeAspect : kCAGravityRight;
+        layer.backgroundColor = CGColorGetConstantColor(kCGColorBlack);
+    }
     layer.drawableSize = CGSizeMake(extent.width, extent.height);
     [CATransaction commit];
     CFRelease(colorspace);
@@ -66,6 +72,7 @@ struct Swapchain::Generation {
     VideoCore::Extent extent;
     PresentMode mode;
     u32 drawable_count;
+    DrawableInsets insets;
     mutable std::atomic<u32> drawable_leases{};
 };
 
@@ -84,6 +91,10 @@ Swapchain::Drawable::Drawable(id<CAMetalDrawable> native, VideoCore::Extent exte
                               std::shared_ptr<const Generation> generation)
     : native(native), extent(extent), generation(std::move(generation)) {}
 
+DrawableInsets Swapchain::Drawable::Insets() const noexcept {
+    return generation ? generation->insets : DrawableInsets{};
+}
+
 Swapchain::Swapchain(Instance& instance, Scheduler& scheduler)
     : state(std::make_unique<State>(instance, scheduler)) {}
 
@@ -92,7 +103,14 @@ Swapchain::~Swapchain() {
 }
 
 bool Swapchain::UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapshot,
-                              PresentPacing pacing) {
+                              PresentPacing pacing, DrawableInsets insets) {
+    // Core Animation can center the drawable or align it to the right edge.
+    if ((insets.right && insets.right != insets.left) ||
+        (insets.left && (u64{insets.left} + insets.right >= snapshot.surface.width ||
+                         snapshot.surface.width > MaxDrawableDimension ||
+                         snapshot.surface.height > MaxDrawableDimension))) {
+        return false;
+    }
     if (state->closed || !IsValidSurface(snapshot.surface) || !std::isfinite(pacing.frame_limit) ||
         pacing.frame_limit < 0. ||
         (pacing.minimum_duration &&
@@ -112,7 +130,7 @@ bool Swapchain::UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapsho
                 old_handle.owner_before(handle)) {
                 return false;
             }
-            if (pacing == previous->pacing &&
+            if (pacing == previous->pacing && insets == previous->insets &&
                 state->context.GetLeaseStatus(previous->device) == WorkLeaseStatus::Valid) {
                 state->layout = snapshot.layout;
                 return true;
@@ -135,13 +153,14 @@ bool Swapchain::UpdateSurface(Frontend::EmuWindow::NativeSurfaceSnapshot snapsho
     const auto mode = pacing.SelectMode(true, SupportsImmediate);
     const u32 count = surface->IsDrawableAvailable() ? (mode == PresentMode::Immediate ? 2 : 3) : 0;
     const auto& request = surface->GetSnapshot().surface;
-    const VideoCore::Extent extent{count ? std::min(request.width, MaxDrawableDimension) : 0,
+    const u32 width = request.width - insets.left - insets.right;
+    const VideoCore::Extent extent{count ? std::min(width, MaxDrawableDimension) : 0,
                                    count ? std::min(request.height, MaxDrawableDimension) : 0};
-    const auto next =
-        std::make_shared<const Generation>(std::move(*surface), lease, pacing, extent, mode, count);
+    const auto next = std::make_shared<const Generation>(std::move(*surface), lease, pacing, extent,
+                                                         mode, count, insets);
     if (count) {
         ConfigureLayer(next->surface.GetLayer(), state->context.GetDevice(), extent, request.scale,
-                       mode, count);
+                       mode, count, insets);
     }
     state->layout = layout;
     state->current = next;
